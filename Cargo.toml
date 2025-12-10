@@ -54,7 +54,7 @@ regex = "1.10"
 walkdir = "2.4"
 
 # Testing and benchmarking
-criterion = "0.5"
+criterion = "0.8"
 tempfile = "3.10"
 
 # Optional (from template, kept for future use)
