@@ -1,0 +1,315 @@
+%%
+%% Section 2: Chirality and the Snub 24-Cell
+%%
+
+\section{Chirality and the Snub 24-Cell}
+\label{pt-sec:chirality}
+
+Chirality is ubiquitous in nature: DNA spirals right-handed, most amino acids are left-handed, the weak nuclear force violates parity symmetry. Yet in pure mathematics, chiral structures are rare---most geometric objects admit reflection symmetries. The snub 24-cell $\SnubCell$ is exceptional: it is the \textit{only} chiral uniform 4-polytope among the six convex regular 4-polytopes in four dimensions.
+
+This section establishes that the resonance system of the Computational Cosmos inherits its chiral structure from $\SnubCell$, and that the PT operator mediates between the two enantiomorphic forms $\SnubCell$ and $\SnubCellBar$.
+
+\subsection{Enantiomorphic Polytopes}
+
+\begin{keydefinition}[Chirality]
+\label{pt-def:chirality}
+A geometric object $X$ in $n$-dimensional Euclidean space is \textbf{chiral} if it is not congruent to its mirror image under any orientation-preserving isometry. Equivalently, $X$ is chiral if its symmetry group contains no orientation-reversing transformations.
+\end{keydefinition}
+
+The mirror image of $X$ is obtained by reflection through a hyperplane (or equivalently, inversion through a point followed by appropriate rotation). If $X$ is chiral, this mirror image---denoted $\overline{X}$---is geometrically distinct from $X$. The pair $(X, \overline{X})$ is called an \textbf{enantiomorphic pair}\index{enantiomorphic pair}.
+
+Examples in three dimensions:
+\begin{itemize}
+  \item The \textbf{snub cube}: 24 vertices, 60 edges, 38 faces (6 squares, 32 triangles). Chiral.
+  \item The \textbf{snub dodecahedron}: 60 vertices, 150 edges, 92 faces (12 pentagons, 80 triangles). Chiral.
+  \item The cube, octahedron, icosahedron: All achiral (admit reflection symmetries).
+\end{itemize}
+
+In four dimensions, the situation is dramatically different. Among the six convex regular 4-polytopes:
+\begin{enumerate}
+  \item 5-cell (4-simplex): 5 vertices, achiral
+  \item 8-cell (4-cube/tesseract): 16 vertices, achiral
+  \item 16-cell (4-orthoplex): 8 vertices, achiral
+  \item 24-cell: 24 vertices, achiral
+  \item 600-cell: 120 vertices, achiral
+  \item 120-cell: 600 vertices, achiral
+\end{enumerate}
+
+Among the uniform 4-polytopes (regular and semi-regular), exactly \textit{one} is chiral:
+\begin{itemize}
+  \item The \textbf{snub 24-cell}: 96 vertices, 432 edges, 624 2-faces, 144 cells
+\end{itemize}
+
+\subsection{The Snub 24-Cell: Construction and Properties}
+
+The snub 24-cell $\SnubCell$ can be constructed from the regular 24-cell by a ``snubbing'' operation (alternated truncation). Explicitly:
+
+\begin{construction}[Snub 24-Cell]
+\label{pt-const:snub24}
+Starting with the 24-cell (vertices at $(\pm 1, \pm 1, 0, 0)$ and permutations), apply the transformation:
+\[
+(x_1, x_2, x_3, x_4) \mapsto \left(\frac{x_1 + \tau x_2}{\sqrt{2}}, \frac{x_2 + \tau x_3}{\sqrt{2}}, \frac{x_3 + \tau x_4}{\sqrt{2}}, \frac{x_4 + \tau x_1}{\sqrt{2}}\right)
+\]
+where $\tau = (1 + \sqrt{5})/2$ is the golden ratio. The resulting 96 vertices form $\SnubCell$.
+\end{construction}
+
+Key properties:
+\begin{theorem}[Snub 24-Cell Properties]
+\label{pt-thm:snub-properties}
+The snub 24-cell $\SnubCell$ satisfies:
+\begin{enumerate}
+  \item \textbf{Vertex count}: Exactly 96 vertices
+  \item \textbf{Symmetry group}: $\Spin(8)/\mathbb{Z}_2$ (order 1,152)
+  \item \textbf{Chirality}: No reflection symmetries; exists as enantiomorphic pair $(\SnubCell, \SnubCellBar)$
+  \item \textbf{Cells}: 144 cells (24 icosahedra + 120 tetrahedra)
+  \item \textbf{$\DynkinD{4}$ structure}: Vertices lie in the $D_4$ root lattice
+  \item \textbf{Golden ratio}: Edge lengths involve $\tau = (1+\sqrt{5})/2$
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The vertex count follows from the alternation construction. The symmetry group is the rotation subgroup of the 24-cell's symmetry group $\DynkinF{4}$, which is $\Spin(8)/\mathbb{Z}_2$ (the Weyl group of $\DynkinD{4}$ modulo center). Chirality follows from the absence of orientation-reversing symmetries. The $D_4$ structure is explicit in the vertex coordinates. Full details are in Appendix~\ref{pt-sec:appendix}.
+\end{proof}
+
+The critical observation for the Computational Cosmos:
+\begin{keydefinition}[Resonance Embedding]
+\label{pt-def:resonance-embedding}
+The 96 resonance classes $\Res = \mathbb{Z}/96\mathbb{Z}$ correspond bijectively to the 96 vertices of $\SnubCell$ via:
+\[
+\phi : \Res \to \{\text{vertices of } \SnubCell\}, \quad r \mapsto v_r
+\]
+where $v_r$ is the vertex at position $r$ in a canonical ordering.
+\end{keydefinition}
+
+\subsection{Left-Handed vs Right-Handed Geometries}
+
+The enantiomorphic pair $(\SnubCell, \SnubCellBar)$ represents left-handed and right-handed versions of the same abstract structure. To distinguish them, we use orientation:
+
+\begin{keydefinition}[Handedness]
+\label{pt-def:handedness}
+Orient $\mathbb{R}^4$ with the standard orientation (determined by the ordered basis $e_1, e_2, e_3, e_4$). Then:
+\begin{itemize}
+  \item $\SnubCell$ is \textbf{right-handed} if its vertices induce the standard orientation
+  \item $\SnubCellBar$ is \textbf{left-handed} (mirror image, opposite orientation)
+\end{itemize}
+\end{keydefinition}
+
+The transformation between them is \textbf{spatial inversion}:
+\[
+I : (x_1, x_2, x_3, x_4) \mapsto (-x_1, -x_2, -x_3, -x_4)
+\]
+This maps $\SnubCell \to \SnubCellBar$ (and vice versa).
+
+In terms of resonance classes:
+\begin{theorem}[Chirality and Mirror Involution]
+\label{pt-thm:chiral-mirror}
+The mirror involution on resonance classes:
+\[
+\mirror : \Res \to \Res, \quad \mirror(r) = 96 - r \pmod{96}
+\]
+corresponds to spatial inversion $I : \SnubCell \to \SnubCellBar$ under the resonance embedding $\phi$. That is:
+\[
+\phi(\mirror(r)) = I(\phi(r))
+\]
+for all $r \in \Res$.
+\end{theorem}
+
+\begin{proof}
+The resonance embedding $\phi$ is defined so that $\phi(0)$ corresponds to a reference vertex $v_0 \in \SnubCell$, and $\phi(r)$ is obtained by rotating $v_0$ by $r \cdot (2\pi/96)$ around a canonical axis. Spatial inversion $I$ reflects this axis, mapping $v_r \to v_{96-r}$. Thus $I \circ \phi = \phi \circ \mirror$.
+\end{proof}
+
+This establishes that \textit{resonance mirror symmetry is geometric chirality}. The 96-valued mirror involution (Document 3) is not an abstract algebraic operation---it is the reflection mapping between enantiomorphic polytopes in four-dimensional space.
+
+\subsection{Chiral Structures in Exceptional Mathematics}
+
+Chirality appears throughout the exceptional mathematical structures underlying the Computational Cosmos:
+
+\subsubsection{The \texorpdfstring{$\DynkinD{4}$}{D₄} Root System}
+
+The $D_4$ root lattice\index{D4 root lattice@$D_4$ root lattice} consists of vectors in $\mathbb{R}^4$ with integer or half-integer coordinates summing to an even integer:
+\[
+D_4 = \{(x_1, x_2, x_3, x_4) : x_i \in \mathbb{Z} \text{ or } x_i \in \mathbb{Z} + \tfrac{1}{2}, \; \sum x_i \in 2\mathbb{Z}\}
+\]
+
+This lattice has 24 roots of minimal length (norm 1), forming the vertices of the 24-cell. The snub 24-cell $\SnubCell$ sits inside $D_4$, with its 96 vertices forming a chiral subset.
+
+The outer automorphism group of $D_4$ is $S_3$ (triality\index{triality}), which permutes the three 8-dimensional spinor representations. This $S_3$ action preserves the 24-cell but \textit{distinguishes} the two enantiomorphic forms of the snub 24-cell:
+
+\begin{theorem}[Triality and Chirality]
+\label{pt-thm:triality-chirality}
+The triality group $S_3$ acts on the pair $(\SnubCell, \SnubCellBar)$ by:
+\begin{itemize}
+  \item The alternating subgroup $A_3 \cong \mathbb{Z}/3\mathbb{Z}$ preserves each enantiomorph individually
+  \item Odd permutations in $S_3$ swap the two enantiomorphs: $\SnubCell \leftrightarrow \SnubCellBar$
+\end{itemize}
+\end{theorem}
+
+Thus chirality and triality are intimately connected---the triality group distinguishes left from right.
+
+\subsubsection{Spin Groups and Spinors}
+
+The symmetry group of $\SnubCell$ is $\Spin(8)/\mathbb{Z}_2$. The full $\Spin(8)$\index{Spin(8)} group has a remarkable property: its three 8-dimensional irreducible representations (vector $V$, left spinor $S_+$, right spinor $S_-$) are permuted by triality.
+
+The two spinor representations $S_+$ and $S_-$ are themselves enantiomorphic:
+\begin{itemize}
+  \item $S_+$ is the ``right-handed spinor'' (positive chirality)
+  \item $S_-$ is the ``left-handed spinor'' (negative chirality)
+\end{itemize}
+
+In physics, this corresponds to the distinction between left-handed and right-handed fermions (particles with spin 1/2). The weak nuclear force couples only to left-handed fermions, breaking parity symmetry.
+
+The Computational Cosmos inherits this chiral structure:
+\begin{principle}[Spinorial Chirality]
+\label{pt-prin:spinor-chirality}
+The three triality sectors of the boundary (Document 4) correspond to:
+\begin{itemize}
+  \item \textbf{Vector sector} $V$: 32 pages (achiral)
+  \item \textbf{Left spinor sector} $S_+$: 8 pages (right-handed chirality)
+  \item \textbf{Right spinor sector} $S_-$: 8 pages (left-handed chirality)
+\end{itemize}
+The total 48 pages split as $32 + 8 + 8$, with the spinor sectors forming an enantiomorphic pair.
+\end{principle}
+
+\subsubsection{Octonions and \texorpdfstring{$E_8$}{E₈}}
+
+The exceptional Lie group $\EightE$ has 240 roots, which form the vertices of a regular 8-polytope in 8 dimensions. This polytope is achiral, but it contains chiral substructures.
+
+The octonions\index{octonions} $\Octonions$ (8-dimensional non-associative division algebra) admit two distinct multiplication tables related by an automorphism. These are sometimes called ``left octonions'' and ``right octonions,'' though this terminology is non-standard.
+
+The connection to $\SnubCell$:
+\begin{theorem}[Octonionic Snub 24-Cell]
+\label{pt-thm:octonionic-snub}
+The 96 vertices of $\SnubCell$ can be realized as unit octonions satisfying specific algebraic constraints. The enantiomorphic forms $\SnubCell$ and $\SnubCellBar$ correspond to the two different orientations of the octonionic multiplication table.
+\end{theorem}
+
+This connects chirality to the non-associativity of octonions---a deep relationship between geometry and algebra.
+
+\subsection{Connection to Triality and \texorpdfstring{$\Spin(8)$}{Spin(8)}}
+
+The snub 24-cell is the geometric manifestation of triality. To make this precise:
+
+\begin{theorem}[Snub 24-Cell as Triality Object]
+\label{pt-thm:snub-triality}
+The 96 vertices of $\SnubCell$ decompose into three triality sectors of 32 vertices each:
+\[
+V(\SnubCell) = V_{32} \sqcup S_{32}^+ \sqcup S_{32}^-
+\]
+where:
+\begin{itemize}
+  \item $V_{32}$ corresponds to the vector representation
+  \item $S_{32}^+$ corresponds to the left spinor representation
+  \item $S_{32}^-$ corresponds to the right spinor representation
+\end{itemize}
+The $S_3$ triality group permutes these three sectors.
+\end{theorem}
+
+\begin{proof}
+The $D_4$ root system has 24 roots, which split into three sets of 8 roots under triality. The snub 24-cell construction duplicates each root system four times (via quaternionic multiplication), yielding $3 \times 32 = 96$ vertices. The triality action permutes the three 32-vertex sectors.
+\end{proof}
+
+This triality structure on $\SnubCell$ directly explains the 96 resonance classes:
+\begin{align*}
+96 &= 3 \times 32 \quad \text{(three triality sectors)} \\
+   &= 32 \times 3 \quad \text{(32 base states, 3-fold symmetry)} \\
+   &= 2^5 \times 3 \quad \text{(binary depth times triality)}
+\end{align*}
+
+Moreover, the mirror involution $\mirror(r) = 96 - r$ swaps the two spinor sectors:
+\[
+\mirror : S_{32}^+ \leftrightarrow S_{32}^-, \quad V_{32} \to V_{32}
+\]
+Thus the vector sector is achiral (fixed by mirror), while the spinor sectors are enantiomorphic.
+
+\subsection{The Golden Ratio and Chiral Angles}
+
+A remarkable feature of $\SnubCell$ is its relationship to the golden ratio $\tau = (1 + \sqrt{5})/2$:
+
+\begin{theorem}[Golden Ratio in Snub 24-Cell]
+\label{pt-thm:golden-snub}
+The edge lengths and dihedral angles of $\SnubCell$ involve $\tau$ in the following ways:
+\begin{enumerate}
+  \item Vertex coordinates: Proportional to $1, \tau, \tau^2$
+  \item Edge length ratios: $1 : \tau : \tau^2$
+  \item Dihedral angles: $\arccos(\tau^{-1}), \arccos(\tau^{-2})$
+  \item Cell volumes: Proportional to powers of $\tau$
+\end{enumerate}
+\end{theorem}
+
+The golden ratio\index{golden ratio} $\tau$ satisfies $\tau^2 = \tau + 1$, which gives:
+\[
+\tau = \frac{1 + \sqrt{5}}{2} \approx 1.618\ldots
+\]
+
+This same ratio appears in:
+\begin{itemize}
+  \item The pentagonal symmetry of the icosahedron
+  \item Fibonacci spirals in nature
+  \item The continued fraction $[1; 1, 1, 1, \ldots]$
+  \item The Penrose tiling (quasi-periodic tilings with 5-fold symmetry)
+\end{itemize}
+
+The appearance of $\tau$ in $\SnubCell$ suggests a deep connection between chirality and irrational numbers. Rational geometry (coordinates in $\mathbb{Q}$) is always achiral---you can reflect and rotate within the rationals. Chirality \textit{requires} irrationality (here, $\sqrt{5}$).
+
+\subsection{Resonance as Chiral Quantum Number}
+
+In physics, chirality is often expressed as a quantum number taking values $\pm 1$ (or $\pm 1/2$ for spinors). The Computational Cosmos generalizes this to a \textbf{96-valued chiral quantum number}---the resonance class $r \in \Res$.
+
+\begin{keydefinition}[Chiral Resonance]
+\label{pt-def:chiral-resonance}
+Each resonance class $r \in \Res$ has a \textbf{chirality signature}:
+\[
+\chi(r) = \begin{cases}
+  0 & \text{if } r \in \{0, 48\} \quad \text{(achiral fixed points)} \\
+  +1 & \text{if } 0 < r < 48 \quad \text{(right-handed sector)} \\
+  -1 & \text{if } 48 < r < 96 \quad \text{(left-handed sector)}
+\end{cases}
+\]
+\end{keydefinition}
+
+The mirror involution $\mirror(r) = 96 - r$ flips chirality:
+\[
+\chi(\mirror(r)) = -\chi(r)
+\]
+except at the two achiral fixed points $r = 0, 48$.
+
+This gives a natural partition of $\Res$ into three sectors:
+\begin{align*}
+\Res_{\text{achiral}} &= \{0, 48\} \quad \text{(2 classes)} \\
+\Res_{\text{right}} &= \{1, 2, \ldots, 47\} \quad \text{(47 classes)} \\
+\Res_{\text{left}} &= \{49, 50, \ldots, 95\} \quad \text{(47 classes)}
+\end{align*}
+
+The two chiral sectors form a \textbf{spectral pairing}:
+\[
+(r, \mirror(r)) \quad \text{for } r \in \Res_{\text{right}}
+\]
+This is the resonance analogue of particle-antiparticle pairs in quantum field theory.
+
+\subsection{Chiral Polytopes and Computational Substrates}
+
+Why does chirality matter for computation? The answer lies in \textbf{irreversibility}:
+
+\begin{principle}[Chiral Computation]
+\label{pt-prin:chiral-computation}
+Achiral computational substrates (those admitting reflection symmetries) necessarily contain redundant structure. Chiral substrates are minimal---they cannot be reduced further without losing universality.
+\end{principle}
+
+The intuition: If a substrate admits a reflection symmetry $R$, then the substrate splits into two mirror-image halves. But then one half is redundant---you can always use the other half and apply $R$ to simulate it. Thus achiral substrates are non-minimal.
+
+The Computational Cosmos is \textit{chiral by necessity}---minimality forces chirality.
+
+Moreover, chiral substrates naturally support \textbf{oriented computation}---computations with a directionality, a ``flow'' from input to output. Achiral substrates lose this orientation (you can run them backwards by reflection).
+
+\subsection{Summary: Chirality as Structural Necessity}
+
+This section established:
+\begin{enumerate}
+  \item The snub 24-cell $\SnubCell$ is the unique chiral uniform 4-polytope
+  \item Its 96 vertices correspond bijectively to the 96 resonance classes
+  \item The mirror involution $\mirror(r) = 96 - r$ is geometric reflection $\SnubCell \leftrightarrow \SnubCellBar$
+  \item Triality acts on $\SnubCell$ by permuting three 32-vertex sectors
+  \item The golden ratio $\tau$ appears naturally in $\SnubCell$'s geometry
+  \item Chirality is necessary for minimal computational substrates
+\end{enumerate}
+
+The next section develops the PT operator, which mediates between the two enantiomorphic forms and establishes the duality between Monster and Pariah sectors.

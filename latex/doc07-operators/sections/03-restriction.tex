@@ -1,0 +1,315 @@
+%%
+%% Section 3: The Restriction Operator
+%%
+
+\section{The Restriction Operator}
+\label{op-sec:restriction}
+
+The restriction operator $\restrict$ is the inverse direction to lifting: it projects elements of the Griess algebra back down to the boundary, collapsing the rich $\GriessSize$-dimensional structure to a $\BoundarySize$-dimensional boundary configuration. This projection is surjective but not injective---information is necessarily lost when restricting from bulk to boundary.
+
+\subsection{Definition of the Restriction Operator}
+
+The restriction operator is defined as the adjoint\index{adjoint operator} of the lifting operator with respect to the inner products on $\Griess$ and the boundary.
+
+\begin{definition}[The Restriction Operator]
+\label{op-def:restriction}
+The \textbf{restriction operator} $\restrict : \Griess \to \text{Boundary}$ is the unique linear map satisfying:
+\[
+\inner{\liftop(B)}{G}_{\Griess} = \inner{B}{\restrict(G)}_{\text{Boundary}}
+\]
+for all boundary configurations $B$ and all Griess elements $G$.
+
+Here, $\inner{\cdot}{\cdot}_{\text{Boundary}}$ is the inner product on the boundary induced by the resonance pairing.
+\end{definition}
+
+This is the definition of $\restrict$ as the \textit{adjoint} (in the linear algebra sense) of $\liftop$. It guarantees that $\restrict$ exists and is unique.
+
+\subsection{Explicit Formula for Restriction}
+
+Using the explicit form of the lifting operator, we can derive an explicit formula for $\restrict$.
+
+\begin{proposition}[Explicit Restriction Formula]
+\label{op-prop:restriction-formula}
+For $G \in \Griess$, the restriction is given by:
+\[
+\restrict(G) = \sum_{c \in \text{Boundary}} \inner{G}{e_c}_{\Griess} \cdot \delta_c
+\]
+where $\delta_c$ is the characteristic function (indicator) of cell $c$:
+\[
+\delta_c(c') =
+\begin{cases}
+  1 & \text{if } c' = c \\
+  0 & \text{otherwise}
+\end{cases}
+\]
+
+Equivalently, $\restrict(G)$ assigns to cell $c$ the resonance class corresponding to $\inner{G}{e_c}$.
+\end{proposition}
+
+\begin{proof}
+For any boundary configuration $B$, we have:
+\begin{align}
+\inner{\liftop(B)}{G}
+&= \inner{\sum_{c} \respair{B(c)} e_c + \HoloCorrection_B}{G} \\
+&= \sum_c \respair{B(c)} \inner{e_c}{G} + \inner{\HoloCorrection_B}{G}
+\end{align}
+
+Since $\HoloCorrection_B \perp V_{\text{boundary}}$ and (generically) $G$ has a component along $V_{\text{boundary}}$, the dominant contribution is:
+\[
+\inner{\liftop(B)}{G} \approx \sum_c \respair{B(c)} \inner{e_c}{G}
+\]
+
+On the boundary side:
+\[
+\inner{B}{\restrict(G)}_{\text{Boundary}} = \sum_c \respair{B(c)} \respair{\restrict(G)(c)}
+\]
+
+Matching coefficients:
+\[
+\respair{\restrict(G)(c)} = \inner{G}{e_c}
+\]
+
+Thus $\restrict(G)(c)$ is the resonance class corresponding to the projection of $G$ onto $e_c$.
+\end{proof}
+
+\subsection{The Projection Mechanism}
+
+The restriction operator performs a \textit{projection} from the high-dimensional Griess algebra to the lower-dimensional boundary:
+
+\begin{enumerate}
+  \item \textbf{Project onto boundary subspace}: The Griess element $G$ is decomposed as:
+  \[
+  G = G_{\text{boundary}} + G_{\text{bulk}}
+  \]
+  where $G_{\text{boundary}} \in V_{\text{boundary}}$ and $G_{\text{bulk}} \in V_{\text{correction}}$.
+
+  \item \textbf{Extract boundary coefficients}: The boundary component is:
+  \[
+  G_{\text{boundary}} = \sum_{c} \inner{G}{e_c} \cdot e_c
+  \]
+
+  \item \textbf{Convert to resonance classes}: Each coefficient $\inner{G}{e_c}$ is converted to a resonance class via the inverse resonance pairing.
+\end{enumerate}
+
+The bulk component $G_{\text{bulk}}$ is \textit{discarded} in the restriction---this is the information loss.
+
+\subsection{Properties of the Restriction Operator}
+
+\begin{theorem}[Surjectivity of Restriction]
+\label{op-thm:restriction-surjective}
+The restriction operator $\restrict$ is \textbf{surjective}\index{surjective map}: for every boundary configuration $B$, there exists a Griess element $G$ such that $\restrict(G) = B$.
+\end{theorem}
+
+\begin{proof}
+Given $B$, take $G = \liftop(B)$. Then:
+\[
+\restrict(G) = \restrict(\liftop(B))
+\]
+
+We will show in \cref{op-thm:adjunction-unit} that $\restrict \circ \liftop$ is the identity on the boundary (up to the unit natural transformation), hence $\restrict(\liftop(B)) = B$.
+\end{proof}
+
+\begin{theorem}[Non-Injectivity of Restriction]
+\label{op-thm:restriction-not-injective}
+The restriction operator $\restrict$ is \textbf{not injective}: there exist distinct Griess elements $G_1 \neq G_2$ with $\restrict(G_1) = \restrict(G_2)$.
+\end{theorem}
+
+\begin{proof}
+The kernel of $\restrict$ consists of all Griess elements that are orthogonal to every $e_c$:
+\[
+\ker(\restrict) = V_{\text{boundary}}^{\perp} = V_{\text{correction}}
+\]
+
+This space has dimension:
+\[
+\dim(\ker(\restrict)) = \dim(V_{\text{correction}}) = \GriessSize - \BoundarySize = 184{,}596
+\]
+
+Thus there are $184{,}596$ independent directions in $\Griess$ that are invisible to the boundary---these are the purely bulk degrees of freedom.
+\end{proof}
+
+\begin{corollary}[Information Loss in Restriction]
+\label{op-cor:info-loss}
+The restriction operator loses $184{,}596$ dimensions of information when projecting from the Griess algebra to the boundary.
+\end{corollary}
+
+This information loss is fundamental to the holographic principle: the boundary is a lower-dimensional representation of the bulk, and not all bulk information can be encoded on the boundary.
+
+\subsection{Examples of Restriction}
+
+\begin{example}[Restricting a Lifted State]
+\label{op-ex:restrict-lifted}
+Let $B$ be a boundary configuration and $G = \liftop(B)$ its lift. Then:
+\[
+\restrict(G) = \restrict(\liftop(B)) = B
+\]
+
+This is the content of the adjunction: restricting a lifted state recovers the original boundary configuration (up to the unit of the adjunction).
+\end{example}
+
+\begin{example}[Restricting a Pure Bulk State]
+\label{op-ex:restrict-bulk}
+Let $G \in V_{\text{correction}}$ be a pure bulk state (orthogonal to all boundary basis vectors). Then:
+\[
+\restrict(G) = 0
+\]
+
+The zero boundary configuration: all cells have resonance class $0$. This shows that bulk states invisible to the boundary restrict to the trivial configuration.
+\end{example}
+
+\begin{example}[Restricting a Mixed State]
+\label{op-ex:restrict-mixed}
+Consider a Griess element:
+\[
+G = \sum_{c \in S} \alpha_c e_c + G_{\text{bulk}}
+\]
+where $S \subset \text{Boundary}$ is a subset of cells, $\alpha_c \in \mathbb{R}$, and $G_{\text{bulk}} \in V_{\text{correction}}$.
+
+Then:
+\[
+\restrict(G)(c) =
+\begin{cases}
+  \text{resonance class of } \alpha_c & \text{if } c \in S \\
+  0 & \text{if } c \notin S
+\end{cases}
+\]
+
+The bulk component $G_{\text{bulk}}$ contributes nothing to the restriction.
+\end{example}
+
+\subsection{Monster Equivariance of Restriction}
+
+Like the lifting operator, $\restrict$ respects the Monster group action:
+
+\begin{theorem}[Monster Equivariance of Restriction]
+\label{op-thm:restriction-equivariant}
+For any $g \in \Monster$ and Griess element $G$:
+\[
+\restrict(g \cdot G) = g \cdot \restrict(G)
+\]
+\end{theorem}
+
+\begin{proof}
+The Monster acts on both $\Griess$ and the boundary, and both $\liftop$ and $\restrict$ are $\Monster$-equivariant by construction. This follows from the adjointness: for any $B$ and $G$:
+\begin{align}
+\inner{\liftop(g \cdot B)}{g \cdot G}
+&= \inner{g \cdot \liftop(B)}{g \cdot G} \\
+&= \inner{\liftop(B)}{G} \quad \text{(Monster preserves inner product)} \\
+&= \inner{B}{\restrict(G)} \\
+&= \inner{g \cdot B}{\restrict(g \cdot G)}
+\end{align}
+
+Thus $\restrict(g \cdot G) = g \cdot \restrict(G)$.
+\end{proof}
+
+\subsection{The Holographic Information Bottleneck}
+
+The restriction operator embodies the \textit{holographic information bottleneck}:
+
+\begin{principle}[Holographic Information Bottleneck]
+\label{op-prin:holo-bottleneck}
+The restriction operator $\restrict$ is the "compression" step of holographic encoding:\index{holographic information bottleneck}
+\begin{itemize}
+  \item \textbf{Input}: $\GriessSize$-dimensional Griess element (high-information content)
+  \item \textbf{Output}: $\BoundarySize$-dimensional boundary configuration (compressed representation)
+  \item \textbf{Compression ratio}: $\frac{\BoundarySize}{\GriessSize} = \frac{12{,}288}{196{,}884} \approx 6.2\%$
+\end{itemize}
+
+Only $6.2\%$ of the bulk information is visible on the boundary. The remaining $93.8\%$ resides in the $\ker(\restrict)$ and is invisible to boundary observers.
+\end{principle}
+
+This has profound implications for computation:
+
+\begin{itemize}
+  \item \textbf{Computation in the bulk}: When a program runs, it evolves through the full $\GriessSize$-dimensional space, exploring states not representable on the boundary.
+
+  \item \textbf{Observation on the boundary}: The final output is obtained by restriction to the boundary, discarding the bulk computational trace.
+
+  \item \textbf{Trace inaccessibility}: The full computational history (stored in the bulk) is not accessible from the boundary alone---only the final result is visible.
+\end{itemize}
+
+\subsection{Restriction and the Holographic Correction}
+
+Recall from \cref{op-sec:lifting} that the holographic correction term $\HoloCorrection_B$ ensures budget conservation and Monster equivariance. The restriction operator interacts with this correction as follows:
+
+\begin{proposition}[Restriction of Correction Term]
+\label{op-prop:restrict-correction}
+For any boundary configuration $B$:
+\[
+\restrict(\HoloCorrection_B) = 0
+\]
+
+The correction term is invisible to the restriction operator.
+\end{proposition}
+
+\begin{proof}
+By definition, $\HoloCorrection_B \in V_{\text{correction}} = V_{\text{boundary}}^{\perp}$. Since $\restrict$ projects onto $V_{\text{boundary}}$, we have:
+\[
+\restrict(\HoloCorrection_B) = 0
+\]
+\end{proof}
+
+This shows that the holographic correction does not affect the boundary values---it is a purely bulk contribution that maintains the consistency of the lift but vanishes upon restriction.
+
+\subsection{Computational Interpretation}
+
+The restriction operator has a computational analogue:
+
+\begin{principle}[Restriction as Compilation]
+\label{op-prin:restriction-compilation}
+The restriction operator $\restrict$ is analogous to \textit{compilation} in programming:
+\begin{itemize}
+  \item \textbf{Griess element} $G$: High-level source code (rich structure, many representations)
+  \item \textbf{Boundary configuration} $\restrict(G)$: Compiled binary (compact, executable on boundary hardware)
+\end{itemize}
+
+Compilation (restriction) is surjective but not injective: many source programs compile to the same binary, but every binary has at least one source representation.
+\end{principle}
+
+The kernel of $\restrict$ represents source-level details that are optimized away during compilation:
+\begin{itemize}
+  \item Variable names
+  \item Comments and documentation
+  \item Dead code eliminated by the optimizer
+  \item Inlining and loop unrolling metadata
+\end{itemize}
+
+All of this is stored in the bulk (the Griess algebra) but is invisible in the compiled binary (the boundary).
+
+\subsection{The Adjoint Relationship Preview}
+
+We have now defined both $\liftop$ and $\restrict$. The key relationship is:
+
+\[
+\inner{\liftop(B)}{G}_{\Griess} = \inner{B}{\restrict(G)}_{\text{Boundary}}
+\]
+
+This is the \textit{adjointness condition} in the linear algebra sense. In \cref{op-sec:adjunction}, we prove that this lifts to a categorical adjunction:
+\[
+\liftop \adjoint \restrict
+\]
+
+This categorical adjunction is the formalization of the holographic principle: boundary and bulk are related not merely by linear maps but by a universal categorical correspondence.
+
+\subsection{The Role of Restriction in the Computational Pipeline}
+
+In the full computational pipeline:
+\begin{enumerate}
+  \item External input is embedded into the boundary via $\embed$
+  \item The boundary configuration is lifted to the Griess algebra via $\liftop$
+  \item The computation is performed as a Monster group transformation $g \in \Monster$
+  \item The result is restricted back to the boundary via $\restrict$
+  \item The resonance value is crushed to a Boolean output via $\crush$
+\end{enumerate}
+
+The restriction operator $\restrict$ is the "readout" step: it extracts the boundary-observable result from the bulk computation.
+
+\begin{remark}[Forward Reference]
+In \cref{op-sec:adjunction}, we prove the triangle identities for the adjunction $\liftop \adjoint \restrict$. These identities ensure that:
+\begin{itemize}
+  \item Lifting and then restricting is "close to" the identity on the boundary
+  \item Restricting and then lifting is a projection onto the image of $\liftop$ in $\Griess$
+\end{itemize}
+
+These are the formal statements of the holographic correspondence.
+\end{remark}

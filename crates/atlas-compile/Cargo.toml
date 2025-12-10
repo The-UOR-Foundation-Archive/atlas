@@ -1,0 +1,13 @@
+[package]
+name = "atlas-compile"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Compiler from operation graphs to boundary mutations"
+
+[dependencies]
+atlas-core = { workspace = true }
+atlas-graph = { workspace = true }
+atlas-runtime = { workspace = true }

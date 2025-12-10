@@ -1,0 +1,312 @@
+%%
+%% Section 3: The Mirror Involution
+%%
+
+\section{The Mirror Involution}
+\label{res-sec:mirror}
+
+The mirror involution is a fundamental symmetry of the resonance system, providing both a mathematical structure (an order-2 automorphism) and a physical interpretation (particle-antiparticle duality). This section develops the complete theory of the mirror map and its profound connections to number theory.
+
+\subsection{Definition and Basic Properties}
+
+\begin{definition}[Mirror Involution]
+\label{res-def:mirror}
+The \textbf{mirror involution} is the map:
+\[
+\mirror : \Res \to \Res, \quad \mirror(r) = 96 - r \pmod{96}
+\]
+This can also be written as $\mirror(r) \equiv -r \pmod{96}$.
+\end{definition}
+
+\begin{theorem}[Mirror is an Involution]
+\label{res-thm:mirror-involution}\leanverified{Tier1.Resonance}{mirror\_involution}
+The mirror map satisfies $\mirror \circ \mirror = \id$, i.e., for all $r \in \Res$:
+\[
+\mirror(\mirror(r)) = r
+\]
+Thus $\mirror$ is its own inverse.
+\end{theorem}
+
+\begin{proof}
+Direct computation:
+\begin{align}
+\mirror(\mirror(r)) &= \mirror(96 - r) \\
+&= 96 - (96 - r) \\
+&= r
+\end{align}
+\end{proof}
+
+\begin{proposition}[Mirror Preserves Addition]
+\label{res-prop:mirror-homomorphism}
+The mirror map is a group automorphism:
+\[
+\mirror(r_1 + r_2) = \mirror(r_1) + \mirror(r_2)
+\]
+\end{proposition}
+
+\begin{proof}
+\begin{align}
+\mirror(r_1 + r_2) &= 96 - (r_1 + r_2) \\
+&= (96 - r_1) + (96 - r_2) - 96 \\
+&= \mirror(r_1) + \mirror(r_2) \pmod{96}
+\end{align}
+\end{proof}
+
+\subsection{Fixed Points and Orbit Structure}
+
+\begin{theorem}[Fixed Points of Mirror]\index{fixed points}
+\label{res-thm:mirror-fixed}\leanverified{Tier1.Resonance}{mirror\_fixed\_points}
+The mirror involution has exactly two fixed points:
+\[
+\fix(\mirror) = \{r \in \Res : \mirror(r) = r\} = \{0, 48\}
+\]
+\end{theorem}
+
+\begin{proof}
+We need $96 - r \equiv r \pmod{96}$, which gives:
+\begin{align}
+96 - r &\equiv r \pmod{96} \\
+96 &\equiv 2r \pmod{96} \\
+2r &\equiv 0 \pmod{96}
+\end{align}
+Since $\gcd(2, 96) = 2$, this is equivalent to:
+\[
+r \equiv 0 \pmod{48}
+\]
+In $\Res = \{0, 1, \ldots, 95\}$, this gives exactly $r \in \{0, 48\}$.
+\end{proof}
+
+\begin{proposition}[Orbit Decomposition]\index{orbit structure}
+\label{res-prop:mirror-orbits}
+The resonance classes decompose under the mirror action into:
+\begin{enumerate}
+  \item 2 fixed points: $\{0\}$ and $\{48\}$
+  \item 47 paired orbits: $\{r, 96-r\}$ for $1 \leq r \leq 47$
+\end{enumerate}
+Total: $2 + 2 \times 47 = 96$ classes.
+\end{proposition}
+
+\begin{example}[Mirror Pairs]
+\label{res-ex:mirror-pairs}
+Some notable mirror pairs:
+\begin{itemize}
+  \item $(1, 95)$: Unit and near-zero
+  \item $(24, 72)$: Central charge and its triple
+  \item $(32, 64)$: Binary depth markers
+  \item $(3, 93)$: Triality generators
+  \item $(12, 84)$: $12 = \operatorname{lcm}(3,4)$ pairing
+\end{itemize}
+\end{example}
+
+\subsection{The Riemann Hypothesis Connection}
+
+The mirror symmetry of resonance classes exhibits a striking parallel to the functional equation of the Riemann zeta function. This section develops the conjectural connection.
+
+\begin{conjecture}[RH Mirror Symmetry]\index{Riemann Hypothesis}
+\label{res-conj:rh-mirror}
+The mirror involution on $\Res$ provides a categorical framework for the Riemann zeta functional equation:
+\[
+\zeta(s) = 2^s \pi^{s-1} \sin\left(\frac{\pi s}{2}\right) \Gamma(1-s) \zeta(1-s)
+\]
+
+Specifically, under the correspondence $s \mapsto r/96$ (for $r \in \Res$), the mirror map $r \mapsto 96-r$ reflects the transformation $s \mapsto 1-s$ in the functional equation.
+\end{conjecture}
+
+\begin{remark}[Heuristic Explanation]
+The functional equation of $\zeta(s)$ relates values at $s$ and $1-s$, exhibiting a symmetry about the critical line $\Re(s) = 1/2$. In the resonance system:
+\begin{itemize}
+  \item The fixed point $48 = 96/2$ corresponds to $s = 1/2$ (the critical line)
+  \item The fixed point $0$ corresponds to $s = 0$ (the trivial zero location)
+  \item Mirror pairs $(r, 96-r)$ correspond to $(s, 1-s)$ pairs
+\end{itemize}
+
+The Riemann Hypothesis asserts all non-trivial zeros lie on $\Re(s) = 1/2$. In resonance language, this would correspond to all "computational zeros" occurring at the fixed point $r = 48$.
+\end{remark}
+
+\begin{theorem}[Mirror and Charge Conservation]
+\label{res-thm:mirror-charge}
+A resonance configuration $R$ and its mirror $\mirror \circ R$ have opposite total charge:
+\[
+\sum_{(p,b) \in \text{Boundary}} Q(R(p,b)) = -\sum_{(p,b) \in \text{Boundary}} Q(\mirror(R(p,b)))
+\]
+where $Q$ is the charge function from Definition~\ref{res-def:charge}.
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{res-prop:charge-mirror}, $Q(\mirror(r)) = -Q(r)$ for all $r$. Therefore:
+\begin{align}
+\sum_{(p,b)} Q(\mirror(R(p,b))) &= \sum_{(p,b)} Q(\mirror(R(p,b))) \\
+&= \sum_{(p,b)} (-Q(R(p,b))) \\
+&= -\sum_{(p,b)} Q(R(p,b))
+\end{align}
+\end{proof}
+
+\subsection{Symmetry Properties}
+
+\subsubsection{Compatibility with Triality}
+
+\begin{proposition}[Mirror and Triality Families]\index{triality}
+\label{res-prop:mirror-triality}
+The mirror involution permutes triality families:
+\begin{align}
+\mirror(\mathcal{F}_V) &= \mathcal{F}_V \quad \text{(Vector sector is self-mirror)} \\
+\mirror(\mathcal{F}_S) &= \mathcal{F}_C \quad \text{(Spinor and co-spinor swap)} \\
+\mirror(\mathcal{F}_C) &= \mathcal{F}_S
+\end{align}
+\end{proposition}
+
+\begin{proof}
+For $r \equiv 0 \pmod{3}$: $\mirror(r) = 96 - r \equiv 96 \equiv 0 \pmod{3}$, so $\mirror(\mathcal{F}_V) = \mathcal{F}_V$.
+
+For $r \equiv 1 \pmod{3}$: $\mirror(r) = 96 - r \equiv 0 - 1 \equiv 2 \pmod{3}$, so $\mirror(\mathcal{F}_S) = \mathcal{F}_C$.
+
+For $r \equiv 2 \pmod{3}$: $\mirror(r) = 96 - r \equiv 0 - 2 \equiv 1 \pmod{3}$, so $\mirror(\mathcal{F}_C) = \mathcal{F}_S$.
+\end{proof}
+
+This shows that the Vector sector (corresponding to $\Spin(8)$ vector representation) is self-dual under mirror, while the two spinor representations swap---precisely the structure of triality!
+
+\subsubsection{Compatibility with Binary Structure}
+
+\begin{proposition}[Mirror and Binary Families]
+\label{res-prop:mirror-binary}
+For the binary families $\mathcal{B}_b = \{b, b+32, b+64\}$:
+\begin{itemize}
+  \item If $b = 0$ or $b = 16$: $\mirror(\mathcal{B}_b) = \mathcal{B}_b$ (self-mirror families)
+  \item Otherwise: $\mirror(\mathcal{B}_b) = \mathcal{B}_{32-b}$ (paired families)
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+Since $96 = 3 \times 32$, we have:
+\[
+\mirror(b + 32k) = 96 - b - 32k = 32(3-k) - b
+\]
+For $k = 0, 1, 2$, this gives:
+\begin{align}
+\mirror(b) &= 96 - b \\
+\mirror(b + 32) &= 64 - b \\
+\mirror(b + 64) &= 32 - b
+\end{align}
+
+These three values have residues modulo 32 of: $(32-b) \bmod 32$, $(32-b) \bmod 32$, $(32-b) \bmod 32$.
+
+When $b = 0$: mirror gives $\{96, 64, 32\} \equiv \{0, 64, 32\} = \mathcal{B}_0$.
+When $b = 16$: mirror gives $\{80, 48, 16\} = \mathcal{B}_{16}$.
+\end{proof}
+
+\subsection{Physical Interpretation: Particle-Antiparticle Duality}
+
+The mirror involution provides a natural framework for understanding matter-antimatter symmetry:
+
+\begin{analogy}[Resonance and Particle Physics]
+\label{res-analogy:particles}
+\begin{center}
+\begin{tabular}{ll}
+\hline
+\textbf{Resonance System} & \textbf{Particle Physics} \\
+\hline
+Resonance class $r$ & Particle state \\
+Mirror class $\mirror(r) = 96 - r$ & Antiparticle state \\
+Charge $Q(r)$ & Electric/color charge \\
+Charge reversal $Q(\mirror(r)) = -Q(r)$ & Charge conjugation \\
+Fixed point $r = 0$ & Vacuum state (self-conjugate) \\
+Fixed point $r = 48$ & Majorana fermion (self-conjugate) \\
+Mirror pair $(r, 96-r)$ & Particle-antiparticle pair \\
+Pair annihilation $r + (96-r) = 0$ & Matter-antimatter annihilation \\
+\hline
+\end{tabular}
+\end{center}
+\end{analogy}
+
+\begin{remark}[CPT Theorem Analogy]
+In quantum field theory, the CPT theorem asserts that any Lorentz-invariant quantum field theory must be invariant under the combined operation of charge conjugation (C), parity reversal (P), and time reversal (T). The mirror involution $\mirror$ in the resonance system plays the role of C (charge conjugation). The full CPT structure emerges in Document 10 (PT-Chiral Duality).
+\end{remark}
+
+\subsection{Modularity and Moonshine}
+
+The mirror symmetry interacts with the modular structure of the Monster VOA:
+
+\begin{proposition}[Mirror and Modular Transformations]
+\label{res-prop:mirror-modular}
+The mirror involution $\mirror$ on $\Res$ corresponds to the modular transformation $S : \tau \mapsto -1/\tau$ on the upper half-plane, under the identification of resonance classes with Monster VOA grading.
+\end{proposition}
+
+\begin{remark}[Monstrous Moonshine Connection]
+Monstrous Moonshine \cite{Conway1979} connects:
+\begin{itemize}
+  \item The $j$-function: $j(\tau) = q^{-1} + 196884q + \cdots$ (where $q = e^{2\pi i \tau}$)
+  \item Monster group characters: $\dim(V_n)$ where $V^{\natural} = \bigoplus_{n \geq -1} V_n$ is the Monster VOA
+\end{itemize}
+
+The mirror symmetry on resonance classes reflects the transformation $\tau \mapsto -1/\tau$, which sends $j(\tau)$ to itself. This suggests that the 96-valued resonance system encodes modular structure at a fundamental level.
+\end{remark}
+
+\subsection{The Mirror Operator on Configurations}
+
+The mirror involution extends to an operator on the full configuration space:
+
+\begin{definition}[Configuration Mirror]
+\label{res-def:config-mirror}
+The \textbf{configuration mirror} is the map:
+\[
+\mathsf{Mirror} : \text{Conf} \to \text{Conf}, \quad \mathsf{Mirror}(R)(p,b) = \mirror(R(p,b))
+\]
+This acts pointwise on each cell's resonance value.
+\end{definition}
+
+\begin{theorem}[Mirror Squared is Identity]
+\label{res-thm:mirror-squared}
+The configuration mirror satisfies $\mathsf{Mirror} \circ \mathsf{Mirror} = \id_{\text{Conf}}$, making it an involution on configuration space.
+\end{theorem}
+
+\begin{proposition}[Mirror-Invariant Configurations]
+\label{res-prop:mirror-invariant}
+A resonance configuration $R$ is \textbf{mirror-invariant} if $\mathsf{Mirror}(R) = R$, i.e.:
+\[
+\mirror(R(p,b)) = R(p,b) \quad \text{for all } (p,b) \in \text{Boundary}
+\]
+
+This requires every cell to carry a fixed-point resonance ($0$ or $48$). The set of mirror-invariant configurations is:
+\[
+\text{Conf}^{\mirror} = \{0, 48\}^{\BoundarySize}
+\]
+of cardinality $2^{12288}$.
+\end{proposition}
+
+Mirror-invariant configurations represent "self-dual" computational states with no net particle-antiparticle asymmetry. They form a tiny subspace of the full configuration space:
+\[
+\frac{|\text{Conf}^{\mirror}|}{|\text{Conf}|} = \frac{2^{12288}}{96^{12288}} = \left(\frac{1}{48}\right)^{12288} \approx 0
+\]
+
+\subsection{Interaction with Boundary Automorphisms}
+
+The mirror involution commutes with certain boundary symmetries:
+
+\begin{theorem}[Mirror Commutes with Page Translations]
+\label{res-thm:mirror-page}
+Let $T_p : (p, b) \mapsto ((p + \Delta p) \bmod 48, b)$ be a page translation. Then for any configuration $R$:
+\[
+\mathsf{Mirror}(T_p \cdot R) = T_p \cdot \mathsf{Mirror}(R)
+\]
+where $T_p \cdot R$ denotes the translated configuration.
+\end{theorem}
+
+\begin{proof}
+Both sides evaluate to: $\mirror(R((p + \Delta p) \bmod 48, b))$ at each cell $(p,b)$.
+\end{proof}
+
+This shows that mirror symmetry respects the toroidal topology of the boundary---it is a "global" symmetry compatible with local translation symmetries.
+
+\subsection{Summary: The Mirror as Fundamental Symmetry}
+
+The mirror involution $\mirror : r \mapsto 96 - r$ is not merely an algebraic curiosity. It encodes:
+
+\begin{enumerate}
+  \item \textbf{Mathematical structure}: An order-2 group automorphism with exactly two fixed points
+  \item \textbf{Physical duality}: Particle-antiparticle charge conjugation
+  \item \textbf{Number-theoretic depth}: Connections to the Riemann functional equation
+  \item \textbf{Modular symmetry}: Reflection of $\tau \mapsto -1/\tau$ in Monstrous Moonshine
+  \item \textbf{Triality compatibility}: Preserves vector sector, swaps spinor sectors
+\end{enumerate}
+
+The mirror symmetry is a fundamental feature of the resonance system, emerging necessarily from the structure of $\Res = \mathbb{Z}/96\mathbb{Z}$. It will play a central role in conservation laws (Section~\ref{res-sec:conservation}) and the crush operator (Section~\ref{res-sec:crush}).

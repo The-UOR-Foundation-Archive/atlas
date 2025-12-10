@@ -1,0 +1,278 @@
+%%
+%% Section 4: The Resonance Algebra
+%%
+
+\section{The Resonance Algebra}
+\label{res-sec:algebra}
+
+Beyond the group structure of $\Res$ under addition, the resonance system possesses additional algebraic structure: an inner product, scalar multiplication laws, and compatibility with boundary operations. This section develops the full algebraic theory of resonance.
+
+\subsection{The Resonance Ring Structure}
+
+While $\Res = \mathbb{Z}/96\mathbb{Z}$ is naturally a ring under addition and multiplication modulo 96, the multiplication structure is not directly used in computational operations. Instead, we focus on the $\mathbb{Z}$-module structure:
+
+\begin{definition}[Resonance Module]
+\label{res-def:module}
+The resonance system $(\Res, +, \cdot)$ forms a $\mathbb{Z}$-module where:
+\begin{itemize}
+  \item Addition: $r_1 + r_2 \pmod{96}$ (from the group structure)
+  \item Scalar multiplication: $n \cdot r = (nr) \bmod 96$ for $n \in \mathbb{Z}$
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[Module Axioms]
+\label{res-prop:module-axioms}
+For all $r, s \in \Res$ and $m, n \in \mathbb{Z}$:
+\begin{enumerate}
+  \item $n \cdot (r + s) = n \cdot r + n \cdot s$ (distributivity over resonance)
+  \item $(m + n) \cdot r = m \cdot r + n \cdot r$ (distributivity over scalars)
+  \item $(mn) \cdot r = m \cdot (n \cdot r)$ (associativity of scalars)
+  \item $1 \cdot r = r$ (unit)
+  \item $0 \cdot r = 0$ (zero annihilates)
+\end{enumerate}
+\end{proposition}
+
+\subsection{Inner Product Structure}
+
+The resonance system admits a natural inner product structure inherited from the toroidal boundary:
+
+\begin{definition}[Resonance Inner Product]\index{inner product}
+\label{res-def:inner-product}
+For two resonance configurations $R_1, R_2 : \text{Boundary} \to \Res$, define:
+\[
+\inner{R_1}{R_2} = \sum_{(p,b) \in \text{Boundary}} R_1(p,b) \cdot R_2(p,b) \pmod{96}
+\]
+where the product $R_1(p,b) \cdot R_2(p,b)$ is computed in $\mathbb{Z}/96\mathbb{Z}$.
+\end{definition}
+
+\begin{proposition}[Properties of Resonance Inner Product]
+\label{res-prop:inner-product}
+The resonance inner product satisfies:
+\begin{enumerate}
+  \item \textbf{Bilinearity}: $\inner{r_1 R_1 + r_2 R_2}{R_3} = r_1 \inner{R_1}{R_3} + r_2 \inner{R_2}{R_3}$
+  \item \textbf{Symmetry}: $\inner{R_1}{R_2} = \inner{R_2}{R_1}$
+  \item \textbf{Mirror compatibility}: $\inner{\mathsf{Mirror}(R_1)}{R_2} = \mirror(\inner{R_1}{R_2})$
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) and (2) follow from the bilinearity and commutativity of multiplication in $\mathbb{Z}/96\mathbb{Z}$.
+
+For (3):
+\begin{align}
+\inner{\mathsf{Mirror}(R_1)}{R_2} &= \sum_{(p,b)} \mirror(R_1(p,b)) \cdot R_2(p,b) \\
+&= \sum_{(p,b)} (96 - R_1(p,b)) \cdot R_2(p,b) \\
+&= 96 \sum_{(p,b)} R_2(p,b) - \sum_{(p,b)} R_1(p,b) \cdot R_2(p,b) \\
+&= -\inner{R_1}{R_2} \pmod{96} \\
+&= \mirror(\inner{R_1}{R_2})
+\end{align}
+\end{proof}
+
+\subsection{Conservation Constraints and Flux}
+
+Resonance configurations must satisfy conservation laws, which impose algebraic constraints:
+
+\begin{definition}[Resonance Flux]\index{flux}
+\label{res-def:flux}
+The \textbf{flux} between two adjacent cells $(p_1, b_1)$ and $(p_2, b_2)$ in a configuration $R$ is:
+\[
+\flux(R; (p_1,b_1) \to (p_2,b_2)) = R(p_2,b_2) - R(p_1,b_1) \pmod{96}
+\]
+This measures the resonance difference along a directed edge.
+\end{definition}
+
+\begin{theorem}[Flux Conservation on Cycles]
+\label{res-thm:flux-conservation}
+For any closed cycle $C = (c_0, c_1, \ldots, c_n = c_0)$ on the boundary, the total flux must sum to zero:
+\[
+\sum_{i=0}^{n-1} \flux(R; c_i \to c_{i+1}) = 0 \pmod{96}
+\]
+\end{theorem}
+
+\begin{proof}
+Expanding the flux sum:
+\begin{align}
+\sum_{i=0}^{n-1} \flux(R; c_i \to c_{i+1}) &= \sum_{i=0}^{n-1} (R(c_{i+1}) - R(c_i)) \\
+&= R(c_1) - R(c_0) + R(c_2) - R(c_1) + \cdots + R(c_0) - R(c_{n-1}) \\
+&= R(c_0) - R(c_0) = 0
+\end{align}
+The telescoping sum vanishes since $c_n = c_0$ (the cycle closes).
+\end{proof}
+
+\subsection{Compatibility with Boundary Operations}
+
+The resonance algebra must be compatible with the boundary automorphisms from Document 2:
+
+\begin{definition}[Resonance Action of Automorphisms]
+\label{res-def:aut-action}
+For $\alpha \in \Aut(\text{Boundary})$ (an automorphism of the toroidal boundary), define the induced resonance action:
+\[
+\alpha^* : \text{Conf} \to \text{Conf}, \quad (\alpha^* R)(c) = R(\alpha^{-1}(c))
+\]
+This is the pullback action: we transport resonance values along with the boundary transformation.
+\end{definition}
+
+\begin{proposition}[Automorphisms Preserve Inner Product]
+\label{res-prop:aut-preserve-inner}
+For any $\alpha \in \Aut(\text{Boundary})$ and configurations $R_1, R_2$:
+\[
+\inner{\alpha^* R_1}{\alpha^* R_2} = \inner{R_1}{R_2}
+\]
+\end{proposition}
+
+\begin{proof}
+Since $\alpha$ is a bijection of the boundary:
+\begin{align}
+\inner{\alpha^* R_1}{\alpha^* R_2} &= \sum_{c \in \text{Boundary}} R_1(\alpha^{-1}(c)) \cdot R_2(\alpha^{-1}(c)) \\
+&= \sum_{c' \in \text{Boundary}} R_1(c') \cdot R_2(c') \quad \text{(reindex: } c' = \alpha^{-1}(c)\text{)} \\
+&= \inner{R_1}{R_2}
+\end{align}
+\end{proof}
+
+This shows that the resonance algebra respects the symmetries of the boundary---automorphisms act as isometries on configuration space.
+
+\subsection{Addition and Subtraction of Configurations}
+
+Configuration space $\text{Conf} = \Res^{\BoundarySize}$ inherits pointwise operations:
+
+\begin{definition}[Configuration Arithmetic]
+\label{res-def:config-arithmetic}
+For configurations $R_1, R_2 \in \text{Conf}$:
+\begin{enumerate}
+  \item \textbf{Addition}: $(R_1 + R_2)(c) = R_1(c) + R_2(c) \pmod{96}$
+  \item \textbf{Subtraction}: $(R_1 - R_2)(c) = R_1(c) - R_2(c) \pmod{96}$
+  \item \textbf{Scalar multiplication}: $(n \cdot R)(c) = n \cdot R(c) \pmod{96}$
+  \item \textbf{Zero configuration}: $\mathbf{0}(c) = 0$ for all $c$
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Configuration Space as Abelian Group]
+\label{res-prop:conf-group}
+$(\text{Conf}, +, \mathbf{0})$ forms an abelian group of order $96^{12288}$.
+\end{proposition}
+
+\subsection{The Budget Function}
+
+A critical algebraic structure is the budget function, which assigns a "computational cost" to each resonance class:
+
+\begin{definition}[Resonance Budget]\index{budget function}
+\label{res-def:budget}
+The \textbf{budget function} $\budget : \Res \to \mathbb{Z}$ is defined as:
+\[
+\budget(r) = \begin{cases}
+  r & \text{if } 0 \leq r \leq 48 \\
+  r - 96 & \text{if } 49 \leq r \leq 95
+\end{cases}
+\]
+This is identical to the charge function $Q(r)$ from Definition~\ref{res-def:charge}.
+\end{definition}
+
+The budget represents the "signed computational cost" of maintaining resonance $r$ at a cell. Positive budget means surplus computational resources; negative budget means deficit.
+
+\begin{proposition}[Budget Under Addition]
+\label{res-prop:budget-addition}
+For $r_1, r_2 \in \Res$:
+\[
+\budget(r_1 + r_2) \neq \budget(r_1) + \budget(r_2) \quad \text{in general}
+\]
+However, if $r_1 + r_2 < 96$:
+\[
+\budget(r_1 + r_2) = \budget(r_1) + \budget(r_2)
+\]
+\end{proposition}
+
+This shows that budget is \textit{not} a group homomorphism---it interacts non-trivially with the modular arithmetic structure. This non-linearity is essential for the crush operator (Section~\ref{res-sec:crush}).
+
+\begin{definition}[Total Configuration Budget]
+\label{res-def:total-budget}
+For a configuration $R \in \text{Conf}$, the \textbf{total budget} is:
+\[
+B(R) = \sum_{c \in \text{Boundary}} \budget(R(c)) \in \mathbb{Z}
+\]
+Note: This sum is in $\mathbb{Z}$ (not modulo 96), as we are summing signed integers.
+\end{definition}
+
+\begin{theorem}[Budget Conservation]\index{conservation laws}
+\label{res-thm:budget-conservation}
+For a valid computational state $R$, the total budget $B(R)$ must be conserved modulo 768:
+\[
+B(R) \equiv 0 \pmod{768}
+\]
+where 768 is the conservation period from Theorem~\ref{res-thm:768-conservation}.
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+This follows from the 768-cycle conservation law. The detailed proof appears in Section~\ref{res-sec:conservation}.
+\end{proof}
+
+\subsection{Resonance Algebra and Categorical Structure}
+
+The resonance algebra has natural categorical structure:
+
+\begin{proposition}[Resonance as Functor]
+\label{res-prop:resonance-functor}
+There exists a functor:
+\[
+\mathcal{R} : \Atlas \to \mathsf{Ab}
+\]
+from the Atlas category (Document 5) to the category of abelian groups, sending each orbit to its associated resonance module.
+\end{proposition}
+
+This functor preserves:
+\begin{itemize}
+  \item Morphism composition: $\mathcal{R}(g \circ f) = \mathcal{R}(g) + \mathcal{R}(f)$
+  \item Identity: $\mathcal{R}(\id) = 0$
+  \item Mirror symmetry: $\mathcal{R}(\mirror(m)) = \mirror(\mathcal{R}(m))$
+\end{itemize}
+
+\begin{remark}[Forward Reference]
+The full categorical semantics of resonance appears in Document 5 (Computation as Morphism) and Document 6 (Truth and Conservation), where we prove that resonance forms the natural internal logic of the Computational Cosmos.
+\end{remark}
+
+\subsection{Resonance Polynomials and Generating Functions}
+
+For certain applications, it is useful to encode resonance configurations as formal power series:
+
+\begin{definition}[Resonance Generating Function]
+\label{res-def:generating-function}
+For a configuration $R \in \text{Conf}$, define the \textbf{resonance generating function}:
+\[
+G_R(q) = \sum_{c \in \text{Boundary}} q^{R(c)} \in \mathbb{Z}[[q]]/(q^{96} - 1)
+\]
+where $\mathbb{Z}[[q]]/(q^{96} - 1)$ is the ring of formal power series with $q^{96} = 1$.
+\end{definition}
+
+\begin{proposition}[Generating Function of Mirror]
+\label{res-prop:gf-mirror}
+For the mirror configuration $\mathsf{Mirror}(R)$:
+\[
+G_{\mathsf{Mirror}(R)}(q) = G_R(q^{-1}) = G_R(q^{95})
+\]
+where $q^{-1} = q^{95}$ (since $q^{96} = 1$).
+\end{proposition}
+
+This encoding connects resonance configurations to modular forms and $q$-series---the language of Monstrous Moonshine.
+
+\subsection{Algebraic Summary}
+
+The resonance system $(\Res, +, \cdot, \mirror, \budget)$ possesses rich algebraic structure:
+
+\begin{enumerate}
+  \item \textbf{Group structure}: $(\Res, +)$ is the cyclic group $\mathbb{Z}/96\mathbb{Z}$
+  \item \textbf{Module structure}: $\Res$ is a $\mathbb{Z}$-module
+  \item \textbf{Inner product}: Symmetric bilinear form on configuration space
+  \item \textbf{Mirror involution}: Order-2 automorphism with fixed points $\{0, 48\}$
+  \item \textbf{Budget function}: Assigns signed computational cost
+  \item \textbf{Conservation laws}: Flux balance on cycles, total budget conserved mod 768
+  \item \textbf{Categorical structure}: Functorial compatibility with Atlas morphisms
+\end{enumerate}
+
+All these structures emerge necessarily from:
+\begin{itemize}
+  \item The factorization $96 = 2^5 \times 3$ (binary depth and triality)
+  \item The toroidal boundary geometry $48 \times 256$
+  \item The automorphism group of order 2048
+  \item The central charge $c = 24$ of the Monster VOA
+\end{itemize}
+
+The resonance algebra is the algebraic heart of the Computational Cosmos, providing the mathematical framework for 96-valued logic, conservation-based truth, and physically grounded computation. The next section develops the crush operator, which collapses this 96-valued structure to Boolean decisions.

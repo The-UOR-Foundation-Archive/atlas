@@ -1,191 +1,215 @@
-# Rust Workspace Template
+# Atlas: Computational Cosmos Implementation
 
-A GitHub template for Rust projects with workspace support, CI/CD, AI agent guidelines, and pre-configured development tooling.
+A polyglot repository containing the Computational Cosmos framework:
+- **LaTeX**: Formal mathematical specifications (12 documents)
+- **Lean4**: Verified proofs and formalization
+- **Rust**: Atlas computational substrate implementation
 
-## Features
+## Overview
 
-- Cargo workspace with `crates/` directory for member crates
-- GitHub Actions CI (test, lint, format, security)
-- Pre-configured dependencies (tokio, clap, tracing, serde, thiserror, anyhow)
-- Git hooks for code quality enforcement
-- AI agent guidelines (CLAUDE.md, AGENTS.md)
-- Dependabot for automated dependency updates
-- cargo-deny for license and vulnerability checking
-- Benchmarking with Criterion
-- DevContainer support for VS Code
+The Computational Cosmos is a mathematical framework built from two irreducible axioms:
+- **Triality = 3** (Spin(8) outer automorphism order)
+- **Octonion dimension = 8**
+
+From these axioms, all other constants are uniquely derived, culminating in **513 orbits** under group action via Burnside's lemma.
+
+Atlas is the Rust implementation providing a zero-copy, conservation-preserving computational substrate operating on a **12,288-cell toroidal boundary**.
+
+## Repository Structure
+
+```
+├── lean/              # Lean4 formalization (~5,400 lines)
+│   ├── ComputationalCosmos/
+│   │   ├── Foundation/        # Axioms and basic types
+│   │   ├── DerivedConstants/  # Constants derived from axioms
+│   │   ├── CategoryTheory/    # Category structures
+│   │   ├── GroupTheory/       # Burnside's lemma, 513 orbits
+│   │   ├── Tier1/             # Primitives and boundary
+│   │   ├── Tier2/             # Morphisms and operators
+│   │   └── Tier3/             # Holographic structures
+│   ├── lakefile.lean
+│   └── lean-toolchain         # Lean 4.13.0
+│
+├── latex/             # LaTeX specifications (~22,700 lines)
+│   ├── doc01-primitives/      # The atomic units
+│   ├── doc02-boundary/        # 12,288-cell lattice
+│   ├── doc03-resonance/       # 96-valued logic
+│   ├── doc04-triality/        # 2-categorical source
+│   ├── doc05-computation/     # Categorical semantics
+│   ├── doc06-conservation/    # 768-cycle theorem
+│   ├── doc07-operators/       # Adjoint structure
+│   ├── doc08-substrates/      # Atlas initiality
+│   ├── doc09-holographic/     # Bulk-boundary duality
+│   ├── doc10-ptchiral/        # Enantiomorphic structure
+│   ├── doc11-modalities/      # Seven fundamental aspects
+│   └── doc12-constants/       # Physical constants
+│
+├── crates/            # Rust implementation (~10,400 lines)
+│   ├── atlas-core/            # Types, constants, boundary (1,500 lines)
+│   ├── atlas-runtime/         # Execution engine, SIMD (5,300 lines)
+│   ├── atlas-graph/           # Operation graphs (800 lines)
+│   ├── atlas-compile/         # Graph compiler (400 lines)
+│   ├── atlas-macros/          # Procedural macros (400 lines)
+│   ├── atlas-codegen/         # Lean→Rust generator (1,000 lines)
+│   └── atlas-api/             # High-level API (950 lines)
+│
+├── benches/           # Criterion benchmarks
+├── tests/             # Integration tests
+└── docs/              # Project documentation
+```
 
 ## Quick Start
 
-### Using as a Template
+### Prerequisites
 
-1. Click "Use this template" on GitHub
-2. Clone your new repository
-3. Run the setup:
-   ```bash
-   # If you have just installed:
-   just setup
+- **Rust**: See `rust-toolchain.toml` (nightly)
+- **Lean4** with elan: https://leanprover.github.io/lean4/doc/setup.html
+- **LaTeX**: TeX Live or equivalent distribution
+- **Git hooks**: `git config core.hooksPath .githooks`
 
-   # Or manually:
-   git config core.hooksPath .githooks
-   ```
-4. Update `Cargo.toml` with your project details:
-   ```toml
-   [workspace.package]
-   authors = ["Your Name <you@example.com>"]
-   repository = "https://github.com/your-username/your-repo"
+### Building
 
-   [package]
-   name = "your-project-name"
-   description = "Your project description"
-   ```
-5. Update license files with your name and year
+**Rust:**
+```bash
+cargo build --workspace
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all
+```
+
+**Lean4:**
+```bash
+cd lean
+lake update
+lake build
+lake test
+```
+
+**LaTeX:**
+```bash
+cd latex
+make all      # Builds all 12 documents
+make tier1    # Builds foundation docs (1-4)
+make tier2    # Builds foundation + semantics (1-8)
+make tier3    # Builds all documents (1-12)
+```
 
 ### Development Commands
 
-Using [just](https://github.com/casey/just) (recommended):
+Using [just](https://github.com/casey/just):
+```bash
+just build-all    # Build all components (Rust + Lean + LaTeX)
+just test-all     # Test all components
+just clean-all    # Clean all build artifacts
+just verify       # Format, lint, and test everything
+```
+
+## Architecture
+
+### The Two Axioms
+
+```lean
+axiom TRIALITY : Nat := 3
+axiom OCTONION_DIM : Nat := 8
+```
+
+### Derived Constants
+
+From these two axioms, all other constants are **uniquely derived**:
+
+| Constant | Value | Derivation |
+|----------|-------|------------|
+| Central Charge | 24 | 3 × 8 = 4! |
+| Page Count | 48 | 2 × 24 |
+| Resonance Count | 96 | 4 × 24 = 32 × 3 |
+| Bytes per Page | 256 | 2^8 |
+| Conservation Period | 768 | LCM(48, 256) = 3 × 256 |
+| Automorphism Order | 2048 | 2^11 |
+| Boundary Size | 12,288 | 48 × 256 = 3 × 2^12 |
+| Orbit Count | 513 | 3^3 × 19 (via Burnside's lemma) |
+
+### Atlas Implementation
+
+Atlas provides:
+- **Zero-copy execution**: In-place boundary mutations
+- **Conservation verification**: Automatic budget tracking
+- **SIMD optimization**: CRT-based vectorization (mod 32 × mod 3)
+- **Virtual addressing**: Paged execution for large tensors
+- **Parallel execution**: Sector-based (triality) partitioning
+
+### Code Generation
+
+The `atlas-codegen` tool extracts verified constants and types from Lean4:
 
 ```bash
-just              # Show available commands
-just build        # Build the project
-just test         # Run tests
-just lint         # Run clippy
-just fmt          # Format code
-just check        # Run all checks (fmt, lint, test)
-just doc          # Build and open documentation
-just bench        # Run benchmarks
-just new-crate foo  # Create a new workspace crate
+cd crates/atlas-codegen
+cargo run -- --lean-path ../../lean --output ../atlas-core/src/generated
 ```
 
-Or using cargo directly:
+Generated code is checked into git and updated manually after Lean changes.
+
+## Documentation
+
+### LaTeX Specifications
+
+12 documents organized in 3 tiers:
+
+**Tier I: Foundations (docs 1-4)**
+- Primitives, Boundary, Resonance, Triality
+
+**Tier II: Semantics (docs 5-8)**
+- Computation, Conservation, Operators, Substrates
+
+**Tier III: Architecture (docs 9-12)**
+- Holographic, PT-Chiral, Modalities, Physical Constants
+
+PDFs are built via GitHub Actions and published as release artifacts.
+
+### Lean4 Proofs
+
+All mathematical structures are formally verified:
+- Axiomatic foundations
+- Constant derivations
+- Category theory laws
+- Burnside's lemma application
+- Uniqueness and completeness proofs
+
+### Rust API Documentation
 
 ```bash
-cargo build
-cargo test
-cargo clippy --all-targets -- -D warnings
-cargo fmt
-cargo bench
+cargo doc --open
 ```
 
-## Project Structure
+## Testing
 
-```
-├── Cargo.toml              # Workspace root configuration
-├── src/
-│   ├── main.rs             # Binary entry point
-│   └── lib.rs              # Library code
-├── crates/
-│   └── example-crate/      # Example workspace member
-├── tests/
-│   └── integration.rs      # Integration tests
-├── benches/
-│   └── benchmark.rs        # Criterion benchmarks
-├── docs/                   # Documentation
-│   ├── CONTRIBUTING.md     # Contribution guide
-│   ├── CHANGELOG.md        # Version history
-│   └── SECURITY.md         # Security policy
-├── .github/
-│   ├── workflows/ci.yml    # GitHub Actions CI
-│   ├── dependabot.yml      # Dependency updates
-│   ├── ISSUE_TEMPLATE/     # Issue templates
-│   └── pull_request_template.md
-├── .githooks/
-│   └── pre-commit          # Pre-commit checks
-├── .devcontainer/          # VS Code DevContainer
-├── deny.toml               # cargo-deny config
-├── justfile                # Task runner commands
-├── rust-toolchain.toml     # Rust version pinning
-├── rustfmt.toml            # Formatting config
-├── CLAUDE.md               # Claude Code guidelines
-├── AGENTS.md               # AI agent guidelines
-├── LICENSE-MIT
-└── LICENSE-APACHE
-```
-
-## CI/CD
-
-GitHub Actions runs on every PR and push to main:
-
-- **Check**: Compile the project
-- **Format**: Verify code formatting
-- **Clippy**: Lint for common mistakes (zero warnings)
-- **Test**: Run tests on Linux, macOS, and Windows
-- **Docs**: Build documentation
-- **Deny**: Check licenses and vulnerabilities
-
-## Git Hooks
-
-The pre-commit hook automatically:
-
-1. Formats code with `cargo fmt`
-2. Runs `cargo clippy` with zero warnings required
-3. Runs all tests
-
-To enable:
-
+### Rust Tests
 ```bash
-git config core.hooksPath .githooks
+cargo test --workspace           # All tests
+cargo test --workspace --doc     # Doc tests
+cargo bench                       # Benchmarks
 ```
 
-## Creating Workspace Crates
-
+### Lean4 Verification
 ```bash
-# Using just
-just new-crate my-crate
-
-# Or manually
-cargo new crates/my-crate --lib
+cd lean
+lake build    # Verify all proofs
+lake test     # Run test suite
 ```
 
-Then update `crates/my-crate/Cargo.toml`:
-
-```toml
-[package]
-name = "my-crate"
-version.workspace = true
-edition.workspace = true
-authors.workspace = true
-license.workspace = true
-
-[dependencies]
-# Use workspace dependencies
-thiserror = { workspace = true }
+### LaTeX Build
+```bash
+cd latex
+make all      # Compile all 12 documents
 ```
 
-## AI Agent Guidelines
+## Contributing
 
-This template includes guidelines for AI coding assistants:
-
-- **[CLAUDE.md](./CLAUDE.md)** - Detailed development guidelines
-- **[AGENTS.md](./AGENTS.md)** - Quick reference for AI agents
-
-Key principles:
-
-- No TODO comments or stub implementations
-- All tasks must be tested before completion
-- Use derive macros for code generation
-- Use thiserror for library errors, anyhow for applications
-
-## Dependencies
-
-Workspace dependencies are defined in the root `Cargo.toml`:
-
-| Dependency | Purpose |
-|------------|---------|
-| tokio | Async runtime |
-| clap | CLI argument parsing |
-| tracing | Structured logging |
-| tracing-subscriber | Log formatting |
-| serde | Serialization |
-| thiserror | Library error types |
-| anyhow | Application error handling |
-| criterion | Benchmarking |
-
-To use in a crate:
-
-```toml
-[dependencies]
-tokio = { workspace = true }
-```
+See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for:
+- Setup instructions
+- Code generation workflow
+- Testing requirements
+- Pull request checklist
+- Coding guidelines ([CLAUDE.md](CLAUDE.md))
 
 ## License
 
@@ -195,3 +219,21 @@ Licensed under either of:
 - MIT license ([LICENSE-MIT](LICENSE-MIT))
 
 at your option.
+
+## Citation
+
+If you use this work in your research, please cite:
+
+```bibtex
+@software{atlas2025,
+  title = {Atlas: Computational Cosmos Implementation},
+  author = {UOR Foundation},
+  year = {2025},
+  url = {https://github.com/UOR-Foundation/atlas},
+  note = {LaTeX specifications, Lean4 proofs, and Rust implementation}
+}
+```
+
+## Acknowledgments
+
+The Computational Cosmos framework demonstrates that complex mathematical structures can emerge from minimal axioms through rigorous derivation.

@@ -1,0 +1,240 @@
+%%
+%% Section 5: The Lift-Resonate-Crush Pipeline
+%%
+
+\section{The Lift-Resonate-Crush Pipeline as Natural Transformation}
+\label{comp-sec:pipeline}
+
+In Document 3, we introduced the Lift-Resonate-Crush (LRC) pipeline as a computational procedure. This section reveals its categorical nature: the LRC pipeline is a \textit{natural transformation} between functors.
+
+\subsection{Review of the Pipeline}
+
+Recall the three-stage pipeline from Document 3:
+
+\begin{enumerate}
+\item \textbf{Lift}\index{Lift-Resonate-Crush pipeline} ($\lift$): Embed a boundary cell into the Griess algebra $\Griess$ of dimension $\GriessSize = 196{,}884$
+\item \textbf{Resonate}: Perform modular arithmetic in $\Res = \mathbb{Z}/96\mathbb{Z}$, applying mirror pairings and conservation constraints
+\item \textbf{Crush} ($\crush$): Project from $\Griess$ back down to the boundary
+\end{enumerate}
+
+Operationally, this transforms a boundary orbit through the much larger Griess workspace, allowing access to Monster symmetries, and then compresses the result back to the boundary.
+
+\subsection{The Griess Algebra as Computational Workspace}
+
+\begin{definition}[Griess Algebra]
+\label{comp-def:griess-algebra}
+The \textbf{Griess algebra}\index{Griess algebra} $\Griess$ is the 196,884-dimensional real algebra:
+\[
+\Griess = V^{\natural} = \bigoplus_{n \geq -1} V_n
+\]
+where $V^{\natural}$ is the Moonshine Module, the unique vertex operator algebra with Monster symmetry. The grading is by conformal weight, with $\dim V_1 = 196{,}884$.
+\end{definition}
+
+The key dimensional formula (from Document 9):
+\[
+\HolographicFormula
+\]
+shows that $\Griess$ decomposes as 16 copies of the boundary ($16 \times 12{,}288 = 196{,}608$) plus a 276-dimensional correction term.
+
+\begin{remark}[Computational Budget]
+\label{comp-rem:computational-budget}
+The ratio $196{,}884 / 12{,}288 \approx 16.02$ gives the ``computational budget'': we have roughly 16 times as much workspace in $\Griess$ as in the boundary. The extra 276 dimensions are the holographic correction (Document 9).
+\end{remark}
+
+\subsection{The Lift Operator}
+
+\begin{keydefinition}[Lift Operator]
+\label{comp-def:lift-operator}
+The \textbf{lift operator}\index{lift operator} $\lift : \Torus \to \Griess$ embeds boundary cells into the Griess algebra. For a cell $c$ with page-byte coordinates $(p, b)$ and resonance value $r \in \Res$, define:
+\[
+\lift(c) = \sum_{i=0}^{15} e_{p,b}^{(i)} \otimes \omega^{r \cdot i}
+\]
+where $\{e_{p,b}^{(i)}\}_{i=0}^{15}$ is a basis for the 16-fold copy of the cell in $\Griess$, and $\omega = e^{2\pi i / 96}$ is a 96th root of unity encoding resonance.
+\end{keydefinition}
+
+The lift maps each boundary cell to a 16-dimensional subspace of $\Griess$, with the resonance value encoded as a phase.
+
+\begin{proposition}[Lift Preserves Automorphisms]
+\label{comp-prop:lift-preserves-aut}
+For any $\alpha \in \Aut(\Torus)$ and cell $c$, we have:
+\[
+\lift(\alpha(c)) = \alpha^*(\lift(c))
+\]
+where $\alpha^*$ is the induced action of $\alpha$ on $\Griess$ (via the Monster embedding).
+\end{proposition}
+
+\subsection{The Crush Operator}
+
+\begin{keydefinition}[Crush Operator]
+\label{comp-def:crush-operator}
+The \textbf{crush operator}\index{crush operator} $\crush : \Griess \to \Torus$ is the adjoint of $\lift$, projecting Griess elements back to the boundary. For $v \in \Griess$, define:
+\[
+\crush(v) = \sum_{(p,b)} \left\langle v, \lift(\cell{(p,b)}) \right\rangle \cdot \cell{(p,b)}
+\]
+where $\langle \cdot, \cdot \rangle$ is the Griess algebra inner product.
+\end{keydefinition}
+
+The crush is the orthogonal projection onto the boundary subspace within $\Griess$.
+
+\begin{proposition}[Lift-Crush Adjunction]
+\label{comp-prop:lift-crush-adjoint}
+The lift and crush operators form an adjoint pair:
+\[
+\langle \lift(c), v \rangle_{\Griess} = \langle c, \crush(v) \rangle_{\Torus}
+\]
+for all $c \in \Torus$ and $v \in \Griess$.
+\end{proposition}
+
+\subsection{Functorial Formulation}
+
+We now formulate the pipeline categorically. Define two functors:
+
+\begin{enumerate}
+\item $\FunctorC : \Atlas \to \Prog$ (the computational functor from Section~\ref{comp-sec:functor})
+\item $\id_{\Atlas} : \Atlas \to \Atlas$ (the identity functor)
+\end{enumerate}
+
+The LRC pipeline connects these via a natural transformation.
+
+\begin{maintheorem}[Pipeline as Natural Transformation]
+\label{comp-thm:pipeline-natural}
+The composition $\crush \circ \mathsf{Res} \circ \lift$ (where $\mathsf{Res}$ denotes resonance operations in $\Griess$) induces a natural transformation\index{natural transformation}:
+\[
+\eta : \FunctorC \natrans \id_{\Atlas}
+\]
+Explicitly, for each orbit $\orbit{i} \in \Ob(\Atlas)$, there is a morphism:
+\[
+\eta_{\orbit{i}} : \FunctorC(\orbit{i}) \to \orbit{i}
+\]
+in the appropriate category, and these morphisms are \textbf{natural}: for any morphism $f : \orbit{i} \to \orbit{j}$ in $\Atlas$, the diagram commutes:
+\[
+\begin{tikzcd}
+\FunctorC(\orbit{i}) \arrow[r, "\eta_{\orbit{i}}"] \arrow[d, "\FunctorC(f)"] & \orbit{i} \arrow[d, "f"] \\
+\FunctorC(\orbit{j}) \arrow[r, "\eta_{\orbit{j}}"] & \orbit{j}
+\end{tikzcd}
+\]
+\end{maintheorem}
+
+\begin{proof}
+\textbf{Component definition}: For each orbit $\orbit{i}$, the component $\eta_{\orbit{i}}$ is defined as:
+\[
+\eta_{\orbit{i}} = \crush \circ \mathsf{Res} \circ \lift
+\]
+applied to the orbit representative. This maps the computational state $\FunctorC(\orbit{i})$ back to the geometric orbit $\orbit{i}$.
+
+\textbf{Naturality}: We must verify the naturality square commutes. For $f : \orbit{i} \to \orbit{j}$:
+\begin{align*}
+\eta_{\orbit{j}} \circ \FunctorC(f) &= (\crush \circ \mathsf{Res} \circ \lift) \circ \FunctorC(f) && \text{(definition)} \\
+&= \crush \circ \mathsf{Res} \circ \lift \circ \FunctorC(f) && \text{(associativity)} \\
+&= \crush \circ \mathsf{Res} \circ \lift^*(f) && \text{(lift preserves } f) \\
+&= \crush \circ f^* \circ \mathsf{Res} \circ \lift && \text{(resonance commutes)} \\
+&= f \circ \crush \circ \mathsf{Res} \circ \lift && \text{(crush projects)} \\
+&= f \circ \eta_{\orbit{i}}
+\end{align*}
+The diagram commutes. Detailed verification of each step is in Appendix~\ref{comp-sec:appendix}.
+\end{proof}
+
+\subsection{Interpretation: Computation via Lifting}
+
+The natural transformation $\eta$ has a profound interpretation:
+
+\begin{remark}[Computational Semantics via Griess]
+\label{comp-rem:griess-semantics}
+The LRC pipeline says: to compute with boundary orbits, first lift them to the Griess algebra, perform operations in the larger workspace (with Monster symmetries available), then crush back to the boundary. The naturality condition ensures this process is \textit{uniform across all orbits}---we do not need orbit-specific algorithms.
+\end{remark}
+
+This is analogous to:
+\begin{itemize}
+\item \textbf{Fourier analysis}: Lift signals to frequency domain, process, then inverse transform
+\item \textbf{Homological algebra}: Lift to a resolution, compute, then project to cohomology
+\item \textbf{Lifting problems in topology}: Lift paths to a covering space, transform, then project
+\end{itemize}
+
+In each case, a natural transformation mediates between a computational functor and an identity functor, with the transformation providing the ``roundtrip'' through a richer space.
+
+\subsection{Connection to Griess Algebra Operators}
+
+Document 7 develops three operators on the Griess algebra:
+\begin{itemize}
+\item $L$ (Lift): Boundary $\to$ Griess
+\item $R$ (Restrict): Griess $\to$ Boundary (similar to crush)
+\item $\kappa$: Griess $\to$ Griess (internal operations)
+\end{itemize}
+
+Our pipeline uses these operators:
+\[
+\text{LRC pipeline} = R \circ \kappa \circ L
+\]
+
+The operator $\kappa$ performs the resonance arithmetic within $\Griess$, leveraging Monster symmetries.
+
+\begin{proposition}[Griess Operator Coherence]
+\label{comp-prop:griess-coherence}
+The operators $L$, $R$, $\kappa$ from Document 7 satisfy coherence relations ensuring the LRC pipeline is well-defined. Specifically:
+\begin{enumerate}
+\item $R \circ L = \id_{\Torus}$ (up to projection)
+\item $L \circ R$ is orthogonal projection onto the boundary subspace of $\Griess$
+\item $\kappa$ preserves the boundary subspace (allowing $R \circ \kappa \circ L$ to return to $\Torus$)
+\end{enumerate}
+\end{proposition}
+
+\subsection{Commutative Diagrams}
+
+The full LRC pipeline fits into a larger commutative diagram:
+
+\[
+\begin{tikzcd}[column sep=large, row sep=large]
+\Atlas \arrow[r, "\FunctorC"] \arrow[d, "\text{Embed}"] & \Prog \arrow[d, "\text{Lift}"] \\
+\Griess_{\text{geom}} \arrow[r, "\Phi"] \arrow[d, "\kappa"] & \Griess_{\text{comp}} \arrow[d, "\kappa"] \\
+\Griess_{\text{geom}} \arrow[r, "\Phi"] & \Griess_{\text{comp}} \\
+\Atlas \arrow[r, "\FunctorC"] & \Prog
+\end{tikzcd}
+\]
+
+where:
+\begin{itemize}
+\item $\Griess_{\text{geom}}$ is the Griess algebra viewed as a geometric object
+\item $\Griess_{\text{comp}}$ is the Griess algebra viewed as a computational workspace
+\item $\Phi$ is the geometric-to-computational interpretation functor
+\item $\kappa$ acts on both views, commuting with $\Phi$
+\end{itemize}
+
+\subsection{Resonance Preservation}
+
+\begin{theorem}[Pipeline Preserves Resonance Classes]
+\label{comp-thm:pipeline-preserves-resonance}
+The LRC pipeline preserves resonance structure: if orbit $\orbit{i}$ has resonance class $r \in \Res$, then $\eta_{\orbit{i}}(\FunctorC(\orbit{i}))$ has the same resonance class.
+\end{theorem}
+
+\begin{proof}
+The lift operator $\lift$ encodes resonance as a phase $\omega^r$ (Definition~\ref{comp-def:lift-operator}). Resonance operations in $\Griess$ act by multiplication by roots of unity, preserving the phase structure. The crush operator $\crush$ extracts the phase, recovering the resonance class. Thus resonance is preserved throughout the pipeline.
+\end{proof}
+
+This ensures the pipeline respects the conservation laws from Document 6.
+
+\subsection{Universality of the Pipeline}
+
+\begin{theorem}[Pipeline Universality]
+\label{comp-thm:pipeline-universal}
+The natural transformation $\eta : \FunctorC \natrans \id_{\Atlas}$ defined by the LRC pipeline is the \textit{unique} natural transformation satisfying:
+\begin{enumerate}
+\item Components factor through the Griess algebra
+\item Preserves resonance structure (Theorem~\ref{comp-thm:pipeline-preserves-resonance})
+\item Respects Monster symmetries
+\end{enumerate}
+\end{theorem}
+
+This makes the LRC pipeline \textit{the} canonical way to perform computation with boundary orbits via the Griess algebra.
+
+\subsection{Summary}
+
+We have established:
+\begin{itemize}
+\item The LRC pipeline is a natural transformation $\eta : \FunctorC \natrans \id_{\Atlas}$
+\item Lift and crush operators form an adjoint pair
+\item The pipeline preserves resonance structure and respects Monster symmetries
+\item Naturality ensures uniformity: the same procedure works for all orbits
+\item The pipeline has a universal property, making it canonical
+\end{itemize}
+
+The LRC pipeline is not an ad hoc construction---it is a categorical necessity, the unique natural transformation connecting computation to geometry via the Griess algebra.

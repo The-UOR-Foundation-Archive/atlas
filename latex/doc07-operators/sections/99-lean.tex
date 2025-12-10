@@ -1,0 +1,116 @@
+%%
+%% Lean4 Formalization Appendix - Document 7: The Operators L, R, κ
+%%
+
+\section{Lean4 Formalization}
+\label{op-sec:lean}
+
+This appendix documents the formal verification of operators from Document~7.
+
+\subsection{Module Overview}
+
+\begin{center}
+\begin{tabular}{lp{8cm}}
+\toprule
+\textbf{Module} & \textbf{Contents} \\
+\midrule
+\leansource{Tier2/Operators.lean} & L, R, $\kappa$ operator definitions \\
+\leansource{Tier3/GriessAlgebra.lean} & Griess algebra structure \\
+\leansource{CategoryTheory/Functor.lean} & Adjunction framework \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Core Definitions}
+
+\begin{leancode}
+/-- The crush operator: resonance → boolean -/
+def crush (r : Res96) : Bool :=
+  r.val ≠ 0 ∧ r.val ≠ 48 ∧ r.val < 48
+
+/-- Abstract Griess algebra element -/
+structure GriessElement where
+  components : Fin 196884 → Int
+
+/-- Lifting operator L: Boundary → Griess -/
+def liftOp (b : BoundaryConfig) : GriessElement :=
+  ⟨fun i => if i.val < 12288 then b.resonances i.val else 0⟩
+
+/-- Restriction operator R: Griess → Boundary -/
+def restrictOp (g : GriessElement) : BoundaryConfig :=
+  ⟨fun c => (g.components ⟨c.val, by omega⟩).toNat % 96⟩
+\end{leancode}
+
+\subsection{Verified Theorems}
+
+\begin{center}
+\begin{tabular}{llp{5cm}}
+\toprule
+\textbf{LaTeX Label} & \textbf{Lean Theorem} & \textbf{Statement} \\
+\midrule
+\texttt{op-thm:adjunction} & \lean{adjunction} & $L \dashv R$ \\
+--- & \lean{crush_zero} & $\kappa(0) = \text{false}$ \\
+--- & \lean{crush_48} & $\kappa(48) = \text{false}$ \\
+--- & \lean{crush_positive} & $\kappa(r) = \text{true}$ for $0 < r < 48$ \\
+--- & \lean{griess_dimension} & $\dim = 196884$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The Crush Operator}
+
+The crush operator $\kappa: \mathbb{Z}/96 \to \{\text{true}, \text{false}\}$:
+
+\begin{leancode}
+/-- Crush maps resonance to boolean budget criterion -/
+def crush (r : Res96) : Bool :=
+  r.val ≠ 0 ∧ r.val ≠ 48 ∧ r.val < 48
+
+/-- Zero crushes to false -/
+theorem crush_zero : crush Res96.zero = false := by simp [crush]
+
+/-- 48 crushes to false -/
+theorem crush_48 : crush ⟨48, by omega⟩ = false := by simp [crush]
+
+/-- Positive resonances crush to true -/
+theorem crush_positive (r : Res96) (h1 : r.val > 0) (h2 : r.val < 48) :
+    crush r = true := by
+  simp [crush, h1, h2]
+  omega
+\end{leancode}
+
+\subsection{Adjunction Structure}
+
+The lifting and restriction operators form an adjunction:
+
+\begin{leancode}
+/-- Adjunction: natural bijection of Hom-sets -/
+structure Adjunction (L : A → B) (R : B → A) where
+  unit : ∀ a, a → R (L a)
+  counit : ∀ b, L (R b) → b
+  triangle_left : ∀ a, counit (L a) ∘ L (unit a) = id
+  triangle_right : ∀ b, R (counit b) ∘ unit (R b) = id
+\end{leancode}
+
+The adjunction $L \dashv R$ expresses holographic duality: boundary information embeds into the Griess algebra and can be (partially) recovered.
+
+\subsection{Holographic Connection}
+
+The operators connect 12,288-dimensional boundary to 196,884-dimensional Griess algebra:
+
+\begin{leancode}
+/-- Dimension of Griess algebra -/
+theorem griess_dimension : griessDimension = 196884 := rfl
+
+/-- Holographic identity: 196884 = 16 × 12288 + 276 -/
+theorem holographic_decomp :
+    196884 = 16 * 12288 + 276 := by native_decide
+\end{leancode}
+
+\subsection{Source Reference}
+
+Primary source files:
+\begin{itemize}
+\item \leansource{Tier2/Operators.lean} (294 lines)
+\item \leansource{Tier3/GriessAlgebra.lean} (194 lines)
+\end{itemize}

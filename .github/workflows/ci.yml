@@ -71,3 +71,54 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: EmbarkStudios/cargo-deny-action@v1
+
+  lean-verify:
+    name: Lean4 Verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean4
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Update Lean dependencies
+        working-directory: lean
+        run: lake update
+      - name: Build Lean project
+        working-directory: lean
+        run: lake build
+      - name: Test Lean project
+        working-directory: lean
+        run: lake test
+
+  latex-build:
+    name: LaTeX Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile LaTeX documents
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: latex
+          root_file: |
+            doc01-primitives/main.tex
+            doc02-boundary/main.tex
+            doc03-resonance/main.tex
+            doc04-triality/main.tex
+            doc05-computation/main.tex
+            doc06-conservation/main.tex
+            doc07-operators/main.tex
+            doc08-substrates/main.tex
+            doc09-holographic/main.tex
+            doc10-ptchiral/main.tex
+            doc11-modalities/main.tex
+            doc12-constants/main.tex
+          latexmk_use_lualatex: false
+          latexmk_shell_escape: false
+          work_in_root_file_dir: true
+      - name: Upload PDFs
+        uses: actions/upload-artifact@v4
+        with:
+          name: latex-pdfs
+          path: latex/build/*.pdf
+          retention-days: 30

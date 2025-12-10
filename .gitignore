@@ -3,6 +3,32 @@
 **/*.rs.bk
 Cargo.lock
 
+# Lean4
+/lean/.lake/
+/lean/build/
+*.olean
+.*.trace
+
+# LaTeX
+/latex/build/
+*.aux
+*.log
+*.out
+*.pdf
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.idx
+*.ilg
+*.ind
+
 # IDE
 .idea/
 *.iml
@@ -21,7 +47,6 @@ Thumbs.db
 .env.*.local
 
 # Build artifacts
-*.log
 *.tmp
 
 # Test coverage

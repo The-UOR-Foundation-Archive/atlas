@@ -1,0 +1,243 @@
+%%
+%% cosmos-math.sty - Mathematical macros for The Computational Cosmos
+%%
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cosmos-math}[2025/12/06 v1.0 Computational Cosmos mathematical macros]
+
+%% ========================================
+%% Groups and Algebras
+%% ========================================
+
+% Exceptional groups (using \ensuremath to work in text and math mode)
+\newcommand{\Monster}{\ensuremath{\mathbb{M}}}
+\newcommand{\EightE}{\ensuremath{E_8}}
+\newcommand{\Griess}{\ensuremath{\mathfrak{G}}}
+\newcommand{\GriessAlgebra}{\ensuremath{\mathcal{G}}}
+
+% Sporadic simple groups
+\newcommand{\JayOne}{J_1}
+\newcommand{\JayThree}{J_3}
+\newcommand{\JayFour}{J_4}
+\newcommand{\ONan}{O'N}
+\newcommand{\Rudvalis}{Ru}
+\newcommand{\Lyons}{Ly}
+
+% Group operations
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Out}{Out}
+\DeclareMathOperator{\Inn}{Inn}
+\DeclareMathOperator{\Spin}{Spin}
+\DeclareMathOperator{\Sym}{Sym}
+
+%% ========================================
+%% Categories and Functors
+%% ========================================
+
+% Categories (using \ensuremath to work in text and math mode)
+\newcommand{\Atlas}{\ensuremath{\mathbb{A}\mathsf{tlas}}}
+\newcommand{\Prog}{\ensuremath{\mathbb{P}\mathsf{rog}}}
+\newcommand{\Sub}{\ensuremath{\mathbb{S}\mathsf{ub}}}
+\newcommand{\Gaug}{\ensuremath{\mathbb{G}\mathsf{aug}}}
+
+% Special 2-category
+\newcommand{\TrialityEnv}{\mathcal{T}}
+
+% Category theory operators
+\DeclareMathOperator{\Ob}{Ob}
+\DeclareMathOperator{\Mor}{Mor}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\id}{id}
+
+%% ========================================
+%% Computational Operators
+%% ========================================
+
+% Core operators
+\newcommand{\embed}{\pi}                % External → Boundary
+\newcommand{\trans}{F}                   % Boundary transformations
+\newcommand{\lift}{\lambda}              % Lift operator
+\newcommand{\crush}{\kappa}              % Crush operator
+\newcommand{\restrict}{R}                % Restriction (Griess → Boundary)
+\newcommand{\liftop}{L}                  % Lifting (Boundary → Griess)
+
+% Mathematical symbols
+\newcommand{\defeq}{\coloneqq}           % Defined as equals (≔)
+
+% Functor names
+\newcommand{\FunctorPhi}{\Phi}
+\newcommand{\FunctorC}{C}
+\newcommand{\FunctorLambda}{\Lambda}
+
+%% ========================================
+%% Resonance System
+%% ========================================
+
+% Resonance modular group
+\newcommand{\Res}{\mathbb{Z}/96\mathbb{Z}}
+\newcommand{\ResClass}[1]{\mathsf{Res}_{#1}}
+
+% Resonance operations
+\DeclareMathOperator{\mirror}{mirror}
+\DeclareMathOperator{\budget}{budget}
+\DeclareMathOperator{\flux}{flux}
+
+% Resonance pairing
+\newcommand{\respair}[1]{\langle #1 \rangle_{96}}
+
+%% ========================================
+%% Coordinate Systems
+%% ========================================
+
+\newcommand{\PhiCoord}{\mathsf{PhiCoordinate}}
+\newcommand{\PageByte}[2]{(#1, #2)}
+
+% Triality indices
+\newcommand{\TrialV}{\mathsf{V}}
+\newcommand{\TrialS}{\mathsf{S}}
+\newcommand{\TrialC}{\mathsf{C}}
+
+%% ========================================
+%% Fundamental Constants (with formatting)
+%% ========================================
+
+% Key numbers
+\newcommand{\BoundarySize}{12{,}288}
+\newcommand{\OrbitCount}{513}
+\newcommand{\AutOrder}{2{,}048}
+\newcommand{\GriessSize}{196{,}884}
+\newcommand{\ConservationPeriod}{768}
+\newcommand{\HoloCorrection}{276}
+\newcommand{\Hexality}{720}
+\newcommand{\Obstruction}{102}
+
+% Base numbers
+\newcommand{\ThreeVal}{3}
+\newcommand{\EightVal}{8}
+\newcommand{\TwentyFourVal}{24}
+\newcommand{\FortyEightVal}{48}
+\newcommand{\NinetySixVal}{96}
+\newcommand{\TwoFiftySixVal}{256}
+\newcommand{\FiveTwelveVal}{512}
+\newcommand{\SevenSixEightVal}{768}
+\newcommand{\TwoThousandVal}{2{,}048}
+
+%% ========================================
+%% Master Formulas
+%% ========================================
+
+% Holographic decomposition
+\newcommand{\HolographicFormula}{196{,}884 = 16 \times 12{,}288 + 276}
+
+% Orbit formula
+\newcommand{\OrbitFormula}{513 = 27 \times 19}
+\newcommand{\OrbitFormulaExtended}{513 \times 17 = 90 \times 96 + 81}
+
+% Fine structure constant
+\newcommand{\FineStructure}{\alpha^{-1} = 137.035999\ldots}
+
+% Conservation cycle
+\newcommand{\ConservationFormula}{768 = \mathrm{LCM}(48, 256) = 3 \times 256 = 16 \times 48}
+
+%% ========================================
+%% Special Structures
+%% ========================================
+
+% Klein four-group
+\newcommand{\KleinFour}{\mathbb{Z}_2 \times \mathbb{Z}_2}
+\newcommand{\KleinV}{V_4}
+
+% Leech lattice
+\newcommand{\Leech}{\Lambda_{24}}
+
+% Jordan algebra
+\newcommand{\JordanThree}{J_3(\mathbb{O})}
+
+% Octonions
+\newcommand{\Octonions}{\mathbb{O}}
+
+% Snub 24-cell
+\newcommand{\SnubCell}{\mathcal{A}}
+\newcommand{\SnubCellBar}{\overline{\mathcal{A}}}
+
+%% ========================================
+%% Lie Algebras and Root Systems
+%% ========================================
+
+\newcommand{\DynkinD}[1]{D_{#1}}
+\newcommand{\DynkinE}[1]{E_{#1}}
+\newcommand{\DynkinA}[1]{A_{#1}}
+\newcommand{\DynkinB}[1]{B_{#1}}
+\newcommand{\DynkinC}[1]{C_{#1}}
+\newcommand{\DynkinF}[1]{F_{#1}}
+\newcommand{\DynkinG}[1]{G_{#1}}
+
+%% ========================================
+%% Moonshine and Modular Forms
+%% ========================================
+
+\newcommand{\jfunction}{j(\tau)}
+\newcommand{\qseries}{q}
+\newcommand{\centralcharge}{c}
+
+% Partition and character notations
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\ch}{ch}
+
+%% ========================================
+%% Physical Constants
+%% ========================================
+
+\newcommand{\finestructure}{\alpha}
+\newcommand{\finestructureinv}{\alpha^{-1}}
+
+% Monster and Pariah conjugacy classes
+\newcommand{\MonsterConj}{194}
+\newcommand{\PariahConj}{217}
+
+%% ========================================
+%% Set Theory and Logic
+%% ========================================
+
+\newcommand{\Bool}{\mathsf{Bool}}
+\newcommand{\True}{\mathsf{true}}
+\newcommand{\False}{\mathsf{false}}
+
+%% ========================================
+%% Topology and Geometry
+%% ========================================
+
+% Toroidal structure
+\newcommand{\Torus}{\mathbb{T}^2}
+\newcommand{\TorusLattice}{\mathbb{Z}/48\mathbb{Z} \times \mathbb{Z}/256\mathbb{Z}}
+
+% Sectors
+\newcommand{\SectorV}{\mathsf{Sector}_{\TrialV}}
+\newcommand{\SectorS}{\mathsf{Sector}_{\TrialS}}
+\newcommand{\SectorC}{\mathsf{Sector}_{\TrialC}}
+
+%% ========================================
+%% CFT and VOA
+%% ========================================
+
+\newcommand{\MonsterVOA}{V^{\natural}}
+\newcommand{\PariahVOA}{V_{\mathrm{Par}}}
+
+%% ========================================
+%% Helper Macros
+%% ========================================
+
+% Absolute value and norms
+\newcommand{\abs}[1]{\left| #1 \right|}
+\newcommand{\norm}[1]{\left\| #1 \right\|}
+
+% Inner products and pairings
+\newcommand{\inner}[2]{\langle #1, #2 \rangle}
+\newcommand{\pairing}[2]{\langle #1, #2 \rangle}
+
+% Ceiling and floor
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+
+\endinput

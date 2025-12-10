@@ -1,0 +1,13 @@
+# Lean 4 build artifacts
+.lake/
+lake-packages/
+build/
+
+# Editor files
+*.olean
+*.ilean
+*.trace
+
+# OS files
+.DS_Store
+Thumbs.db

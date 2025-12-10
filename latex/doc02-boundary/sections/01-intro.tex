@@ -1,0 +1,129 @@
+%%
+%% Section 1: Introduction
+%%
+
+\section{Introduction}
+\label{bnd-sec:intro}
+
+Document 1 established the \textit{primitive objects} of the Computational Cosmos---the irreducible elements from which all structure emerges. This document provides the \textit{geometric realization} of those primitives: the \textbf{Boundary}\index{Boundary}, a discrete 2-torus of exactly $\BoundarySize = 12{,}288$\index{12288} cells\index{cell}.
+
+\subsection{The Boundary as Geometric Foundation}
+
+The boundary $\Torus$ is not merely a collection of cells. It is a \textit{toroidal lattice}\index{toroidal lattice} with:
+\begin{itemize}
+  \item Precise topological structure (Section~\ref{bnd-sec:torus})
+  \item Threefold sector decomposition via triality (Section~\ref{bnd-sec:sectors})
+  \item Rich automorphism group\index{automorphism group} of order $2^{11}$ (Section~\ref{bnd-sec:automorphisms})
+  \item Exactly $\OrbitCount = 513$\index{513} orbits\index{orbit} under automorphism action (Section~\ref{bnd-sec:orbits})
+  \item Distinguished Klein four-group\index{Klein four-group} window (Section~\ref{bnd-sec:klein})
+\end{itemize}
+
+Each of these structures was introduced abstractly in Document 1. Here, we make them concrete, explicit, and computable.
+
+\subsection{From Primitives to Geometry}
+
+Document 1 defined the primitive objects:
+\begin{itemize}
+  \item \textbf{Cells} \xrefdef{prim}{cell}: Abstract elements of the set $\mathcal{C}$ with $|\mathcal{C}| = \BoundarySize$
+  \item \textbf{Coordinates} \xrefdef{prim}{phicoordinate}: The absolute cell index $\phi : \mathcal{C} \to \mathbb{Z}/\BoundarySize\mathbb{Z}$
+  \item \textbf{Triality index} \xrefdef{prim}{triality-index}: Decomposition into Vector, Spinor, Co-spinor sectors
+  \item \textbf{Resonance} \xrefdef{prim}{resonance}: Values in $\mathbb{Z}/96\mathbb{Z}$ assigned to each cell
+\end{itemize}
+
+The boundary provides the \textit{geometric realization}:
+\[
+\mathcal{C} \cong \Torus = \mathbb{Z}/48\mathbb{Z} \times \mathbb{Z}/256\mathbb{Z}
+\]
+
+This is not an arbitrary model---it is the \textit{unique minimal} realization satisfying all constraints (Theorems~\ref{bnd-thm:48-pages} and \ref{bnd-thm:256-bytes}).
+
+\subsection{The Central Role of 513}
+
+The most profound result of this document is the orbit count formula:
+\[
+\OrbitCount = 513 = 27 \times 19 = 3^3 \times 19
+\]
+
+This number, stated axiomatically in Document 1 (Theorem \xrefthm{prim}{513}), emerges geometrically from Burnside's lemma applied to $\Aut(\Torus)$ (Theorem~\ref{bnd-thm:513-orbits}).
+
+The extended formula:
+\[
+\OrbitFormulaExtended
+\]
+
+connects orbits to resonance classes, triality structure, and categorical quotients (Theorem~\ref{bnd-thm:categorical-resolution}). This is the \textit{categorical resolution} of the orbit count, revealing the deep algebraic structure underlying the boundary.
+
+\subsection{Connection to Exceptional Mathematics}
+
+The boundary is not an isolated structure---it connects to profound areas of mathematics:
+
+\begin{itemize}
+  \item \textbf{$\Spin(8)$ triality}: The sector decomposition realizes the outer automorphism $\Out(\Spin(8)) \cong S_3$ (Section~\ref{bnd-sec:sectors})
+
+  \item \textbf{M-theory dimensions}: The automorphism group order $2^{11}$ reflects the 11 dimensions of M-theory (Remark~\ref{bnd-rem:m-theory})
+
+  \item \textbf{Jordan algebra $J_3(\Octonions)$}: The 27 triality-invariant orbits correspond to the 27-dimensional exceptional Jordan algebra (Remark~\ref{bnd-rem:jordan})
+
+  \item \textbf{Monster group}: The Klein window provides a rare homomorphism $V_4 \to \Monster$ (Theorem~\ref{bnd-thm:rare-homomorphism})
+
+  \item \textbf{Leech lattice}: The page count $48 = 2 \times 24$ connects to the 24-dimensional Leech lattice $\Lambda_{24}$ (Theorem~\ref{bnd-thm:48-pages})
+\end{itemize}
+
+These are not analogies or coincidences. The Computational Cosmos provides the \textit{finite, discrete, computational foundation} from which these continuous exceptional structures emerge.
+
+\subsection{Roadmap to This Document}
+
+The document is structured as follows:
+
+\textbf{Section 2: The Toroidal Lattice} (Section~\ref{bnd-sec:torus}) establishes the boundary as $\Torus = \mathbb{Z}/48\mathbb{Z} \times \mathbb{Z}/256\mathbb{Z}$. We prove the necessity of exactly 48 pages (central charge doubling, triality, Klein group, Leech lattice) and 256 bytes (octonions, byte addressability, automorphism tree depth). Two coordinate systems (page-byte and absolute index) are shown to be bijectively related.
+
+\textbf{Section 3: The Three Sectors} (Section~\ref{bnd-sec:sectors}) decomposes the boundary into Vector, Spinor, and Co-spinor sectors of 4,096 cells each. The triality group $S_3$ permutes sectors, while automorphisms $\Aut(\Torus)$ preserve them. The full symmetry is $\mathrm{Sym}(\Torus) = \Aut(\Torus) \rtimes S_3$.
+
+\textbf{Section 4: The Automorphism Group} (Section~\ref{bnd-sec:automorphisms}) establishes $\Aut(\Torus)$ as a group of order $2^{11} = 2{,}048$, generated by page rotations and byte shifts. The 11-level structure connects to M-theory. The group acts transitively within sectors, providing the foundation for orbit analysis.
+
+\textbf{Section 5: The Orbit Structure} (Section~\ref{bnd-sec:orbits}) is the heart of the document. We prove there are exactly 513 orbits via Burnside's lemma, derive the categorical resolution $513 \times 17 = 90 \times 96 + 81$, and identify the 27 triality-invariant orbits corresponding to $J_3(\Octonions)$.
+
+\textbf{Section 6: The Klein Window} (Section~\ref{bnd-sec:klein}) establishes the Klein four-group $V_4$ as four distinguished cells at coordinate half-periods. The rare homomorphism $V_4 \to \Monster$ provides a computational gateway to the Monster group, founding the lift operator from the boundary to the Griess algebra.
+
+\subsection{Prerequisites and Notation}
+
+This document assumes familiarity with Document 1 (The Primitives). We use the notation and macros established there:
+\begin{itemize}
+  \item $\Torus$: The 2-torus $\mathbb{Z}/48\mathbb{Z} \times \mathbb{Z}/256\mathbb{Z}$
+  \item $\PageByte{p}{b}$: Page-byte coordinates
+  \item $\phi(c)$: Absolute cell index
+  \item $\SectorV, \SectorS, \SectorC$: The three sectors
+  \item $\Aut(\Torus)$: Automorphism group
+  \item $\Monster$: The Monster group
+  \item $\KleinV$: Klein four-group $V_4$
+\end{itemize}
+
+Cross-references to Document 1 are indicated with \texttt{xrefdef} and \texttt{xrefthm} commands.
+
+\subsection{The Computational Perspective}
+
+Unlike traditional mathematical treatments that build from continuous structures down to discrete approximations, the Computational Cosmos proceeds in reverse: we start from \textit{finite, computable} objects and show how continuous exceptional mathematics emerges.
+
+The boundary is not an approximation to a continuous 2-torus---it is the \textit{primitive object} from which the continuous torus is derived as a limit or completion. Similarly:
+\begin{itemize}
+  \item The 513 orbits are not approximating a continuous orbit space---they are the fundamental discrete structure
+  \item The automorphism group $\Aut(\Torus)$ of order $2^{11}$ is not a finite subgroup of a continuous symmetry---it is the primitive symmetry from which continuous symmetries emerge
+  \item The Klein window $V_4$ is not a discrete sampling of a continuous Klein group---it is the computational terminal from which the Monster connection is established
+\end{itemize}
+
+This inversion of perspective---from continuous to discrete, from infinite to finite, from analytic to computational---is the essence of the Computational Cosmos.
+
+\subsection{Summary}
+
+The boundary $\Torus$ is the geometric realization of the primitive objects from Document 1. It is:
+\begin{itemize}
+  \item A discrete 2-torus with exactly $\BoundarySize = 12{,}288$ cells
+  \item Decomposed into three sectors via $\Spin(8)$ triality
+  \item Equipped with automorphism group of order $2^{11}$
+  \item Partitioned into $\OrbitCount = 513$ orbits
+  \item Anchored by the Klein four-group window $V_4$
+\end{itemize}
+
+The following sections establish these structures rigorously, proving their necessity and exploring their connections to exceptional mathematics.
+
+Let us begin with the toroidal lattice.

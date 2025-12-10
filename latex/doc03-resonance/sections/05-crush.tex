@@ -1,0 +1,267 @@
+%%
+%% Section 5: The Crush Operator
+%%
+
+\section{The Crush Operator}
+\label{res-sec:crush}
+
+The Computational Cosmos operates internally with 96-valued resonance logic, but must ultimately interface with binary decisions: "Is this proposition true?" "Does this program halt?" "Is this configuration valid?" The \textbf{crush operator} $\crush$ provides this interface, collapsing 96-valued resonance to Boolean truth via a budget criterion.
+
+\subsection{Definition of the Crush Operator}
+
+\begin{definition}[The Crush Operator]
+\label{res-def:crush}
+The \textbf{crush operator} is the map:
+\[
+\crush : \Res \to \Bool, \quad \crush(r) =
+\begin{cases}
+  \True & \text{if } \budget(r) \geq 0 \\
+  \False & \text{if } \budget(r) < 0
+\end{cases}
+\]
+where $\budget(r)$ is the budget function from Definition~\ref{res-def:budget}.
+\end{definition}
+
+Explicitly, using the budget formula:
+\[
+\crush(r) =
+\begin{cases}
+  \True & \text{if } 0 \leq r \leq 48 \\
+  \False & \text{if } 49 \leq r \leq 95
+\end{cases}
+\]
+
+The crush operator partitions the 96 resonance classes into two sets:
+\begin{itemize}
+  \item \textbf{True set}: $\crush^{-1}(\True) = \{0, 1, 2, \ldots, 48\}$ (49 classes)
+  \item \textbf{False set}: $\crush^{-1}(\False) = \{49, 50, \ldots, 95\}$ (47 classes)
+\end{itemize}
+
+\begin{remark}[Asymmetry]
+The partition is \textit{asymmetric}: 49 classes crush to true, 47 crush to false. This asymmetry reflects the distinguished role of the fixed points $0$ and $48$, both of which have non-negative budget and thus crush to true.
+\end{remark}
+
+\subsection{Budget Examples}
+
+To understand the crush operator, consider explicit budget calculations:
+
+\begin{example}[Budget and Crush Values]
+\label{res-ex:crush-values}
+\begin{center}
+\begin{tabular}{cccc}
+\hline
+$r$ & $\budget(r)$ & $\crush(r)$ & Interpretation \\
+\hline
+0 & 0 & $\True$ & Equilibrium (identity) \\
+1 & 1 & $\True$ & Unit positive budget \\
+24 & 24 & $\True$ & Central charge (positive) \\
+48 & 48 & $\True$ & Opposition (maximum positive) \\
+49 & -47 & $\False$ & First negative budget \\
+72 & -24 & $\False$ & Negative central charge \\
+95 & -1 & $\False$ & Unit negative budget \\
+\hline
+\end{tabular}
+\end{center}
+\end{example}
+
+The "true" classes ($0 \leq r \leq 48$) represent states with sufficient computational budget to be realized. The "false" classes ($49 \leq r \leq 95$) represent states with deficit budget---they cannot be sustained in a valid computation.
+
+\subsection{Connection to Computability and Decidability}
+
+The crush operator provides a computational interpretation of truth:
+
+\begin{principle}[Truth as Computability within Budget]
+\label{res-prin:truth-computability}
+A resonance class $r$ crushes to true if and only if it represents a computationally realizable state---one that can be maintained within the available resonance budget.
+\end{principle}
+
+This connects logical truth to computational feasibility:
+\begin{itemize}
+  \item \textbf{True propositions}: Can be computed within budget constraints
+  \item \textbf{False propositions}: Require deficit spending (violate conservation)
+  \item \textbf{Undecidable propositions}: Would require infinite budget (not in $\Res$)
+\end{itemize}
+
+\begin{example}[Decidability Analogy]
+\label{res-ex:decidability}
+In classical computability theory:
+\begin{itemize}
+  \item A proposition $P$ is \textit{decidable} if there exists a Turing machine that halts on all inputs and correctly outputs true/false
+  \item A proposition $P$ is \textit{semi-decidable} if there exists a machine that halts when $P$ is true but may run forever when $P$ is false
+\end{itemize}
+
+In the Computational Cosmos:
+\begin{itemize}
+  \item A resonance class $r$ is \textit{crushable to true} if $\budget(r) \geq 0$ (computable within resource constraints)
+  \item A resonance class $r$ is \textit{crushable to false} if $\budget(r) < 0$ (exceeds available resources)
+  \item All classes in $\Res$ are decidable (crush terminates), but computations may require multiple crush steps
+\end{itemize}
+\end{example}
+
+\subsection{Properties of the Crush Operator}
+
+\begin{proposition}[Crush and Mirror]\index{crush operator!and mirror}
+\label{res-prop:crush-mirror}
+The crush operator is \textit{not} preserved by the mirror involution. Specifically:
+\begin{itemize}
+  \item $\crush(0) = \True$ and $\crush(\mirror(0)) = \crush(0) = \True$ (0 is fixed)
+  \item $\crush(48) = \True$ and $\crush(\mirror(48)) = \crush(48) = \True$ (48 is fixed)
+  \item For $1 \leq r \leq 47$: $\crush(r) = \True$ but $\crush(\mirror(r)) = \crush(96-r) = \False$
+  \item For $49 \leq r \leq 95$: $\crush(r) = \False$ but $\crush(\mirror(r)) = \True$
+\end{itemize}
+
+In general:
+\[
+\crush(\mirror(r)) = \NOT(\crush(r)) \quad \text{for } r \notin \{0, 48\}
+\]
+\end{proposition}
+
+\begin{proof}
+For $1 \leq r \leq 47$: $\budget(r) = r > 0$, so $\crush(r) = \True$. But $\mirror(r) = 96 - r \in [49, 95]$, and $\budget(96-r) = (96-r) - 96 = -r < 0$, so $\crush(\mirror(r)) = \False$.
+
+The case $49 \leq r \leq 95$ is symmetric.
+\end{proof}
+
+This shows that mirror pairs $(r, 96-r)$ have \textit{opposite} crush values (except for the fixed points). This is the resonance analog of particle-antiparticle complementarity.
+
+\begin{proposition}[Crush is Not a Homomorphism]
+\label{res-prop:crush-not-hom}
+The crush operator does \textit{not} preserve addition:
+\[
+\crush(r_1 + r_2) \neq \crush(r_1) \wedge \crush(r_2) \quad \text{in general}
+\]
+\end{proposition}
+
+\begin{proof}[Counterexample]
+Take $r_1 = 30$ and $r_2 = 30$:
+\begin{align}
+\crush(r_1) &= \crush(30) = \True \quad (\text{since } \budget(30) = 30 > 0) \\
+\crush(r_2) &= \crush(30) = \True \\
+\crush(r_1 + r_2) &= \crush(60) = \False \quad (\text{since } \budget(60) = 60 - 96 = -36 < 0)
+\end{align}
+
+Thus $\crush(r_1 + r_2) = \False$ but $\crush(r_1) \wedge \crush(r_2) = \True \wedge \True = \True$.
+\end{proof}
+
+This non-homomorphism property is critical: it means that combining two "true" resonances can yield a "false" result when their sum exceeds the budget threshold. This captures the notion of \textit{resource exhaustion}.
+
+\subsection{The Configuration Crush}
+
+The crush operator extends to configurations:
+
+\begin{definition}[Configuration Crush]
+\label{res-def:config-crush}
+For a resonance configuration $R \in \text{Conf}$, define the \textbf{total crush}:
+\[
+\mathsf{Crush}(R) = \begin{cases}
+  \True & \text{if } B(R) \geq 0 \\
+  \False & \text{if } B(R) < 0
+\end{cases}
+\]
+where $B(R) = \sum_{c \in \text{Boundary}} \budget(R(c))$ is the total budget from Definition~\ref{res-def:total-budget}.
+\end{definition}
+
+This is distinct from pointwise crush: $\mathsf{Crush}(R)$ evaluates the \textit{global} budget, not individual cell budgets.
+
+\begin{example}[Configuration Crush vs. Pointwise Crush]
+\label{res-ex:config-vs-pointwise}
+Consider a configuration $R$ where:
+\begin{itemize}
+  \item Half the cells have $R(c) = 10$ (budget $+10$ each)
+  \item Half the cells have $R(c) = 86$ (budget $-10$ each)
+\end{itemize}
+
+Then:
+\begin{itemize}
+  \item Pointwise: $\crush(R(c)) = \True$ for half the cells, $\crush(R(c)) = \False$ for the other half
+  \item Global: $B(R) = \frac{12288}{2} \cdot 10 + \frac{12288}{2} \cdot (-10) = 0$, so $\mathsf{Crush}(R) = \True$
+\end{itemize}
+
+The configuration crushes to true globally despite containing cells that crush to false individually.
+\end{example}
+
+\subsection{Universal Property of Crush}
+
+The crush operator is not arbitrary---it is uniquely determined by a universal property:
+
+\begin{theorem}[Universal Property of Crush]\index{universal property}
+\label{res-thm:crush-universal}
+The crush operator $\crush : \Res \to \Bool$ is the unique map satisfying:
+\begin{enumerate}
+  \item \textbf{Budget criterion}: $\crush(r) = \True \iff \budget(r) \geq 0$
+  \item \textbf{Fixed point preservation}: $\crush(0) = \True$ (identity crushes to true)
+  \item \textbf{Threshold sharpness}: The partition is at $r = 48$ (the midpoint)
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Conditions (1) and (3) together determine the partition: $\{0, \ldots, 48\} \mapsto \True$ and $\{49, \ldots, 95\} \mapsto \False$. Condition (2) ensures the identity $0$ crushes correctly. These three conditions uniquely specify $\crush$.
+\end{proof}
+
+\begin{remark}[Forward Reference]
+Document 7 (The Operators L, R, $\kappa$) proves that $\crush$ also satisfies a categorical universal property: it is the initial morphism from $\Res$ to $\Bool$ preserving conservation constraints.
+\end{remark}
+
+\subsection{Crush in the Lift-Resonate-Crush Pipeline}
+
+The crush operator appears as the final step in the full computation pipeline:
+
+\begin{enumerate}
+  \item \textbf{Lift} ($\liftop$): Embed boundary configuration into the 196,884-dimensional Griess algebra
+  \item \textbf{Resonate}: Apply Monster group transformations in the bulk
+  \item \textbf{Restrict} ($\restrict$): Project back to boundary
+  \item \textbf{Crush} ($\crush$): Collapse resonance to Boolean output
+\end{enumerate}
+
+The crush operator is what allows the Computational Cosmos to produce binary answers while operating internally with 96-valued logic.
+
+\begin{definition}[The Complete Computational Morphism]
+\label{res-def:complete-morphism}
+The full computation is the composite:
+\[
+\Lambda = \crush \circ \restrict \circ (\text{Griess action}) \circ \liftop \circ \embed
+\]
+This takes external input through embedding ($\embed$), lifts to Griess algebra ($\liftop$), transforms via Monster symmetries, restricts to boundary ($\restrict$), and crushes to Boolean output ($\crush$).
+\end{definition}
+
+\subsection{Crush and Truth-Preservation}
+
+A key property: the crush operator \textit{preserves truth} in the sense that conserving transformations preserve the crush value:
+
+\begin{theorem}[Crush Preserves Conservation]\index{Truth-Conservation Correspondence}
+\label{res-thm:crush-conserve}
+If a transformation $T : \text{Conf} \to \text{Conf}$ preserves total budget:
+\[
+B(T(R)) = B(R)
+\]
+then it preserves the configuration crush:
+\[
+\mathsf{Crush}(T(R)) = \mathsf{Crush}(R)
+\]
+\end{theorem}
+
+\begin{proof}
+If $B(R) \geq 0$, then $B(T(R)) = B(R) \geq 0$, so $\mathsf{Crush}(T(R)) = \True = \mathsf{Crush}(R)$.
+If $B(R) < 0$, then $B(T(R)) = B(R) < 0$, so $\mathsf{Crush}(T(R)) = \False = \mathsf{Crush}(R)$.
+\end{proof}
+
+This establishes the foundation for the Truth-Conservation Correspondence (Document 6): truth values are preserved precisely when budget is conserved.
+
+\subsection{Computational Interpretation}
+
+The crush operator embodies a profound principle:
+
+\begin{quote}
+\textit{Truth is that which can be computed within resource constraints.}
+\end{quote}
+
+In the Computational Cosmos:
+\begin{itemize}
+  \item A proposition $P$ is \textbf{true} if establishing $P$ requires non-negative resonance budget
+  \item A proposition $P$ is \textbf{false} if establishing $P$ would require deficit budget (violating conservation)
+  \item Truth is not syntactic manipulation but \textbf{physical feasibility}
+\end{itemize}
+
+This grounds logical truth in physical conservation---a unification of logic and physics achieved through the 96-valued resonance system and the crush operator $\crush$.
+
+The next section develops the full conservation law framework, proving the 768-cycle theorem and establishing the complete conservation structure of the Computational Cosmos.

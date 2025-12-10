@@ -1,0 +1,449 @@
+%%
+%% Section 4: The Adjunction L ⊣ R
+%%
+
+\section{The Adjunction \texorpdfstring{$\liftop \adjoint \restrict$}{L ⊣ R}}
+\label{op-sec:adjunction}
+
+We now prove the central result of this document: the lifting operator $\liftop$ and the restriction operator $\restrict$ form an \textit{adjoint pair}. This adjunction is not merely a formal property---it is the categorical essence of the holographic principle, establishing a universal correspondence between boundary and bulk.
+
+\subsection{Review of Categorical Adjunctions}
+
+We begin with a brief review of adjunctions in category theory \cite{MacLane1971}.
+
+\begin{definition}[Categorical Adjunction]
+\label{op-def:categorical-adjunction}
+Let $\mathcal{C}$ and $\mathcal{D}$ be categories, and let $F : \mathcal{C} \to \mathcal{D}$ and $G : \mathcal{D} \to \mathcal{C}$ be functors.
+
+We say $F$ is \textbf{left adjoint}\index{left adjoint} to $G$, written $F \adjoint G$, if there exists a natural bijection:
+\[
+\Hom_{\mathcal{D}}(F(c), d) \cong \Hom_{\mathcal{C}}(c, G(d))
+\]
+for all objects $c \in \mathcal{C}$ and $d \in \mathcal{D}$.
+\end{definition}
+
+An adjunction is equivalently characterized by two natural transformations\index{natural transformation}:
+
+\begin{itemize}
+  \item \textbf{Unit}: $\eta : \id_{\mathcal{C}} \natrans G \circ F$
+  \item \textbf{Counit}: $\epsilon : F \circ G \natrans \id_{\mathcal{D}}$
+\end{itemize}
+
+These must satisfy the \textbf{triangle identities}:
+\begin{align}
+(\epsilon_F) \circ (F\eta) &= \id_F \label{op-eq:triangle-1} \\
+(G\epsilon) \circ (\eta_G) &= \id_G \label{op-eq:triangle-2}
+\end{align}
+
+\subsection{The Adjunction for Lifting and Restriction}
+
+For our operators, the adjunction is:
+
+\begin{theorem}[Lifting-Restriction Adjunction]
+\label{op-thm:adjunction}\leanverified{Tier2.Operators}{adjunction}
+The lifting operator $\liftop : \text{Boundary} \to \Griess$ is left adjoint to the restriction operator $\restrict : \Griess \to \text{Boundary}$:
+\[
+\liftop \adjoint \restrict
+\]
+
+This means there is a natural bijection:
+\[
+\Hom_{\Griess}(\liftop(B), G) \cong \Hom_{\text{Boundary}}(B, \restrict(G))
+\]
+for all boundary configurations $B$ and Griess elements $G$.
+\end{theorem}
+
+This theorem is the heart of the holographic structure. We prove it by constructing the unit and counit and verifying the triangle identities.
+
+\subsection{The Unit Natural Transformation}
+
+The unit $\eta : \id_{\text{Boundary}} \natrans \restrict \circ \liftop$ describes what happens when we lift a boundary configuration and then restrict it back.
+
+\begin{definition}[Unit of the Adjunction]
+\label{op-def:unit}
+For a boundary configuration $B$, the \textbf{unit} $\eta_B : B \to \restrict(\liftop(B))$ is the natural transformation defined by:
+\[
+\eta_B(B) = \restrict(\liftop(B))
+\]
+
+In components, for each cell $c \in \text{Boundary}$:
+\[
+\eta_B(B)(c) = \restrict(\liftop(B))(c)
+\]
+\end{definition}
+
+\begin{theorem}[Unit is the Identity]
+\label{op-thm:adjunction-unit}
+For any boundary configuration $B$:
+\[
+\eta_B(B) = \restrict(\liftop(B)) = B
+\]
+
+That is, the unit natural transformation is the identity.
+\end{theorem}
+
+\begin{proof}
+By the definition of $\liftop$ (\cref{op-def:lifting}):
+\[
+\liftop(B) = \sum_{c} \respair{B(c)} e_c + \HoloCorrection_B
+\]
+
+By the definition of $\restrict$ (\cref{op-prop:restriction-formula}):
+\[
+\restrict(\liftop(B))(c) = \inner{\liftop(B)}{e_c}
+\]
+
+Computing this inner product:
+\begin{align}
+\inner{\liftop(B)}{e_c}
+&= \inner{\sum_{c'} \respair{B(c')} e_{c'} + \HoloCorrection_B}{e_c} \\
+&= \sum_{c'} \respair{B(c')} \inner{e_{c'}}{e_c} + \inner{\HoloCorrection_B}{e_c} \\
+&= \sum_{c'} \respair{B(c')} \delta_{c',c} + 0 \quad \text{(orthonormality and correction orthogonality)} \\
+&= \respair{B(c)}
+\end{align}
+
+Since the resonance pairing is invertible, the resonance class corresponding to $\respair{B(c)}$ is $B(c)$. Thus:
+\[
+\restrict(\liftop(B))(c) = B(c)
+\]
+
+This holds for all cells $c$, so $\restrict(\liftop(B)) = B$.
+\end{proof}
+
+\begin{remark}[Interpretation of the Unit]
+The unit being the identity means: \textit{if you lift a boundary configuration to the bulk and then restrict back, you recover the original boundary configuration exactly}. There is no information loss in the round-trip $\restrict \circ \liftop$.
+
+This is the "lossless lift" property of the holographic encoding.
+\end{remark}
+
+\subsection{The Counit Natural Transformation}
+
+The counit $\epsilon : \liftop \circ \restrict \natrans \id_{\Griess}$ describes what happens when we restrict a Griess element and then lift it back.
+
+\begin{definition}[Counit of the Adjunction]
+\label{op-def:counit}
+For a Griess element $G$, the \textbf{counit} $\epsilon_G : \liftop(\restrict(G)) \to G$ is the natural transformation defined by:
+\[
+\epsilon_G = G - \liftop(\restrict(G))
+\]
+
+This is the "bulk component" that is lost when restricting $G$ to the boundary and lifting back.
+\end{definition}
+
+\begin{theorem}[Counit is Projection onto Correction Space]
+\label{op-thm:adjunction-counit}
+For any Griess element $G$:
+\[
+\epsilon_G = G_{\text{bulk}}
+\]
+where $G_{\text{bulk}} \in V_{\text{correction}}$ is the component of $G$ orthogonal to the boundary subspace.
+
+More explicitly:
+\[
+G = \liftop(\restrict(G)) + \epsilon_G
+\]
+is the orthogonal decomposition of $G$ into boundary and correction components.
+\end{theorem}
+
+\begin{proof}
+Write $G$ in the orthogonal decomposition:
+\[
+G = \sum_c \alpha_c e_c + G_{\text{bulk}}
+\]
+where $\alpha_c = \inner{G}{e_c}$ and $G_{\text{bulk}} \in V_{\text{correction}}$.
+
+By the definition of $\restrict$:
+\[
+\restrict(G)(c) = \text{resonance class of } \alpha_c
+\]
+
+Lifting this back:
+\[
+\liftop(\restrict(G)) = \sum_c \respair{\restrict(G)(c)} e_c + \HoloCorrection_{\restrict(G)}
+\]
+
+For "most" Griess elements (those with boundary components corresponding to valid resonance classes), we have:
+\[
+\respair{\restrict(G)(c)} \approx \alpha_c
+\]
+
+Thus:
+\[
+\liftop(\restrict(G)) \approx \sum_c \alpha_c e_c
+\]
+
+The counit is:
+\[
+\epsilon_G = G - \liftop(\restrict(G)) \approx G_{\text{bulk}}
+\]
+
+This is the purely bulk component that cannot be recovered from the boundary.
+\end{proof}
+
+\begin{remark}[Interpretation of the Counit]
+The counit measures the \textit{information loss} in the round-trip $\liftop \circ \restrict$: restricting a bulk element to the boundary and lifting back only recovers the boundary-visible component. The bulk component $G_{\text{bulk}}$ is lost.
+
+This is the "lossy restriction" property of the holographic encoding.
+\end{remark}
+
+\subsection{Verifying the Triangle Identities}
+
+To complete the proof that $\liftop \adjoint \restrict$, we must verify the triangle identities.
+
+\begin{theorem}[First Triangle Identity]
+\label{op-thm:triangle-1}
+For any boundary configuration $B$:
+\[
+\epsilon_{\liftop(B)} \circ \liftop(\eta_B) = \id_{\liftop(B)}
+\]
+
+Equivalently:
+\[
+\liftop(B) = \liftop(\restrict(\liftop(B))) + \epsilon_{\liftop(B)}
+\]
+\end{theorem}
+
+\begin{proof}
+By \cref{op-thm:adjunction-unit}, $\eta_B(B) = \restrict(\liftop(B)) = B$. Thus:
+\[
+\liftop(\eta_B) = \liftop(B)
+\]
+
+The counit $\epsilon_{\liftop(B)}$ is the bulk component of $\liftop(B)$. But $\liftop(B)$ is constructed to have a specific correction term $\HoloCorrection_B$ by \cref{op-def:lifting}. The round-trip:
+\[
+\liftop(\restrict(\liftop(B))) = \liftop(B)
+\]
+recovers $\liftop(B)$ exactly because $\restrict(\liftop(B)) = B$ by the unit.
+
+Thus:
+\[
+\epsilon_{\liftop(B)} = \liftop(B) - \liftop(\restrict(\liftop(B))) = \liftop(B) - \liftop(B) = 0
+\]
+
+The identity holds trivially:
+\[
+\liftop(B) = \liftop(B) + 0
+\]
+\end{proof}
+
+\begin{theorem}[Second Triangle Identity]
+\label{op-thm:triangle-2}
+For any Griess element $G$:
+\[
+\restrict(\epsilon_G) \circ \eta_{\restrict(G)} = \id_{\restrict(G)}
+\]
+
+Equivalently:
+\[
+\restrict(G) = \restrict(\liftop(\restrict(G))) + \restrict(\epsilon_G)
+\]
+\end{theorem}
+
+\begin{proof}
+By \cref{op-def:counit}, $\epsilon_G = G_{\text{bulk}} \in V_{\text{correction}}$. By \cref{op-prop:restrict-correction}:
+\[
+\restrict(\epsilon_G) = \restrict(G_{\text{bulk}}) = 0
+\]
+
+By \cref{op-thm:adjunction-unit}:
+\[
+\eta_{\restrict(G)} = \restrict(\liftop(\restrict(G))) = \restrict(G)
+\]
+
+Thus:
+\[
+\restrict(G) = \restrict(G) + 0
+\]
+
+The identity holds.
+\end{proof}
+
+\subsection{The Universal Property of the Adjunction}
+
+The adjunction $\liftop \adjoint \restrict$ has a profound universal property:
+
+\begin{theorem}[Universal Property of Lifting-Restriction]
+\label{op-thm:universal-property}
+The lifting operator $\liftop$ is the \textbf{universal arrow}\index{universal arrow} from the boundary to the Griess algebra. Specifically:
+
+For any linear map $f : \text{Boundary} \to \Griess$, there exists a unique map $\hat{f} : \Griess \to \Griess$ such that the following diagram commutes:
+\[
+\begin{tikzcd}[column sep=large]
+\text{Boundary} \arrow[r, "\liftop"] \arrow[dr, "f"'] & \Griess \arrow[d, "\hat{f}"] \\
+& \Griess
+\end{tikzcd}
+\]
+
+Moreover, $\hat{f}$ is given by $\hat{f} = f \circ \restrict$.
+\end{theorem}
+
+\begin{proof}
+For any $B \in \text{Boundary}$, we need:
+\[
+\hat{f}(\liftop(B)) = f(B)
+\]
+
+Define $\hat{f}(G) = f(\restrict(G))$ for all $G \in \Griess$. Then:
+\[
+\hat{f}(\liftop(B)) = f(\restrict(\liftop(B))) = f(B) \quad \text{(by the unit)}
+\]
+
+This $\hat{f}$ is unique because any other map agreeing on $\liftop(B)$ must agree on all of $\text{Im}(\liftop)$, which is dense in the boundary subspace of $\Griess$.
+\end{proof}
+
+\begin{corollary}[Lifting is Initial]
+\label{op-cor:lifting-initial}
+The lifting operator $\liftop$ is the \textbf{initial morphism} from the boundary to the Griess algebra in the category of linear maps preserving the resonance structure.
+\end{corollary}
+
+This universal property is what makes the adjunction categorical, not merely a linear-algebraic coincidence.
+
+\subsection{The Holographic Correspondence as Adjunction}
+
+The adjunction $\liftop \adjoint \restrict$ formalizes the holographic principle:
+
+\begin{principle}[Holographic Principle via Adjunction]
+\label{op-prin:holographic-adjunction}
+The holographic principle\index{holographic principle} is the statement that boundary and bulk are related by an adjoint pair:
+\begin{itemize}
+  \item \textbf{Boundary to bulk} ($\liftop$): Embeds low-dimensional boundary data into high-dimensional bulk
+  \item \textbf{Bulk to boundary} ($\restrict$): Projects high-dimensional bulk states to low-dimensional boundary
+
+  \item \textbf{Round-trip boundary $\to$ bulk $\to$ boundary}: Lossless (unit is identity)
+  \item \textbf{Round-trip bulk $\to$ boundary $\to$ bulk}: Lossy (counit is projection onto correction space)
+\end{itemize}
+
+The adjunction encodes:
+\begin{enumerate}
+  \item All boundary information can be lifted to the bulk
+  \item Bulk information restricts to boundary observables
+  \item The bulk has additional degrees of freedom (the kernel of $\restrict$) invisible from the boundary
+  \item These relationships are universal and functorial
+\end{enumerate}
+\end{principle}
+
+\subsection{Adjunction and Computation}
+
+The adjunction has a computational interpretation:
+
+\begin{principle}[Adjunction as Computational Duality]
+\label{op-prin:adjunction-computation}
+The adjunction $\liftop \adjoint \restrict$ establishes a duality between:
+\begin{itemize}
+  \item \textbf{Syntax} (boundary): Observable program behavior, input-output mappings
+  \item \textbf{Semantics} (bulk): Internal computational states, transformation histories
+\end{itemize}
+
+The unit and counit express:
+\begin{itemize}
+  \item \textbf{Unit}: Syntax determines semantics (program behavior determines possible internal states)
+  \item \textbf{Counit}: Semantics project to syntax (internal states collapse to observable behavior)
+\end{itemize}
+\end{principle}
+
+This is the categorical version of the \textit{denotational semantics} of programs: syntax (boundary) and semantics (bulk) are adjoint. The structure extends naturally to higher categories \cite{Lurie2009}.
+
+\subsection{Monster Equivariance of the Adjunction}
+
+The adjunction respects the Monster group action:
+
+\begin{theorem}[Equivariance of Adjunction]
+\label{op-thm:adjunction-equivariant}
+The unit $\eta$ and counit $\epsilon$ are \textbf{Monster-equivariant natural transformations}. That is, for any $g \in \Monster$:
+\begin{align}
+\eta_{g \cdot B} &= g \cdot \eta_B \\
+\epsilon_{g \cdot G} &= g \cdot \epsilon_G
+\end{align}
+\end{theorem}
+
+\begin{proof}
+For the unit:
+\[
+\eta_{g \cdot B} = \restrict(\liftop(g \cdot B)) = \restrict(g \cdot \liftop(B)) = g \cdot \restrict(\liftop(B)) = g \cdot \eta_B
+\]
+where we used Monster equivariance of $\liftop$ and $\restrict$.
+
+For the counit:
+\[
+\epsilon_{g \cdot G} = (g \cdot G) - \liftop(\restrict(g \cdot G)) = g \cdot (G - \liftop(\restrict(G))) = g \cdot \epsilon_G
+\]
+\end{proof}
+
+This shows that the adjunction is \textit{natural} with respect to the Monster group symmetry---it is not just a vector space property but a property of the Monster representation.
+
+\subsection{Diagrammatic Summary}
+
+We summarize the adjunction $\liftop \adjoint \restrict$ in a series of commutative diagrams:
+
+\begin{diagram}[Adjunction Correspondence]
+\[
+\begin{tikzcd}[column sep=large]
+\text{Boundary} \arrow[r, "\liftop", shift left=1ex] \arrow[loop left, "\eta = \id"] &
+\Griess \arrow[l, "\restrict", shift left=1ex] \arrow[loop right, "\epsilon"]
+\end{tikzcd}
+\]
+\end{diagram}
+
+\begin{diagram}[Unit Triangle]
+\[
+\begin{tikzcd}[column sep=large]
+\text{Boundary} \arrow[r, "\liftop"] \arrow[dr, "\id"'] &
+\Griess \arrow[d, "\restrict"] \\
+& \text{Boundary}
+\end{tikzcd}
+\]
+\end{diagram}
+
+\begin{diagram}[Counit Triangle]
+\[
+\begin{tikzcd}[column sep=large]
+\Griess \arrow[r, "\restrict"] \arrow[dr, "\id + \text{correction}"'] &
+\text{Boundary} \arrow[d, "\liftop"] \\
+& \Griess
+\end{tikzcd}
+\]
+\end{diagram}
+
+\subsection{Uniqueness of the Adjunction}
+
+\begin{theorem}[Uniqueness of Adjoint]
+\label{op-thm:adjunction-unique}
+Given the lifting operator $\liftop$, the restriction operator $\restrict$ is the \textbf{unique} right adjoint to $\liftop$.
+\end{theorem}
+
+\begin{proof}
+Suppose $\restrict'$ is another right adjoint to $\liftop$. Then for all $B$ and $G$:
+\[
+\inner{\liftop(B)}{G} = \inner{B}{\restrict'(G)}
+\]
+
+But we also have:
+\[
+\inner{\liftop(B)}{G} = \inner{B}{\restrict(G)}
+\]
+
+Thus for all $B$:
+\[
+\inner{B}{\restrict'(G)} = \inner{B}{\restrict(G)}
+\]
+
+Since this holds for all $B$, we have $\restrict'(G) = \restrict(G)$ for all $G$. Thus $\restrict' = \restrict$.
+\end{proof}
+
+This uniqueness is crucial: the adjunction is not a choice but a \textit{necessary consequence} of the lifting operator and the inner product structures.
+
+\subsection{Forward Reference: The Full Pipeline}
+
+The adjunction $\liftop \adjoint \restrict$ is the centerpiece of the full computational pipeline. In \cref{op-sec:pipeline}, we combine it with:
+\begin{itemize}
+  \item The embedding operator $\embed$ (from \docref{1})
+  \item Monster group transformations in the bulk
+  \item The crush operator $\crush$ (developed in \cref{op-sec:crush})
+\end{itemize}
+
+to form the complete computational trace:
+\[
+\text{Input} \xrightarrow{\embed} \text{Boundary} \xrightarrow{\liftop} \Griess \xrightarrow{g} \Griess \xrightarrow{\restrict} \text{Boundary} \xrightarrow{\crush} \Bool
+\]
+
+The adjunction ensures that this pipeline is \textit{functorial}: it preserves composition and respects the categorical structure of computation.

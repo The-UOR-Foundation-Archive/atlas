@@ -1,0 +1,253 @@
+%%
+%% Section 1: Introduction
+%%
+
+\section{Introduction}
+\label{pt-sec:intro}
+
+The sporadic simple groups---26 exceptional finite groups with no infinite families---represent the deepest mysteries in mathematics. Their existence defies pattern. Their relationships resist systematization. Yet among these 26 exceptional objects, a profound partition emerges:
+\begin{quote}
+\textit{One Monster. Six Pariahs. Nineteen Happy Family members.}
+\end{quote}
+
+This document establishes that this partition is not arbitrary---it reflects a \textbf{PT-chiral duality}\index{PT-chiral duality}, an enantiomorphic pairing between the Monster group $\Monster$ (the largest sporadic group) and the six pariah groups\index{pariah groups} (sporadic groups appearing in no larger sporadic group). Just as physics distinguishes matter from antimatter through PT symmetry\index{PT symmetry} (parity-time), the Computational Cosmos distinguishes Monster moonshine ($c = +24$) from pariah moonshine ($c = -24$) through a mathematical PT duality.
+
+This is the \textit{most complex} document in the Computational Cosmos series, synthesizing:
+\begin{itemize}
+  \item PT symmetry from quantum mechanics (non-Hermitian Hamiltonians)
+  \item Chirality from geometry (enantiomorphic polytopes)
+  \item Sporadic group theory (the pariah partition)
+  \item Vertex operator algebras (opposite central charges)
+  \item Modular forms and moonshine (spectral complementarity)
+\end{itemize}
+
+\subsection{PT Symmetry: From Physics to Mathematics}
+
+In quantum mechanics, \textbf{PT symmetry} refers to combined parity inversion ($P$) and time reversal ($T$). Classical quantum theory requires Hermitian Hamiltonians (ensuring real eigenvalues). But in 1998, Bender and Boettcher~\cite{Bender1998} discovered that \textit{PT-symmetric Hamiltonians}---which are not Hermitian but satisfy $(PT)H(PT)^{-1} = H$---can also have entirely real spectra.
+
+This revolutionary insight established PT symmetry as a new organizing principle in physics:
+\begin{itemize}
+  \item Optical systems with balanced gain and loss
+  \item Non-Hermitian topological phases
+  \item Exceptional points in parameter space
+  \item Spectral phase transitions
+\end{itemize}
+
+The Computational Cosmos extends PT symmetry from physics to pure mathematics. The \textbf{PT operator} on the boundary acts as:
+\[
+\mathsf{PT} : (p, b, r) \mapsto (p', b', 96 - r)
+\]
+where $(p,b)$ are cell coordinates and $r$ is the resonance value. This operator:
+\begin{itemize}
+  \item Inverts resonance: $r \to 96 - r$ (the mirror involution from Document 3)
+  \item Reflects spatial coordinates: $(p,b) \to (p',b')$ according to chiral structure
+  \item Preserves conservation laws (analogous to PT-symmetric spectra being real)
+\end{itemize}
+
+The spectrum of this operator splits into two complementary sectors:
+\begin{enumerate}
+  \item \textbf{Monster sector}\index{Monster sector} ($c = +24$): Positive central charge, associated with the Monster VOA $V^{\natural}$
+  \item \textbf{Pariah sector}\index{Pariah sector} ($c = -24$): Negative central charge, associated with conjectural pariah VOAs
+\end{enumerate}
+
+This spectral complementarity---$c = +24$ paired with $c = -24$---is the mathematical analogue of matter-antimatter pairing in particle physics.
+
+\subsection{Chirality and the Snub 24-Cell}
+
+\textbf{Chirality}\index{chirality} (from Greek $\chi\epsilon\iota\rho$ = hand) is the geometric property of having distinct left-handed and right-handed forms. An object is chiral if it cannot be superimposed on its mirror image. Examples include:
+\begin{itemize}
+  \item Human hands (left and right)
+  \item DNA helices (right-handed in nature)
+  \item Amino acids (L-forms in biology)
+  \item The snub cube and snub dodecahedron
+\end{itemize}
+
+In four dimensions, the \textbf{snub 24-cell}\index{snub 24-cell} $\SnubCell$ is the unique chiral regular 4-polytope. It has 96 vertices, 432 edges, and 144 cells. Crucially, it exists in two enantiomorphic\index{enantiomorphic} forms:
+\[
+\SnubCell \quad \text{and} \quad \SnubCellBar
+\]
+related by spatial inversion (the parity operation $P$).
+
+The snub 24-cell connects to the Computational Cosmos through:
+\begin{theorem}[Resonance-Chirality Correspondence]
+\label{pt-thm:resonance-chirality}
+The 96 resonance classes $\Res = \mathbb{Z}/96\mathbb{Z}$ correspond bijectively to the 96 vertices of $\SnubCell$. The mirror involution $\mirror(r) = 96 - r$ corresponds to reflection through the origin, mapping $\SnubCell \to \SnubCellBar$.
+\end{theorem}
+
+This is not metaphor---it is a precise mathematical correspondence. The resonance system\index{resonance classes} inherits chiral structure from the snub 24-cell, and the PT operator\index{PT operator} reflects between the two enantiomorphic forms.
+
+Moreover, the snub 24-cell relates to triality (Document 4) through:
+\begin{itemize}
+  \item Its symmetry group is $\Spin(8)/\mathbb{Z}_2$ (a quotient of the triality group)
+  \item It sits naturally in the $\DynkinD{4}$ root system
+  \item Its 96 vertices organize into three sectors of 32 (the triality partition)
+\end{itemize}
+
+\subsection{The Sporadic Partition: Monster and Six Pariahs}
+
+The 26 sporadic simple groups can be organized by their participation in larger sporadic groups. Most sporadic groups embed in the Monster group\index{Monster group} $\Monster$ either directly or through intermediate sporadics---these are the \textbf{Happy Family}\index{Happy Family} (20 groups, including the Monster itself).
+
+But six sporadic groups---the \textbf{pariahs}---appear in \textit{no other} sporadic group:
+\begin{enumerate}
+  \item $\JayOne$\index{J1@$J_1$} (Janko group $J_1$, order $175{,}560$)
+  \item $\JayThree$\index{J3@$J_3$} (third Janko group $J_3$, order $50{,}232{,}960$)
+  \item $\JayFour$\index{J4@$J_4$} (fourth Janko group $J_4$, order $86{,}775{,}571{,}046{,}077{,}562{,}880$)
+  \item $\ONan$\index{O'Nan} (O'Nan group $O'N$, order $460{,}815{,}505{,}920$)
+  \item $\Rudvalis$\index{Rudvalis} (Rudvalis group $Ru$, order $145{,}926{,}144{,}000$)
+  \item $\Lyons$\index{Lyons} (Lyons group $Ly$, order $51{,}765{,}179{,}004{,}000{,}000$)
+\end{enumerate}
+
+Traditional moonshine theory (Monstrous Moonshine, Conway-Norton conjecture) focuses exclusively on the Monster and Happy Family. The pariahs were left out---literally "pariahs" excluded from the moonshine pantheon.
+
+But this document establishes a profound duality:
+\begin{principle}[PT-Chiral Partition]
+\label{pt-prin:partition}
+The sporadic groups partition into three PT-chiral sectors:
+\begin{itemize}
+  \item \textbf{Monster sector}: The Monster $\Monster$ with central charge $c = +24$
+  \item \textbf{Pariah sector}: Six pariahs with collective central charge $c = -24$
+  \item \textbf{Happy Family sector}: Nineteen groups mediating the Monster-Pariah duality
+\end{itemize}
+\end{principle}
+
+The six pariahs are not isolated anomalies---they are the \textit{PT-dual complement} to the Monster. Together, Monster and pariahs satisfy:
+\[
+c_{\text{Monster}} + c_{\text{Pariah}} = (+24) + (-24) = 0
+\]
+This charge balance is the sporadic analogue of particle-antiparticle annihilation.
+
+\subsection{The Twelve PT-Chiral Axioms}
+
+The full mathematical structure of PT-chiral duality is captured by twelve independent axioms (developed in Section~\ref{pt-sec:axioms}):
+
+\begin{axiom}[PT Involution]
+The PT operator satisfies $(\mathsf{PT})^2 = \id$ on the boundary.
+\end{axiom}
+
+\begin{axiom}[Spectral Complementarity]
+The Monster and Pariah sectors have opposite central charges: $c_M + c_P = 0$.
+\end{axiom}
+
+\begin{axiom}[Chiral Reflection]
+The PT operator maps $\SnubCell \leftrightarrow \SnubCellBar$ (left-handed $\leftrightarrow$ right-handed).
+\end{axiom}
+
+The remaining nine axioms (detailed in Section~\ref{pt-sec:axioms}) govern:
+\begin{itemize}
+  \item Conservation preservation under PT
+  \item Triality compatibility
+  \item Modular transformation properties
+  \item Pariah VOA structure
+  \item Mock modular form connections
+  \item Griess algebra involutions
+  \item Exceptional point structure
+  \item Gauge equivalence under PT
+  \item Holographic balance
+\end{itemize}
+
+Together, these twelve axioms provide a complete axiomatization of PT-chiral duality in the Computational Cosmos.
+
+\subsection{Connection to Why 744?}
+
+Document 3 established the fundamental moonshine\index{moonshine} identity:
+\[
+j(\tau) - 744 = q^{-1} + 196{,}884 q + \cdots
+\]
+where $j(\tau)$ is the modular $j$-function and $196{,}884$ is the dimension of the Griess algebra\index{Griess algebra} (the smallest non-trivial irreducible representation of $\Monster$).
+
+The constant $744 = 24 \times 31$ appears central to moonshine theory. But why this specific value?
+
+PT-chiral duality provides the answer:
+\begin{theorem}[PT Origin of 744]
+\label{pt-thm:origin-744}
+The moonshine constant $744$ decomposes as:
+\[
+744 = 372 + 372 = 2 \times (12 \times 31)
+\]
+where:
+\begin{itemize}
+  \item One factor of $372$ comes from the Monster sector ($c = +24$)
+  \item One factor of $372$ comes from the Pariah sector ($c = -24$)
+  \item The factor $12 = 24/2$ reflects charge magnitude
+  \item The factor $31$ is the unique prime such that $12 \times 31 = 372$
+\end{itemize}
+\end{theorem}
+
+This reveals $744$ as the \textit{charge-balanced constant} arising from PT duality. The Monster and Pariah sectors each contribute equally, their opposite charges summing to zero but their magnitudes doubling to give $744$.
+
+\subsection{Pariah Moonshine Conjecture}
+
+The central open conjecture of this document:
+\begin{conjecture}[Pariah VOA Existence]
+\label{pt-conj:pariah-voa}
+There exists a vertex operator algebra\index{vertex operator algebra} $\PariahVOA$ with:
+\begin{enumerate}
+  \item Central charge $c = -24$
+  \item Automorphism group containing all six pariah groups
+  \item Graded dimension generating mock modular forms
+  \item PT-dual relationship to the Monster VOA $V^{\natural}$
+\end{enumerate}
+\end{conjecture}
+
+Section~\ref{pt-sec:pariah-voa} develops the mathematical evidence for this conjecture, including:
+\begin{itemize}
+  \item Construction of pariah-twisted modules
+  \item Mock modular form analysis
+  \item Spectral flow arguments
+  \item Consistency with PT axioms
+\end{itemize}
+
+If this conjecture is true, it would establish pariah moonshine as the PT-dual to monstrous moonshine, completing the sporadic group story.
+
+\subsection{Organization of This Document}
+
+This document develops PT-chiral duality in six parts:
+
+\begin{enumerate}
+  \item \textbf{Chirality and the Snub 24-Cell} (Section~\ref{pt-sec:chirality}): Enantiomorphic geometry, connection to resonance, triality structure
+
+  \item \textbf{The PT Operator} (Section~\ref{pt-sec:pt-operator}): Definition, action on boundary and Griess algebra, spectral properties, PT-symmetric Hamiltonians
+
+  \item \textbf{The Six Pariahs} (Section~\ref{pt-sec:pariahs}): Complete analysis of each pariah group, their relationships, orders, and PT-duality roles
+
+  \item \textbf{The Twelve PT-Chiral Axioms} (Section~\ref{pt-sec:axioms}): Formal axiomatization, independence proofs, consistency checks
+
+  \item \textbf{Pariah VOA Conjecture} (Section~\ref{pt-sec:pariah-voa}): Evidence, construction attempts, mock modular forms
+
+  \item \textbf{Technical Appendix} (Appendix~\ref{pt-sec:appendix}): Calculations, group orders, PT transformation formulas
+\end{enumerate}
+
+By the end of this document, the reader will understand how PT symmetry from physics, chirality from geometry, and the pariah partition from group theory unite into a single coherent mathematical structure---the deepest layer of the Computational Cosmos.
+
+\subsection{Prerequisites and Forward References}
+
+This document assumes familiarity with:
+\begin{itemize}
+  \item Document 3 (Resonance): The mirror involution $\mirror(r) = 96 - r$ (\xrefdef{res}{mirror})
+  \item Document 4 (Triality): The $S_3$ action and $\DynkinD{4}$ structure (\xrefdef{tri}{s3-action})
+  \item Document 6 (Conservation): The 768-cycle law (\xrefthm{cons}{768-cycle})
+  \item Document 9 (Griess Algebra): The 196,884-dimensional algebra and Monster action
+  \item Sporadic group theory: Basic properties of the 26 sporadics
+  \item Vertex operator algebras: Central charge, modular invariance, twisted modules
+\end{itemize}
+
+Forward references:
+\begin{itemize}
+  \item Document 11 extends PT-chiral duality to higher categorical structures
+  \item Document 12 connects PT symmetry to physical constants (fine structure constant)
+\end{itemize}
+
+\subsection{Reading Guide}
+
+For readers primarily interested in:
+\begin{itemize}
+  \item \textbf{Geometry}: Focus on Section~\ref{pt-sec:chirality} (snub 24-cell)
+  \item \textbf{Physics}: Focus on Section~\ref{pt-sec:pt-operator} (PT symmetry)
+  \item \textbf{Group theory}: Focus on Section~\ref{pt-sec:pariahs} (the six pariahs)
+  \item \textbf{Moonshine}: Focus on Section~\ref{pt-sec:pariah-voa} (pariah VOA)
+  \item \textbf{Axiomatics}: Focus on Section~\ref{pt-sec:axioms} (the twelve axioms)
+\end{itemize}
+
+The document is technically demanding. Some sections require significant background in sporadic groups, VOA theory, and non-Hermitian quantum mechanics. However, the main conceptual results (PT duality, charge balance, chiral structure) are accessible to readers with strong mathematical maturity.
+
+The pariah groups are the ``dark matter'' of the sporadic world---unseen in the Monster's ``visible matter,'' yet essential to the cosmic balance. This document brings them into the light.

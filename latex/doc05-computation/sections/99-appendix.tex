@@ -1,0 +1,278 @@
+%%
+%% Appendix: Technical Proofs and Formal Definitions
+%%
+
+\section*{Appendix}
+\label{comp-sec:appendix}
+\addcontentsline{toc}{section}{Appendix}
+
+This appendix provides detailed proofs and formal definitions supporting the main results of the document.
+
+\subsection*{A.1 Formal Category Theory Definitions}
+\addcontentsline{toc}{subsection}{A.1 Formal Category Theory Definitions}
+
+For completeness, we recall the formal definitions of basic categorical structures used throughout the document.
+
+\begin{definition}[Category]
+\label{comp-def-app:category}
+A \textbf{category} $\mathcal{C}$ consists of:
+\begin{itemize}
+\item A collection $\Ob(\mathcal{C})$ of \textbf{objects}
+\item For each pair of objects $A, B \in \Ob(\mathcal{C})$, a set $\Hom(A, B)$ of \textbf{morphisms} (or arrows) from $A$ to $B$
+\item For each object $A$, an \textbf{identity morphism} $\id_A \in \Hom(A, A)$
+\item A \textbf{composition operation}: for morphisms $f \in \Hom(A, B)$ and $g \in \Hom(B, C)$, a composite $g \circ f \in \Hom(A, C)$
+\end{itemize}
+subject to the axioms:
+\begin{enumerate}
+\item \textbf{Identity}: For all $f \in \Hom(A, B)$, we have $f \circ \id_A = f$ and $\id_B \circ f = f$
+\item \textbf{Associativity}: For $f \in \Hom(A, B)$, $g \in \Hom(B, C)$, $h \in \Hom(C, D)$, we have $h \circ (g \circ f) = (h \circ g) \circ f$
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Functor]
+\label{comp-def-app:functor}
+A \textbf{functor} $F : \mathcal{C} \to \mathcal{D}$ between categories consists of:
+\begin{itemize}
+\item An \textbf{object function} $F : \Ob(\mathcal{C}) \to \Ob(\mathcal{D})$
+\item For each pair $A, B \in \Ob(\mathcal{C})$, a \textbf{morphism function} $F : \Hom_{\mathcal{C}}(A, B) \to \Hom_{\mathcal{D}}(F(A), F(B))$
+\end{itemize}
+subject to:
+\begin{enumerate}
+\item \textbf{Identity preservation}: $F(\id_A) = \id_{F(A)}$ for all $A \in \Ob(\mathcal{C})$
+\item \textbf{Composition preservation}: $F(g \circ f) = F(g) \circ F(f)$ for all composable $f, g$
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Natural Transformation]
+\label{comp-def-app:natural-transformation}
+Given functors $F, G : \mathcal{C} \to \mathcal{D}$, a \textbf{natural transformation} $\eta : F \natrans G$ is a family of morphisms $\{\eta_A : F(A) \to G(A)\}_{A \in \Ob(\mathcal{C})}$ such that for every morphism $f : A \to B$ in $\mathcal{C}$, the following diagram commutes:
+\[
+\begin{tikzcd}
+F(A) \arrow[r, "\eta_A"] \arrow[d, "F(f)"] & G(A) \arrow[d, "G(f)"] \\
+F(B) \arrow[r, "\eta_B"] & G(B)
+\end{tikzcd}
+\]
+The commutativity condition is called \textbf{naturality}.
+\end{definition}
+
+\begin{definition}[Faithful Functor]
+\label{comp-def-app:faithful}
+A functor $F : \mathcal{C} \to \mathcal{D}$ is \textbf{faithful} if for all objects $A, B \in \Ob(\mathcal{C})$, the morphism function
+\[
+F : \Hom_{\mathcal{C}}(A, B) \to \Hom_{\mathcal{D}}(F(A), F(B))
+\]
+is injective. In other words, $F(f) = F(g)$ implies $f = g$.
+\end{definition}
+
+\subsection*{A.2 Proof of Functor Composition Preservation}
+\addcontentsline{toc}{subsection}{A.2 Proof of Functor Composition Preservation}
+
+We provide the detailed proof that the computational functor $\FunctorC : \Atlas \to \Prog$ preserves composition at the level of individual cell transitions.
+
+\begin{theorem}[Detailed Composition Preservation]
+\label{comp-thm-app:detailed-composition}
+For morphisms $f : \orbit{i} \to \orbit{j}$ and $g : \orbit{j} \to \orbit{k}$ in $\Atlas$, and for any cell $c \in \orbit{i}$, we have:
+\[
+[\FunctorC(g \circ f)](c) = [\FunctorC(g) \circ \FunctorC(f)](c)
+\]
+\end{theorem}
+
+\begin{proof}
+Let $c \in \orbit{i}$ be an arbitrary cell. We must show the state transitions agree.
+
+\textbf{Left side}: $\FunctorC(g \circ f)$ is the state transition corresponding to the morphism $g \circ f : \orbit{i} \to \orbit{k}$. By definition, for a cell $c$:
+\[
+[\FunctorC(g \circ f)](c) = (g \circ f)(c) = g(f(c))
+\]
+
+\textbf{Right side}: $\FunctorC(g) \circ \FunctorC(f)$ is the composition of two state transitions. For a cell $c$:
+\[
+[\FunctorC(g) \circ \FunctorC(f)](c) = \FunctorC(g)(\FunctorC(f)(c)) = \FunctorC(g)(f(c)) = g(f(c))
+\]
+
+Both sides equal $g(f(c))$, so the transitions agree on all cells. Thus:
+\[
+\FunctorC(g \circ f) = \FunctorC(g) \circ \FunctorC(f)
+\]
+Composition is preserved.
+\end{proof}
+
+\subsection*{A.3 Cartesian Closed Structure of \texorpdfstring{$\Prog$}{Prog}}
+\addcontentsline{toc}{subsection}{A.3 Cartesian Closed Structure of Prog}
+
+We provide the detailed construction of products and exponentials in $\Prog$, proving Theorem~\ref{comp-thm:prog-ccc}.
+
+\begin{construction}[Product States]
+\label{comp-con-app:product-states}
+Given program states $s_1, s_2 \in \Ob(\Prog)$, construct the product state $s_1 \times s_2$ as follows:
+\begin{enumerate}
+\item Partition the boundary into two disjoint regions: $R_1$ (first 6,144 cells) and $R_2$ (remaining 6,144 cells)
+\item Define $(s_1 \times s_2)(c) = s_1(c)$ if $c \in R_1$, and $(s_1 \times s_2)(c) = s_2(c - 6{,}144)$ if $c \in R_2$
+\item Define projection morphisms:
+\begin{align*}
+\pi_1 : s_1 \times s_2 &\to s_1, \quad \pi_1(c) = (s_1 \times s_2)(c) \text{ for } c \in R_1 \\
+\pi_2 : s_1 \times s_2 &\to s_2, \quad \pi_2(c) = (s_1 \times s_2)(c + 6{,}144) \text{ for } c \in R_2
+\end{align*}
+\end{enumerate}
+\end{construction}
+
+\begin{proposition}[Product Universal Property]
+\label{comp-prop-app:product-universal}
+The construction above satisfies the universal property of products: for any state $s$ with morphisms $f_1 : s \to s_1$ and $f_2 : s \to s_2$, there exists a unique morphism $\langle f_1, f_2 \rangle : s \to s_1 \times s_2$ such that $\pi_1 \circ \langle f_1, f_2 \rangle = f_1$ and $\pi_2 \circ \langle f_1, f_2 \rangle = f_2$.
+\end{proposition}
+
+\begin{proof}
+Define $\langle f_1, f_2 \rangle(c) = f_1(c)$ if $c \in R_1$, and $f_2(c - 6{,}144)$ if $c \in R_2$. This is the unique morphism making the diagram commute.
+\end{proof}
+
+\begin{construction}[Exponential States]
+\label{comp-con-app:exponential-states}
+Given states $s_1, s_2 \in \Ob(\Prog)$, construct the exponential $s_2^{s_1}$ as a state encoding a lookup table:
+\begin{enumerate}
+\item For each possible configuration of $s_1$ (a binary string of length $|\text{support}(s_1)|$), store the corresponding $s_2$ value
+\item Encode this table as a boundary state using a binary encoding scheme
+\item Define the evaluation morphism $\mathsf{eval} : s_2^{s_1} \times s_1 \to s_2$ that looks up $s_1$'s configuration in the table stored in $s_2^{s_1}$ and returns the corresponding $s_2$ value
+\end{enumerate}
+\end{construction}
+
+The exponential construction requires careful encoding to fit within the boundary size, which is possible because the total state space is finite.
+
+\subsection*{A.4 Naturality Square Verification}
+\addcontentsline{toc}{subsection}{A.4 Naturality Square Verification}
+
+We verify the naturality condition for the LRC pipeline (Theorem~\ref{comp-thm:pipeline-natural}) in detail.
+
+\begin{theorem}[Detailed Naturality Verification]
+\label{comp-thm-app:naturality-detail}
+For the natural transformation $\eta : \FunctorC \natrans \id_{\Atlas}$ defined by the LRC pipeline, the naturality square commutes for all morphisms $f : \orbit{i} \to \orbit{j}$ in $\Atlas$.
+\end{theorem}
+
+\begin{proof}
+We must show that for any $f : \orbit{i} \to \orbit{j}$, the diagram commutes:
+\[
+\begin{tikzcd}
+\FunctorC(\orbit{i}) \arrow[r, "\eta_{\orbit{i}}"] \arrow[d, "\FunctorC(f)"] & \orbit{i} \arrow[d, "f"] \\
+\FunctorC(\orbit{j}) \arrow[r, "\eta_{\orbit{j}}"] & \orbit{j}
+\end{tikzcd}
+\]
+
+\textbf{Clockwise path}: $f \circ \eta_{\orbit{i}}$. Starting with state $\FunctorC(\orbit{i})$:
+\begin{enumerate}
+\item Apply $\eta_{\orbit{i}} = \crush \circ \mathsf{Res} \circ \lift$, yielding orbit representative in $\orbit{i}$
+\item Apply $f$, mapping to orbit representative in $\orbit{j}$
+\end{enumerate}
+
+\textbf{Counterclockwise path}: $\eta_{\orbit{j}} \circ \FunctorC(f)$. Starting with state $\FunctorC(\orbit{i})$:
+\begin{enumerate}
+\item Apply $\FunctorC(f)$, mapping to state $\FunctorC(\orbit{j})$
+\item Apply $\eta_{\orbit{j}} = \crush \circ \mathsf{Res} \circ \lift$, yielding orbit representative in $\orbit{j}$
+\end{enumerate}
+
+\textbf{Key observation}: The lift operator $\lift$ is equivariant: $\lift(f(c)) = f^*(\lift(c))$ where $f^*$ is the induced action on $\Griess$. Similarly, resonance operations commute with $f^*$, and crush projects consistently. Thus:
+\begin{align*}
+(\eta_{\orbit{j}} \circ \FunctorC(f))(\FunctorC(\orbit{i})) &= \eta_{\orbit{j}}(\FunctorC(f)(\FunctorC(\orbit{i}))) \\
+&= (\crush \circ \mathsf{Res} \circ \lift)(\FunctorC(f)(\FunctorC(\orbit{i}))) \\
+&= \crush(\mathsf{Res}(\lift(f(\text{rep})))) \\
+&= \crush(\mathsf{Res}(f^*(\lift(\text{rep})))) \\
+&= \crush(f^*(\mathsf{Res}(\lift(\text{rep})))) \\
+&= f(\crush(\mathsf{Res}(\lift(\text{rep})))) \\
+&= f(\eta_{\orbit{i}}(\FunctorC(\orbit{i}))) \\
+&= (f \circ \eta_{\orbit{i}})(\FunctorC(\orbit{i}))
+\end{align*}
+
+The diagram commutes.
+\end{proof}
+
+\subsection*{A.5 Orbit Enumeration Algorithm}
+\addcontentsline{toc}{subsection}{A.5 Orbit Enumeration Algorithm}
+
+We provide pseudocode for the orbit enumeration algorithm used in the normal form construction.
+
+\begin{algorithm}[Orbit Enumeration]
+\label{comp-alg-app:orbit-enum}
+\textbf{Input}: Cell $c = (p, b) \in \mathbb{Z}/48\mathbb{Z} \times \mathbb{Z}/256\mathbb{Z}$ \\
+\textbf{Output}: Orbit $\orbit{c} = \{\alpha(c) : \alpha \in \Aut(\Torus)\}$
+
+\begin{verbatim}
+function EnumerateOrbit(c):
+    orbit = empty set
+    for each alpha in Aut(Torus):  // 2,048 automorphisms
+        c_prime = alpha(c)          // Apply automorphism
+        orbit.add(c_prime)          // Add to orbit
+    return orbit
+\end{verbatim}
+
+\textbf{Complexity}: $O(|\Aut(\Torus)|) = O(2{,}048)$
+\end{algorithm}
+
+\begin{algorithm}[Normal Form Computation]
+\label{comp-alg-app:normal-form}
+\textbf{Input}: Cell $c = (p, b)$ \\
+\textbf{Output}: Normal form $c^* = \min \orbit{c}$
+
+\begin{verbatim}
+function NormalForm(c):
+    orbit = EnumerateOrbit(c)       // Get full orbit
+    c_star = (infinity, infinity)   // Initialize to max
+    for each c_prime = (p', b') in orbit:
+        if (p', b') < c_star:       // Lexicographic comparison
+            c_star = (p', b')       // Update minimum
+    return c_star
+\end{verbatim}
+
+\textbf{Complexity}: $O(|\orbit{c}| \log |\orbit{c}|) \leq O(2{,}048 \cdot \log 2{,}048)$
+\end{algorithm}
+
+\subsection*{A.6 Computational Functor Implementation}
+\addcontentsline{toc}{subsection}{A.6 Computational Functor Implementation}
+
+We provide pseudocode implementing the computational functor $\FunctorC$.
+
+\begin{algorithm}[Functor on Objects]
+\label{comp-alg-app:functor-objects}
+\textbf{Input}: Orbit $\orbit{i}$ \\
+\textbf{Output}: Program state $s = \FunctorC(\orbit{i})$
+
+\begin{verbatim}
+function FunctorC_Object(orbit_i):
+    s = zero state (all cells = 0)  // Initialize empty state
+    for each c in orbit_i:          // For each cell in orbit
+        s[c] = 1                    // Set bit to 1
+    return s
+\end{verbatim}
+
+\textbf{Complexity}: $O(|\orbit{i}|)$
+\end{algorithm}
+
+\begin{algorithm}[Functor on Morphisms]
+\label{comp-alg-app:functor-morphisms}
+\textbf{Input}: Morphism $f : \orbit{i} \to \orbit{j}$ \\
+\textbf{Output}: State transition $t = \FunctorC(f)$
+
+\begin{verbatim}
+function FunctorC_Morphism(f, orbit_i, orbit_j):
+    transition_map = empty map
+    for each c in orbit_i:
+        c_prime = f(c)              // Apply f to cell
+        transition_map[c] = c_prime // Record transition
+    return transition_map
+\end{verbatim}
+
+\textbf{Complexity}: $O(|\orbit{i}|)$
+\end{algorithm}
+
+\subsection*{A.7 Summary of Key Results}
+\addcontentsline{toc}{subsection}{A.7 Summary of Key Results}
+
+For reference, we summarize the main theorems of this document:
+
+\begin{enumerate}
+\item \textbf{Theorem~\ref{comp-thm:atlas-category}}: $\Atlas$ is a category with 513 objects
+\item \textbf{Theorem~\ref{comp-thm:prog-ccc}}: $\Prog$ is Cartesian closed
+\item \textbf{Theorem~\ref{comp-thm:functor-valid}}: $\FunctorC : \Atlas \to \Prog$ is a functor
+\item \textbf{Theorem~\ref{comp-thm:functor-faithful}}: $\FunctorC$ is faithful
+\item \textbf{Theorem~\ref{comp-thm:pipeline-natural}}: LRC pipeline is a natural transformation
+\item \textbf{Theorem~\ref{comp-thm:normal-form}}: Orbit membership is decidable
+\end{enumerate}
+
+Together, these establish that \textit{computation is a categorical morphism}, and the categorical structure is \textit{effectively computable}.

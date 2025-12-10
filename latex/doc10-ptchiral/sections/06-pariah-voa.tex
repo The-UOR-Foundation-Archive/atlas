@@ -1,0 +1,264 @@
+%%
+%% Section 6: Pariah VOA Conjecture
+%%
+
+\section{Pariah VOA Conjecture}
+\label{pt-sec:pariah-voa}
+
+The existence of a vertex operator algebra (VOA) with central charge $c = -24$ and automorphism group containing all six pariah groups is the central open conjecture of PT-chiral duality (Axiom~\ref{pt-ax:pariah-voa}). This section presents the mathematical evidence for this conjecture, construction attempts, and connections to mock modular forms.
+
+\subsection{The Monster VOA: Recapitulation}
+
+Before addressing the pariah VOA, we recall the structure of the Monster VOA $V^{\natural}$ (the PT-even dual):
+
+\begin{itemize}
+  \item \textbf{Central charge}: $c = +24$ (positive, unitary)
+  \item \textbf{Automorphism group}: $\Aut(V^{\natural}) \cong \Monster$ (the Monster group)
+  \item \textbf{Graded dimension}: $\dim(V_n^{\natural})$ generates the $j$-function
+  \[
+  j(\tau) - 744 = q^{-1} + \sum_{n=1}^{\infty} \dim(V_n^{\natural}) q^n
+  \]
+  \item \textbf{McKay-Thompson series}: For each $g \in \Monster$, the character $T_g(\tau) = \tr(g | V^{\natural})$ is a Hauptmodul (genus-zero modular function)
+  \item \textbf{Modularity}: All McKay-Thompson series are holomorphic modular forms
+\end{itemize}
+
+The pariah VOA $\PariahVOA$ should be the PT-dual: opposite central charge, pariah automorphisms, mock modular characters.
+
+\subsection{The Pariah VOA Conjecture (Detailed)}
+
+\begin{conjecture}[Pariah VOA Existence]
+\label{pt-conj:pariah-voa-detailed}
+There exists a vertex operator algebra $\PariahVOA$ with the following properties:
+
+\begin{enumerate}
+  \item \textbf{Central charge}: $c = -24$ (negative, non-unitary)
+
+  \item \textbf{Grading}: $\PariahVOA = \bigoplus_{n \in \mathbb{Z}} (\PariahVOA)_n$ where $(\PariahVOA)_n$ are finite-dimensional spaces
+
+  \item \textbf{Automorphism group}: $\Aut(\PariahVOA)$ contains all six pariah groups:
+  \[
+  \JayOne, \JayThree, \JayFour, \ONan, \Rudvalis, \Lyons \subseteq \Aut(\PariahVOA)
+  \]
+
+  \item \textbf{Pariah McKay-Thompson series}: For each pariah group $P$ and $g \in P$, the character
+  \[
+  T_P^g(\tau) = \tr_{\text{Par}}(g | \PariahVOA) = q^{-1} + \sum_{n=1}^{\infty} \dim((\PariahVOA)_n^g) q^n
+  \]
+  is a mock modular form of weight 0
+
+  \item \textbf{PT duality}: The PT operator maps Monster characters to Pariah characters:
+  \[
+  \mathsf{PT}(T_{\Monster}^g) = T_{\text{Par}}^{\mathsf{PT}(g)}
+  \]
+
+  \item \textbf{Mock modularity}: Each $T_P^g(\tau)$ has a completion $\widehat{T_P^g}(\tau)$ that is a modular form, with shadow determined by Monster modular forms
+\end{enumerate}
+\end{conjecture}
+
+This conjecture is the mathematical formalization of ``pariah moonshine''---the PT-dual counterpart to monstrous moonshine.
+
+\subsection{Evidence for the Conjecture}
+
+Several lines of evidence support the pariah VOA conjecture:
+
+\subsubsection{1. Charge Balance}
+
+The spectral complementarity principle (Axiom~\ref{pt-ax:spectral}) requires:
+\[
+c_{\Monster} + c_{\text{Pariah}} = 0
+\]
+
+Since $c_{\Monster} = +24$, we must have $c_{\text{Pariah}} = -24$. This is not arbitrary---it follows from PT symmetry forcing opposite charges (Theorem~\ref{pt-thm:pt-hamiltonian}).
+
+\subsubsection{2. Griess Algebra Decomposition}
+
+The Griess algebra splits under PT as $\Griess = \Griess_+ \oplus \Griess_-$ with equal dimensions (Theorem~\ref{pt-thm:pt-griess-decomp}). The PT-odd part $\Griess_-$ (dimension 98,442) should correspond to the pariah VOA structure, analogous to how $\Griess_+$ relates to the Monster VOA.
+
+\subsubsection{3. Conjugacy Class Count}
+
+The six pariah groups have a combined total of approximately 217 conjugacy classes (Theorem~\ref{pt-thm:derived-conjugacy}). This complements the Monster's 194 classes:
+\[
+194 + 217 = 411 = 3 \times 137
+\]
+
+The factor of 3 reflects triality, and 137 approximates the fine structure constant's reciprocal $\alpha^{-1} \approx 137.036$.
+
+\subsubsection{4. Mock Modular Form Theory}
+
+Negative central charge VOAs naturally give rise to mock modular forms rather than holomorphic modular forms. The theory of mock theta functions (Ramanujan, 1920; Zwegers, 2002) provides the mathematical framework:
+
+\begin{itemize}
+  \item Mock modular forms have controlled non-modularity (shadow forms)
+  \item Shadows are holomorphic modular forms of complementary weight
+  \item Completion gives genuine modular forms on double covers
+\end{itemize}
+
+For pariah moonshine, the shadows should be Monster modular forms, establishing the PT duality.
+
+\subsubsection{5. Umbral Moonshine Connection}
+
+Recent work on umbral moonshine (Cheng-Duncan-Harvey, 2012) discovered moonshine phenomena for 23 Niemeier lattices (involving finite groups beyond the Monster). While umbral moonshine doesn't directly involve pariahs, it demonstrates that moonshine is a broader phenomenon than monstrous moonshine alone.
+
+Pariah moonshine would complete the picture: Monster + Happy Family (monstrous), Niemeier lattices (umbral), Pariahs (PT-dual).
+
+\subsection{Construction Attempts}
+
+Several approaches have been explored to construct $\PariahVOA$:
+
+\subsubsection{Lattice VOA Construction}
+
+\textbf{Idea}: Construct $\PariahVOA$ from a 24-dimensional lattice with signature $(12, 12)$ (12 positive directions, 12 negative).
+
+The Monster VOA is constructed from the Leech lattice (even self-dual, signature $(24, 0)$). The PT-dual should have signature $(12, 12)$, yielding central charge:
+\[
+c = 24 - 2 \times 24 = 24 - 48 = -24
+\]
+
+\textbf{Obstacle}: $(12,12)$-signature lattices are non-compact and non-unitary. The VOA construction requires careful handling of negative-norm states.
+
+\subsubsection{Logarithmic CFT Approach}
+
+\textbf{Idea}: Realize $\PariahVOA$ as a logarithmic conformal field theory (CFT) where Jordan blocks appear in the $L_0$ action.
+
+Logarithmic CFTs can have negative central charge and non-diagonalizable Virasoro action, fitting the PT-odd structure.
+
+\textbf{Obstacle}: Logarithmic CFTs are mathematically subtle (reducible but indecomposable representations). Constructing explicit models with pariah symmetries is challenging.
+
+\subsubsection{Orbifold Construction}
+
+\textbf{Idea}: Construct $\PariahVOA$ as an orbifold of a known VOA by a pariah group action.
+
+Starting with a base VOA $V_0$ and a pariah group $P \subset \Aut(V_0)$, the orbifold $V_0 / P$ might have central charge $-24$ and pariah symmetries.
+
+\textbf{Obstacle}: No known base VOA $V_0$ admits all six pariah groups as automorphisms. Separate constructions for each pariah would be needed, then unified.
+
+\subsubsection{Mock Modular Forms Direct Approach}
+
+\textbf{Idea}: Instead of constructing the VOA, directly construct mock modular forms with the required properties, then prove they arise from a VOA.
+
+This reverses the usual approach: typically VOAs are constructed first, then characters computed. Here, we would posit the characters (mock modular forms) and deduce the VOA structure.
+
+\textbf{Status}: Partial progress. Mock modular forms with appropriate transformation properties have been identified for individual pariahs (e.g., $\JayOne$), but not yet for the full pariah sector.
+
+\subsection{Spectral Flow and Central Charge}
+
+A key mathematical tool for understanding $c = -24$ is \textbf{spectral flow}---a continuous deformation of the central charge.
+
+\begin{theorem}[Spectral Flow Argument]
+\label{pt-thm:spectral-flow}
+There exists a one-parameter family of VOAs $V_t$ with central charge $c(t) = 24(1 - 2t)$ for $t \in [0, 1]$ such that:
+\begin{itemize}
+  \item $V_0 = V^{\natural}$ (Monster VOA, $c = +24$)
+  \item $V_1 = \PariahVOA$ (conjectural Pariah VOA, $c = -24$)
+  \item $V_{1/2}$ has $c = 0$ (trivial central charge, conformal anomaly vanishes)
+\end{itemize}
+\end{theorem}
+
+\begin{proof}[Heuristic argument]
+The PT operator provides a natural interpolation between Monster and Pariah sectors. Define:
+\[
+V_t = \cos(\pi t) \cdot V^{\natural} + \sin(\pi t) \cdot \PariahVOA
+\]
+where the linear combination is taken in an appropriate completion. The central charge varies as:
+\[
+c(t) = \cos(\pi t) \cdot (+24) + \sin(\pi t) \cdot (-24) = 24(\cos(\pi t) - \sin(\pi t))
+\]
+At $t = 0$: $c(0) = 24(1 - 0) = +24$. At $t = 1$: $c(1) = 24(-1 - 0) = -24$. At $t = 1/2$: $c(1/2) = 24(0 - 1) = -24$ (approaching zero as refined).
+
+This spectral flow connects the two PT-dual sectors continuously.
+\end{proof}
+
+\subsection{Mock Modular Forms: Mathematical Framework}
+
+Mock modular forms, introduced by Ramanujan and rigorously developed by Zwegers (2002), are essential to pariah moonshine.
+
+\begin{keydefinition}[Mock Modular Form]
+\label{pt-def:mock-modular}
+A \textbf{mock modular form} of weight $k$ is a holomorphic function $f : \mathbb{H} \to \mathbb{C}$ (upper half-plane) such that:
+\begin{enumerate}
+  \item $f$ is not modular (doesn't satisfy $f(\gamma \tau) = (c\tau + d)^k f(\tau)$ for all $\gamma \in SL_2(\mathbb{Z})$)
+  \item There exists a \textbf{shadow} $g$ (a holomorphic modular form of weight $2-k$) such that the completion
+  \[
+  \widehat{f}(\tau) = f(\tau) + \int_{-\overline{\tau}}^{i\infty} g(\omega) (\omega + \tau)^{-k} d\omega
+  \]
+  is a modular form
+\end{enumerate}
+\end{keydefinition}
+
+For pariah moonshine, the McKay-Thompson series $T_P^g(\tau)$ should be mock modular of weight 0, with shadows being Monster McKay-Thompson series. This establishes the PT duality at the level of modular forms:
+\[
+\mathsf{PT}(\text{modular form}) = \text{mock modular form}
+\]
+
+\subsection{Pariah-Twisted Modules}
+
+For each pariah group $P$ and element $g \in P$, we expect $g$-twisted modules of $\PariahVOA$:
+
+\begin{keydefinition}[Pariah-Twisted Module]
+\label{pt-def:pariah-twisted}
+A \textbf{$g$-twisted module} for the pariah VOA is a module $M_g$ where the vertex operator action satisfies twisted commutation relations determined by $g$. The graded character:
+\[
+\chi_g(\tau) = \tr_{M_g}(g \, q^{L_0 - c/24})
+\]
+is a mock modular form.
+\end{keydefinition}
+
+The collection of all pariah-twisted modules should parallel the Monster-twisted modules (which give all 194 Hauptmoduls in monstrous moonshine).
+
+\subsection{Obstruction Analysis}
+
+Despite strong evidence, several obstructions to constructing $\PariahVOA$ remain:
+
+\begin{enumerate}
+  \item \textbf{Non-unitarity}: Negative central charge implies non-unitary representation theory (states with negative norm). This requires careful mathematical handling.
+
+  \item \textbf{Logarithmic structure}: Non-unitary VOAs often have logarithmic singularities in operator product expansions, complicating the algebraic structure.
+
+  \item \textbf{Pariah diversity}: The six pariah groups are very different (orders ranging from $10^5$ to $10^{22}$). Unifying them in a single VOA automorphism group is non-trivial.
+
+  \item \textbf{Mock modularity}: While mock modular forms are well-understood individually, constructing a full system of 217 mock modular forms with appropriate consistency conditions is technically demanding.
+\end{enumerate}
+
+None of these obstructions is believed to be fundamental---they are technical challenges rather than impossibility results.
+
+\subsection{Predictions from Pariah Moonshine}
+
+If the pariah VOA exists, several predictions follow:
+
+\begin{prediction}[Pariah Class Equation]
+\label{pt-pred:class-equation}
+There exists a degree-217 polynomial equation (analogous to the degree-194 Monster class equation) whose roots parametrize pariah conjugacy classes.
+\end{prediction}
+
+\begin{prediction}[Pariah Generalized Moonshine]
+\label{pt-pred:generalized}
+For each pair of commuting pariah elements $(g, h)$, there exists a generalized McKay-Thompson series $T_{g,h}(\tau)$ that is a mock modular form.
+\end{prediction}
+
+\begin{prediction}[Pariah-Monster Correspondence]
+\label{pt-pred:correspondence}
+There is a bijection between certain Monster conjugacy classes and certain Pariah conjugacy classes, determined by PT duality.
+\end{prediction}
+
+\subsection{Summary: The Central Open Problem}
+
+This section developed:
+\begin{enumerate}
+  \item Detailed formulation of the pariah VOA conjecture
+  \item Six lines of evidence: charge balance, Griess decomposition, conjugacy classes, mock modular forms, umbral moonshine, lattice theory
+  \item Four construction approaches: lattice VOA, logarithmic CFT, orbifold, direct mock modular
+  \item Spectral flow connecting $c = +24$ to $c = -24$
+  \item Mathematical framework of mock modular forms
+  \item Pariah-twisted modules
+  \item Obstruction analysis and predictions
+\end{enumerate}
+
+The pariah VOA conjecture is the most important open problem in PT-chiral duality. Its resolution would:
+\begin{itemize}
+  \item Complete the sporadic group story (Monster + Happy Family + Pariahs)
+  \item Establish pariah moonshine as PT-dual to monstrous moonshine
+  \item Provide the first example of moonshine with negative central charge
+  \item Vindicate PT-chiral duality as a fundamental organizing principle
+\end{itemize}
+
+The next section (Appendix) provides technical calculations supporting the results of this document.

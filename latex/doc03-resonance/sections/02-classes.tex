@@ -1,0 +1,322 @@
+%%
+%% Section 2: The 96 Resonance Classes
+%%
+
+\section{The 96 Resonance Classes}
+\label{res-sec:classes}
+
+The resonance system is the cyclic group $\Res$ of order 96, equipped with additional structure that makes it the natural internal logic of the Computational Cosmos. This section provides a complete characterization of this group, its representations, and the resonance assignment to boundary cells.
+
+\subsection{The Cyclic Group \texorpdfstring{$\mathbb{Z}/96\mathbb{Z}$}{Z/96Z}}
+
+\begin{definition}[Resonance Group]\index{resonance group}
+\label{res-def:resonance-group}
+The \textbf{resonance group} is the cyclic group:
+\[
+\Res = \mathbb{Z}/96\mathbb{Z} = \{0, 1, 2, \ldots, 95\}
+\]
+with addition modulo 96 as the group operation. The identity element is $0$, and the inverse of $r$ is $96 - r \equiv -r \pmod{96}$.
+\end{definition}
+
+This is the finite cyclic group of order 96, which admits the prime factorization:
+\[
+96 = 2^5 \times 3 = 32 \times 3
+\]
+
+This factorization is fundamental: the factor $2^5 = 32$ captures binary computational depth, while the factor $3$ arises from triality.
+
+\begin{proposition}[Structure Theorem for $\Res$]
+\label{res-prop:structure}
+The resonance group admits the following equivalent descriptions:
+\begin{enumerate}
+  \item As a cyclic group: $\Res \cong \mathbb{Z}/96\mathbb{Z}$
+  \item As a product: $\Res \cong \mathbb{Z}/32\mathbb{Z} \times \mathbb{Z}/3\mathbb{Z}$ (Chinese Remainder Theorem)
+  \item As a quotient: $\Res \cong \mathbb{Z}/2^5\mathbb{Z} \times \mathbb{Z}/3\mathbb{Z}$
+  \item As generators: $\Res = \langle 1 \rangle = \{0, 1, 2, \ldots, 95\}$
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $\gcd(32, 3) = 1$, the Chinese Remainder Theorem gives:
+\[
+\mathbb{Z}/96\mathbb{Z} \cong \mathbb{Z}/32\mathbb{Z} \times \mathbb{Z}/3\mathbb{Z}
+\]
+The isomorphism is given by:
+\[
+\phi : \Res \to \mathbb{Z}/32\mathbb{Z} \times \mathbb{Z}/3\mathbb{Z}, \quad \phi(r) = (r \bmod 32, r \bmod 3)
+\]
+This decomposition separates binary structure ($\bmod 32$) from triality structure ($\bmod 3$).
+\end{proof}
+
+\subsection{Resonance Class Representatives}
+
+Each resonance class $r \in \Res$ can be interpreted as a "computational charge" assigned to a boundary cell. The 96 classes partition into natural families:
+
+\begin{definition}[Resonance Families]
+\label{res-def:families}
+The 96 resonance classes decompose into families based on their residues:
+\begin{enumerate}
+  \item \textbf{Triality families}\index{triality families} (by $r \bmod 3$):
+  \begin{itemize}
+    \item $\mathcal{F}_V = \{r : r \equiv 0 \pmod{3}\}$ (Vector sector, 32 classes)
+    \item $\mathcal{F}_S = \{r : r \equiv 1 \pmod{3}\}$ (Spinor sector, 32 classes)
+    \item $\mathcal{F}_C = \{r : r \equiv 2 \pmod{3}\}$ (Co-spinor sector, 32 classes)
+  \end{itemize}
+
+  \item \textbf{Binary families} (by $r \bmod 32$):
+  \begin{itemize}
+    \item For each $b \in \{0, 1, \ldots, 31\}$: $\mathcal{B}_b = \{b, b+32, b+64\}$ (3 classes each)
+  \end{itemize}
+
+  \item \textbf{Fixed points} under mirror:
+  \begin{itemize}
+    \item $\mathcal{F}_{\text{fix}} = \{0, 48\}$ (2 classes)
+  \end{itemize}
+
+  \item \textbf{Mirror pairs}:
+  \begin{itemize}
+    \item For $1 \leq r \leq 47$: $\{r, 96-r\}$ (47 pairs, 94 classes)
+  \end{itemize}
+\end{enumerate}
+\end{definition}
+
+\begin{example}[Sample Resonance Classes]
+\label{res-ex:samples}
+Consider specific resonance values and their interpretations:
+\begin{itemize}
+  \item $r = 0$: The \textbf{identity resonance}, representing computational equilibrium. Fixed under mirror.
+
+  \item $r = 48$: The \textbf{opposition resonance}\index{48}, representing maximal charge separation. Fixed under mirror. Note: $48 = 96/2 = 2 \times 24$.
+
+  \item $r = 24$: The \textbf{central charge resonance}\index{24}, corresponding to the Monster VOA central charge. Mirror: $\mirror(24) = 72 = 3 \times 24$.
+
+  \item $r = 32$: The \textbf{binary maximum}, representing full depth in the binary tree. Mirror: $\mirror(32) = 64 = 2 \times 32$.
+
+  \item $r = 3$: A \textbf{triality generator}. Mirror: $\mirror(3) = 93 = 3 \times 31$.
+
+  \item $r = 1$: The \textbf{unit resonance}, generating all classes. Mirror: $\mirror(1) = 95$.
+\end{itemize}
+\end{example}
+
+\subsection{Resonance Assignment to Boundary Cells}
+
+Recall from Document 2 that the boundary consists of $\BoundarySize$ cells organized as:
+\[
+\text{Boundary} = \TorusLattice = \{(p, b) : 0 \leq p < 48, \ 0 \leq b < 256\}
+\]
+
+Each cell $(p, b)$ carries a resonance value $r \in \Res$, determined by the computational state.
+
+\begin{definition}[Resonance Assignment]\index{resonance configuration}
+\label{res-def:assignment}
+A \textbf{resonance configuration} is a function:
+\[
+R : \text{Boundary} \to \Res, \quad R(p, b) = r
+\]
+assigning a resonance class to each cell. The set of all resonance configurations forms the configuration space:
+\[
+\text{Conf} = \Res^{\BoundarySize}
+\]
+This is a group under pointwise addition modulo 96.
+\end{definition}
+
+\begin{remark}[Dimension of Configuration Space]
+The configuration space has:
+\[
+|\text{Conf}| = 96^{12288}
+\]
+This astronomically large space is organized by:
+\begin{itemize}
+  \item The automorphism group $\Aut(\text{Boundary})$ of order $\AutOrder$ (from Document 2)
+  \item Conservation constraints (reducing to $\OrbitCount$ orbits)
+  \item Triality symmetry (further factorization by $S_3$)
+\end{itemize}
+\end{remark}
+
+\subsection{Computational Charge Interpretation}
+
+Resonance values can be interpreted as "computational charges"---quantized amounts of computational potential carried by each cell.
+
+\begin{definition}[Computational Charge]\index{computational charge}
+\label{res-def:charge}
+The \textbf{computational charge} of a resonance class $r \in \Res$ is the signed integer:
+\[
+Q(r) = \begin{cases}
+  r & \text{if } 0 \leq r \leq 48 \\
+  r - 96 & \text{if } 49 \leq r \leq 95
+\end{cases}
+\]
+This maps $\Res$ to the interval $[-47, 48] \subset \mathbb{Z}$.
+\end{definition}
+
+The charge function $Q$ provides a signed interpretation where:
+\begin{itemize}
+  \item $Q(0) = 0$: Neutral charge (equilibrium)
+  \item $Q(48) = 48$: Maximum positive charge
+  \item $Q(49) = -47$: Maximum negative charge (nearly opposite to 48)
+  \item $Q(95) = -1$: Unit negative charge
+\end{itemize}
+
+\begin{proposition}[Charge Under Mirror]
+\label{res-prop:charge-mirror}
+The charge function anticommutes with the mirror involution:
+\[
+Q(\mirror(r)) = -Q(r)
+\]
+for all $r \in \Res$ except the fixed points $0$ and $48$.
+\end{proposition}
+
+\begin{proof}
+For $r \neq 0, 48$:
+\begin{align}
+Q(\mirror(r)) &= Q(96 - r) \\
+&= \begin{cases}
+  96 - r & \text{if } 96 - r \leq 48 \text{ (i.e., } r \geq 48\text{)} \\
+  (96 - r) - 96 = -r & \text{if } 96 - r > 48 \text{ (i.e., } r < 48\text{)}
+\end{cases}
+\end{align}
+In the first case ($r \geq 48$): $Q(\mirror(r)) = 96 - r$ and $Q(r) = r - 96$, so $Q(\mirror(r)) = 96 - r = -(r - 96) = -Q(r)$.
+
+In the second case ($r < 48$): $Q(\mirror(r)) = -r$ and $Q(r) = r$, so $Q(\mirror(r)) = -Q(r)$.
+
+For the fixed points: $Q(0) = 0 = -Q(0)$ and $Q(48) = 48 = -(-48)$, but $Q(\mirror(48)) = Q(48) = 48$. The apparent contradiction is resolved by noting that 48 is the unique non-zero fixed point, representing a self-mirror state.
+\end{proof}
+
+This charge reversal under mirroring justifies the particle-antiparticle interpretation: mirror pairs have opposite computational charges.
+
+\subsection{Group Structure and Operations}
+
+The resonance group $\Res$ supports several fundamental operations:
+
+\subsubsection{Addition}
+
+Resonance classes add modulo 96:
+\[
+r_1 + r_2 = (r_1 + r_2) \bmod 96
+\]
+
+This operation is:
+\begin{itemize}
+  \item \textbf{Associative}: $(r_1 + r_2) + r_3 = r_1 + (r_2 + r_3)$
+  \item \textbf{Commutative}: $r_1 + r_2 = r_2 + r_1$
+  \item \textbf{Has identity}: $r + 0 = r$
+  \item \textbf{Has inverses}: $r + (96 - r) = 0$
+\end{itemize}
+
+\begin{example}[Resonance Addition]
+\label{res-ex:addition}
+Sample computations:
+\begin{align}
+24 + 24 &= 48 \quad \text{(central charge doubling)} \\
+32 + 32 &= 64 \quad \text{(binary depth increments)} \\
+48 + 48 &= 96 \equiv 0 \pmod{96} \quad \text{(opposition self-cancels)} \\
+1 + 95 &= 96 \equiv 0 \pmod{96} \quad \text{(mirror pair sums to zero)} \\
+17 + 79 &= 96 \equiv 0 \pmod{96} \quad \text{(another mirror pair)}
+\end{align}
+\end{example}
+
+\subsubsection{Scalar Multiplication}
+
+For $n \in \mathbb{Z}$, scalar multiplication is defined as:
+\[
+n \cdot r = \underbrace{r + r + \cdots + r}_{n \text{ times}} \pmod{96}
+\]
+
+This satisfies:
+\begin{itemize}
+  \item $n \cdot (r_1 + r_2) = n \cdot r_1 + n \cdot r_2$
+  \item $(m + n) \cdot r = m \cdot r + n \cdot r$
+  \item $(mn) \cdot r = m \cdot (n \cdot r)$
+  \item $1 \cdot r = r$ and $0 \cdot r = 0$
+\end{itemize}
+
+\begin{proposition}[Order of Elements]
+\label{res-prop:orders}
+The order of a resonance class $r \in \Res$ (the smallest positive $n$ such that $n \cdot r = 0$) is:
+\[
+\text{ord}(r) = \frac{96}{\gcd(r, 96)}
+\]
+
+Specifically:
+\begin{itemize}
+  \item $\text{ord}(1) = 96$ (generator)
+  \item $\text{ord}(2) = 48$
+  \item $\text{ord}(3) = 32$
+  \item $\text{ord}(4) = 24$
+  \item $\text{ord}(48) = 2$ (involution)
+  \item $\text{ord}(0) = 1$ (identity)
+\end{itemize}
+\end{proposition}
+
+\subsection{Subgroup Structure}
+
+The resonance group contains several important subgroups:
+
+\begin{proposition}[Subgroups of $\Res$]
+\label{res-prop:subgroups}
+For each divisor $d \mid 96$, there exists a unique cyclic subgroup of order $d$:
+\[
+H_d = \left\langle \frac{96}{d} \right\rangle = \left\{ 0, \frac{96}{d}, \frac{2 \cdot 96}{d}, \ldots, \frac{(d-1) \cdot 96}{d} \right\}
+\]
+
+The divisors of 96 are: $\{1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 96\}$, giving 12 distinct subgroups.
+\end{proposition}
+
+Key subgroups include:
+\begin{itemize}
+  \item $H_2 = \{0, 48\}$: The mirror fixed points (Klein involution)
+  \item $H_3 = \{0, 32, 64\}$: Triality subgroup
+  \item $H_4 = \{0, 24, 48, 72\}$: Central charge multiples
+  \item $H_{24} = \langle 4 \rangle$: Central charge resonances (order 24)
+  \item $H_{32} = \langle 3 \rangle$: Binary depth resonances (order 32)
+\end{itemize}
+
+\begin{remark}[Connection to Monster VOA]
+The subgroup $H_{24} = \{0, 4, 8, \ldots, 92\}$ of order 24 corresponds to the central charge grading of the Monster VOA. The 24 cosets of $H_4$ in $\Res$ provide a natural $\mathbb{Z}/4\mathbb{Z}$-grading aligned with quaternionic structure.
+\end{remark}
+
+\subsection{Automorphisms of the Resonance Group}
+
+The automorphism group of $\Res$ consists of maps preserving the group structure:
+
+\begin{proposition}[Automorphism Group of $\Res$]
+\label{res-prop:aut-res}
+The automorphism group is:
+\[
+\Aut(\Res) \cong (\mathbb{Z}/96\mathbb{Z})^{\times}
+\]
+the group of units modulo 96. This has order:
+\[
+|\Aut(\Res)| = \phi(96) = 96 \cdot \left(1 - \frac{1}{2}\right) \left(1 - \frac{1}{3}\right) = 96 \cdot \frac{1}{2} \cdot \frac{2}{3} = 32
+\]
+\end{proposition}
+
+The 32 automorphisms correspond to multiplication by units in $(\mathbb{Z}/96\mathbb{Z})^{\times}$. These are integers coprime to 96.
+
+\begin{remark}[Triality Action]
+The triality group $S_3$ acts on $\Res$ via its quotient action through $\mathbb{Z}/3\mathbb{Z}$. This action permutes the three families $\mathcal{F}_V, \mathcal{F}_S, \mathcal{F}_C$ and provides the geometric origin of the resonance group structure.
+\end{remark}
+
+\subsection{Resonance as Computational State}
+
+In the Computational Cosmos, a resonance configuration $R : \text{Boundary} \to \Res$ represents:
+
+\begin{enumerate}
+  \item \textbf{Computational potential}: Each cell's resonance indicates its capacity to participate in computation
+
+  \item \textbf{Conservation charge}: Resonance is the conserved quantity in valid computations
+
+  \item \textbf{Logical value}: Via the crush operator $\crush$, resonance classes collapse to Boolean truth values
+
+  \item \textbf{Geometric phase}: Resonance encodes phase information in the holographic embedding
+\end{enumerate}
+
+The 96-valued structure is not arbitrary---it is the unique minimal structure capturing:
+\begin{itemize}
+  \item Binary computational depth ($2^5$)
+  \item Triality symmetry ($3$)
+  \item Central charge compatibility ($24$)
+  \item Mirror symmetry (exactly two fixed points)
+\end{itemize}
+
+This completes our characterization of the 96 resonance classes. The next section develops the mirror involution in detail, including its connection to the Riemann Hypothesis.

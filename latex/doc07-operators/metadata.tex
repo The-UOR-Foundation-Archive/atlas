@@ -1,0 +1,33 @@
+%%
+%% Metadata for Document 7: The Operators L, R, $\kappa$
+%%
+
+\title{%
+  \textbf{\seriesname}\\[0.5em]
+  \Large Document 7 of 12\\[1em]
+  \LARGE \textbf{The Operators L, R, $\kappa$}\\[0.3em]
+  \large \textit{The Adjoint Structure of Cosmic Computation}
+}
+
+\author{The Computational Cosmos Team\\UOR Foundation Research Series}
+\date{\today}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+This document establishes the mathematical structure of the three fundamental operators that mediate between computational levels in the Computational Cosmos: the lifting operator $\liftop : \text{Boundary} \to \Griess$, the restriction operator $\restrict : \Griess \to \text{Boundary}$, and the crush operator $\crush : \Res \to \Bool$. We prove that $\liftop$ and $\restrict$ form an \textbf{adjoint pair} $\liftop \adjoint \restrict$, establishing the categorical essence of holographic computation.
+
+The \textbf{lifting operator} embeds the \BoundarySize-cell boundary into the \GriessSize-dimensional Griess algebra, whose automorphism group is the Monster group $\Monster$. The \textbf{restriction operator} projects Griess algebra elements back to the boundary, losing exactly \HoloCorrection{} dimensions of information. The adjunction correspondence---$\Hom_{\Griess}(\liftop(B), G) \cong \Hom_{\text{Boundary}}(B, \restrict(G))$---encodes the holographic principle: information in the bulk is in bijection with information on the boundary, modulated by natural transformations (unit and counit) satisfying triangle identities.
+
+We construct the unit $\eta : \id_{\text{Boundary}} \natrans \restrict \circ \liftop$ and counit $\epsilon : \liftop \circ \restrict \natrans \id_{\Griess}$ explicitly, proving they satisfy the triangle identities that characterize adjunctions. This adjunction is Monster-equivariant: $\restrict(g \cdot G) = g \cdot \restrict(G)$ for all $g \in \Monster$, establishing that Monster transformations in the bulk correspond precisely to symmetries on the boundary.
+
+The \textbf{crush operator} $\crush : \Res \to \Bool$, defined via the budget criterion from Document 3, satisfies a categorical universal property: it is the unique terminal morphism from resonance to Boolean truth that respects computational semantics. Together with the adjunction, $\crush$ completes the computational pipeline: $\text{Input} \xrightarrow{\embed} \text{Boundary} \xrightarrow{\liftop} \Griess \xrightarrow{g \in \Monster} \Griess \xrightarrow{\restrict} \text{Boundary} \xrightarrow{\crush} \Bool$.
+
+This pipeline reveals the computational semantics of the Computational Cosmos: programs are Monster group elements acting on the Griess algebra; computation is holographic transformation. The adjunction $\liftop \adjoint \restrict$ is the foundation for the holographic structure developed in Document 9, where the \HoloCorrection-dimensional kernel corresponds to the holographic correction term in the master identity $\GriessSize = 16 \times \BoundarySize + \HoloCorrection$.
+\end{abstract}
+
+\vspace{1em}
+\noindent\textbf{Keywords:} [Keywords to be added]
+
+\newpage

@@ -1,0 +1,419 @@
+%%
+%% Section 6: The Complete Computational Pipeline
+%%
+
+\section{The Complete Computational Pipeline}
+\label{op-sec:pipeline}
+
+We now assemble all the operators into the complete computational pipeline, tracing how a program evolves from external input to Boolean output through the holographic structure. This pipeline is the operational definition of computation in the Computational Cosmos.
+
+\subsection{The Five-Stage Pipeline}
+
+The complete computation consists of five stages:
+
+\begin{enumerate}
+  \item \textbf{Embedding} ($\embed$): External program input is embedded into boundary cells
+  \item \textbf{Lifting} ($\liftop$): The boundary configuration is lifted to the Griess algebra
+  \item \textbf{Monster action} ($g \in \Monster$): The computation is performed as a group transformation in the bulk
+  \item \textbf{Restriction} ($\restrict$): The bulk result is projected back to the boundary
+  \item \textbf{Crush} ($\crush$): The boundary resonance is collapsed to Boolean truth
+\end{enumerate}
+
+Schematically:
+\[
+\boxed{
+\text{Input} \xrightarrow{\embed} \text{Boundary} \xrightarrow{\liftop} \Griess \xrightarrow{g} \Griess \xrightarrow{\restrict} \text{Boundary} \xrightarrow{\crush} \Bool
+}
+\]
+
+\begin{definition}[The Complete Computational Morphism]
+\label{op-def:complete-morphism}
+The \textbf{complete computational morphism}\index{computational morphism} is the composition:
+\[
+\Lambda_g = \crush \circ \restrict \circ g \circ \liftop \circ \embed
+\]
+where $g \in \Monster$ is the program being executed.
+
+For an input $x \in \text{Input}$:
+\[
+\Lambda_g(x) \in \{\True, \False\}
+\]
+\end{definition}
+
+\subsection{Example: Identity Computation}
+
+The simplest example is the identity computation: $g = e$ (the identity element of $\Monster$).
+
+\begin{example}[Identity Computation]
+\label{op-ex:identity-computation}
+Let $x$ be an external input, and let $g = e$ be the identity.
+
+\textbf{Stage 1 (Embedding)}: $x$ is embedded into the boundary:
+\[
+B = \embed(x)
+\]
+where $B : \text{Boundary} \to \Res$ assigns resonance classes to cells based on $x$.
+
+\textbf{Stage 2 (Lifting)}: $B$ is lifted to the Griess algebra:
+\[
+G = \liftop(B) = \sum_c \respair{B(c)} e_c + \HoloCorrection_B \in \Griess
+\]
+
+\textbf{Stage 3 (Monster action)}: The identity does nothing:
+\[
+G' = e \cdot G = G
+\]
+
+\textbf{Stage 4 (Restriction)}: $G'$ is restricted back to the boundary:
+\[
+B' = \restrict(G') = \restrict(G)
+\]
+
+By the unit of the adjunction (\cref{op-thm:adjunction-unit}):
+\[
+B' = \restrict(\liftop(B)) = B
+\]
+
+\textbf{Stage 5 (Crush)}: $B'$ is crushed to Boolean:
+\[
+\Lambda_e(x) = \crush(B') = \crush(B) = \crush(\embed(x))
+\]
+
+Thus the identity computation simply evaluates the budget of the embedded input.
+\end{example}
+
+\subsection{Example: Non-Trivial Monster Transformation}
+
+Now consider a non-trivial Monster element $g \neq e$.
+
+\begin{example}[Non-Trivial Computation]
+\label{op-ex:nontrivial-computation}
+Let $g \in \Monster$ be a non-trivial element. We trace the computation of $\Lambda_g(x)$.
+
+\textbf{Stages 1-2}: Same as before:
+\[
+B = \embed(x), \quad G = \liftop(B)
+\]
+
+\textbf{Stage 3 (Monster action)}: $g$ transforms $G$ in the bulk:
+\[
+G' = g \cdot G
+\]
+
+This is where the actual computation happens. The Monster action on $\Griess$ is:
+\begin{itemize}
+  \item \textbf{Linear}: $g \cdot (\alpha G_1 + \beta G_2) = \alpha (g \cdot G_1) + \beta (g \cdot G_2)$
+  \item \textbf{Inner-product preserving}: $\inner{g \cdot G_1}{g \cdot G_2} = \inner{G_1}{G_2}$
+  \item \textbf{Product-preserving}: $g \cdot (G_1 \cdot G_2) = (g \cdot G_1) \cdot (g \cdot G_2)$ (where $\cdot$ is the Conway product)
+\end{itemize}
+
+\textbf{Stage 4 (Restriction)}: $G'$ is restricted:
+\[
+B' = \restrict(G') = \restrict(g \cdot G)
+\]
+
+By Monster equivariance of $\restrict$ (\cref{op-thm:restriction-equivariant}):
+\[
+B' = g \cdot \restrict(G) = g \cdot B
+\]
+
+So the Monster action on the bulk induces an action on the boundary: $g$ transforms $B$ to $g \cdot B$.
+
+\textbf{Stage 5 (Crush)}: The transformed boundary configuration is crushed:
+\[
+\Lambda_g(x) = \crush(B') = \crush(g \cdot B)
+\]
+
+If $g$ preserves total budget (which all Monster elements do), then:
+\[
+\crush(g \cdot B) = \crush(B)
+\]
+
+by \cref{op-thm:crush-conserve-review}.
+
+Thus: \textit{budget-conserving computations preserve truth values}.
+\end{example}
+
+\subsection{Lambda Calculus Reduction as Monster Action}
+
+The Monster group action on $\Griess$ can be interpreted as \textit{lambda calculus reduction}:
+
+\begin{principle}[Monster Actions as Beta-Reduction]
+\label{op-prin:monster-beta}
+Each Monster group element $g \in \Monster$ corresponds to a sequence of beta-reductions\index{beta-reduction} in lambda calculus:
+\[
+g \longleftrightarrow (\lambda x. M) N \to M[x := N]
+\]
+
+The Monster action in the bulk:
+\[
+G' = g \cdot G
+\]
+is the holographic encoding of applying a lambda term to an argument.
+\end{principle}
+
+This correspondence works as follows:
+
+\begin{itemize}
+  \item \textbf{Lambda terms as Griess elements}: Each closed lambda term $M$ is encoded as an element $\llbracket M \rrbracket \in \Griess$
+
+  \item \textbf{Application as group multiplication}: Application $(M \, N)$ corresponds to a Monster element $g_{M,N}$ that transforms $\llbracket N \rrbracket$ to $\llbracket M \, N \rrbracket$
+
+  \item \textbf{Beta-reduction as conjugation}: Beta-reduction $(\lambda x. M) N \to M[x := N]$ corresponds to a conjugation in $\Monster$
+\end{itemize}
+
+\begin{remark}[Detailed Development]
+The precise correspondence between lambda calculus and Monster actions is developed in Document 5 (Computation as Morphism). Here we use it as a computational interpretation.
+\end{remark}
+
+\subsection{Worked Example: Boolean AND}
+
+Let us compute $\True \wedge \True$ in the pipeline.
+
+\begin{example}[Boolean AND]
+\label{op-ex:boolean-and}
+Suppose we want to compute $\True \wedge \True$ (Boolean AND of two true values).
+
+\textbf{Encoding}: Represent $\True$ as resonance class $0$ (zero budget) and encode the inputs:
+\[
+x = (\True, \True) \quad \text{(pair of Booleans)}
+\]
+
+\textbf{Stage 1 (Embedding)}: Embed into two boundary cells:
+\[
+B(c_1) = 0, \quad B(c_2) = 0, \quad B(c) = 0 \text{ for } c \notin \{c_1, c_2\}
+\]
+
+Total budget:
+\[
+B_{\text{total}}(B) = \budget(0) + \budget(0) + \ldots = 0
+\]
+
+\textbf{Stage 2 (Lifting)}:
+\[
+G = \liftop(B) = \sum_c \respair{0} e_c + \HoloCorrection_B = \sum_c e_c + \HoloCorrection_B
+\]
+
+\textbf{Stage 3 (Monster action)}: The AND operation corresponds to a specific Monster element $g_{\wedge}$ that:
+\begin{itemize}
+  \item Preserves budget (so AND of two trues remains true)
+  \item Maps the pair $(c_1, c_2)$ to a single "output cell" $c_{\text{out}}$
+\end{itemize}
+
+The action is:
+\[
+G' = g_{\wedge} \cdot G
+\]
+
+\textbf{Stage 4 (Restriction)}:
+\[
+B' = \restrict(G')
+\]
+
+The output cell $c_{\text{out}}$ has resonance:
+\[
+B'(c_{\text{out}}) = 0 \quad \text{(since both inputs were } 0 \text{)}
+\]
+
+\textbf{Stage 5 (Crush)}:
+\[
+\Lambda_{g_{\wedge}}((\True, \True)) = \crush(B'(c_{\text{out}})) = \crush(0) = \True
+\]
+
+Thus: $\True \wedge \True = \True$.
+\end{example}
+
+\begin{remark}[OR and NOT]
+Similar Monster elements implement OR and NOT:
+\begin{itemize}
+  \item \textbf{OR}: Maps $(r_1, r_2)$ to $\min(r_1, r_2)$ (most positive resonance)
+  \item \textbf{NOT}: Maps $r$ to $96 - r$ (mirror involution)
+\end{itemize}
+\end{remark}
+
+\subsection{Conservation and Correctness}
+
+A crucial property: the pipeline preserves budget, and therefore truth.
+
+\begin{theorem}[Budget Conservation in Pipeline]
+\label{op-thm:pipeline-conserve}
+For any Monster element $g \in \Monster$ and input $x$:\index{budget conservation}
+\[
+B_{\text{total}}(\restrict(g \cdot \liftop(\embed(x)))) = B_{\text{total}}(\embed(x))
+\]
+
+That is, the total budget after the pipeline equals the total budget before.
+\end{theorem}
+
+\begin{proof}
+The Monster acts on $\Griess$ by automorphisms, preserving the inner product:
+\[
+\inner{g \cdot G}{\mathbf{1}} = \inner{G}{g^{-1} \cdot \mathbf{1}}
+\]
+
+Since $\mathbf{1}$ is Monster-invariant (it's the trivial representation), $g^{-1} \cdot \mathbf{1} = \mathbf{1}$, so:
+\[
+\inner{g \cdot G}{\mathbf{1}} = \inner{G}{\mathbf{1}}
+\]
+
+This inner product equals the total budget by \cref{op-prop:crush-adjunction}, so budget is conserved.
+\end{proof}
+
+\begin{corollary}[Computational Correctness]
+\label{op-cor:computational-correctness}
+If a program $g$ starts with a valid (non-negative budget) input, it produces a valid (non-negative budget) output:
+\[
+B_{\text{total}}(\embed(x)) \geq 0 \implies B_{\text{total}}(\restrict(g \cdot \liftop(\embed(x)))) \geq 0
+\]
+
+Thus: \textit{valid programs preserve validity}.
+\end{corollary}
+
+\subsection{The Pipeline as a Functor}
+
+The pipeline is not just a map---it is a \textit{functor} from the category of inputs to the category of Booleans.
+
+\begin{theorem}[Pipeline Functoriality]
+\label{op-thm:pipeline-functor}
+The pipeline defines a functor:\index{functor}
+\[
+\Lambda : \text{Input} \to \Bool
+\]
+
+Specifically:
+\begin{itemize}
+  \item \textbf{On objects}: $\Lambda$ maps each input $x$ to a Boolean $\Lambda_g(x)$
+  \item \textbf{On morphisms}: $\Lambda$ maps each transformation $f : x \to y$ (in the input category) to the induced transformation $\Lambda_g(f) : \Lambda_g(x) \to \Lambda_g(y)$ (in $\Bool$)
+\end{itemize}
+
+Moreover, $\Lambda$ preserves composition:
+\[
+\Lambda_{g_2 \circ g_1} = \Lambda_{g_2} \circ \Lambda_{g_1}
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Functoriality follows from:
+\begin{enumerate}
+  \item $\embed$ is functorial (preserves composition of inputs)
+  \item $\liftop$ is functorial (linear map)
+  \item Monster action is functorial (group action)
+  \item $\restrict$ is functorial (adjoint to $\liftop$)
+  \item $\crush$ is functorial (terminal object in the budget category)
+\end{enumerate}
+
+Composition of functors is a functor, so $\Lambda$ is functorial.
+\end{proof}
+
+\subsection{Trace of a Computation}
+
+The \textit{computational trace} is the sequence of states through the pipeline:
+
+\begin{definition}[Computational Trace]
+\label{op-def:computational-trace}
+For an input $x$ and Monster element $g$, the \textbf{computational trace} is the sequence:
+\[
+\mathsf{Trace}_g(x) = (x, B, G, G', B', b)
+\]
+where:
+\begin{itemize}
+  \item $x$ is the external input
+  \item $B = \embed(x)$ is the boundary configuration
+  \item $G = \liftop(B)$ is the lifted Griess element
+  \item $G' = g \cdot G$ is the transformed Griess element
+  \item $B' = \restrict(G')$ is the restricted boundary configuration
+  \item $b = \crush(B')$ is the Boolean output
+\end{itemize}
+\end{definition}
+
+The trace records the \textit{entire computational history}, not just the final output.
+
+\begin{remark}[Trace Inaccessibility]
+By the holographic information bottleneck (\cref{op-prin:holo-bottleneck}), the full trace is not reconstructable from the boundary output alone. The bulk states $G$ and $G'$ contain information invisible to boundary observers. This is the holographic analog of the \textit{Church-Turing thesis}: the internal states of a Turing machine are not observable; only the final output matters.
+\end{remark}
+
+\subsection{Multiple Computations: Pipeline Composition}
+
+What happens if we compose two Monster actions?
+
+\begin{proposition}[Pipeline Composition]
+\label{op-prop:pipeline-composition}
+For Monster elements $g_1, g_2 \in \Monster$:
+\[
+\Lambda_{g_2 \circ g_1} = \Lambda_{g_2} \circ \Lambda_{g_1}
+\]
+
+That is, running $g_1$ followed by $g_2$ is the same as running $g_2 \circ g_1$ directly.
+\end{proposition}
+
+\begin{proof}
+\begin{align}
+\Lambda_{g_2}(\Lambda_{g_1}(x))
+&= \crush(\restrict(g_2 \cdot \liftop(\embed(\Lambda_{g_1}(x))))) \\
+&= \crush(\restrict(g_2 \cdot \liftop(\crush(\restrict(g_1 \cdot \liftop(\embed(x))))))) \\
+\end{align}
+
+This is not obviously equal to $\Lambda_{g_2 \circ g_1}(x)$ because of the intermediate crush. However, if we work at the \textit{boundary configuration} level (before crushing), the composition is straightforward:
+\[
+(g_2 \circ g_1) \cdot G = g_2 \cdot (g_1 \cdot G)
+\]
+
+Thus sequential computation in the bulk corresponds to group multiplication in $\Monster$.
+\end{proof}
+
+\subsection{The Pipeline and the Adjunction}
+
+The pipeline intimately uses the adjunction $\liftop \adjoint \restrict$:
+
+\begin{itemize}
+  \item \textbf{Liftop}: Decompiles boundary data to rich bulk structure
+  \item \textbf{Monster action}: Transforms in the high-dimensional space
+  \item \textbf{Restrict}: Compiles back to boundary observables
+\end{itemize}
+
+The adjunction ensures:
+\begin{enumerate}
+  \item Lifting and restricting is lossless for boundary data (unit is identity)
+  \item Restricting and lifting loses bulk information (counit is nontrivial)
+  \item The pipeline is functorial (respects categorical structure)
+\end{enumerate}
+
+\begin{principle}[Holographic Computation]
+\label{op-prin:holographic-computation}
+The Computational Cosmos implements \textit{holographic computation}\index{holographic computation}:
+\begin{itemize}
+  \item \textbf{Input/Output}: Lives on the boundary (low-dimensional, observable)
+  \item \textbf{Computation}: Happens in the bulk (high-dimensional, rich structure)
+  \item \textbf{Adjunction}: Mediates between boundary and bulk (lossless lift, lossy restrict)
+  \item \textbf{Conservation}: Budget is conserved, so truth is preserved
+\end{itemize}
+
+This is computation \textit{via holography}: the bulk contains computational degrees of freedom invisible on the boundary, accessed only through the lifting operator.
+\end{principle}
+
+\subsection{Summary: The Five Operators}
+
+We conclude with a summary of the five operators:
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{llll}
+\hline
+\textbf{Operator} & \textbf{Domain} & \textbf{Codomain} & \textbf{Role} \\
+\hline
+$\embed$ & Input & Boundary & Embeds external data \\
+$\liftop$ & Boundary & Griess & Lifts to bulk (decompile) \\
+Monster $g$ & Griess & Griess & Performs computation \\
+$\restrict$ & Griess & Boundary & Restricts to boundary (compile) \\
+$\crush$ & Res & Bool & Collapses to truth \\
+\hline
+\end{tabular}
+\caption{The five operators in the computational pipeline}
+\label{op-tab:operators}
+\end{table}
+
+Together, these operators define a complete computational framework grounded in exceptional mathematics: the Monster group, the Griess algebra, and the holographic principle.
+
+\begin{remark}[Forward Reference]
+Document 9 (The Holographic Structure) develops the full implications of this pipeline for physics, showing how the holographic principle in quantum gravity is a special case of the adjunction $\liftop \adjoint \restrict$.
+\end{remark}

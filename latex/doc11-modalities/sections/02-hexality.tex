@@ -1,0 +1,205 @@
+%%
+%% Section: Hexality as S6 Extension
+%%
+
+\section{Hexality as \texorpdfstring{$S_6$}{S₆} Extension}
+\label{mod-sec:hexality}
+
+\subsection{Why \texorpdfstring{$S_6$}{S₆}? The Icosahedral Connection}
+
+Triality is unique because $S_3$ is the outer automorphism group of $\DynkinD{4}$. To extend triality to hexality, we must answer: why $S_6$, and not some other symmetric group?
+
+The answer lies in the exceptional isomorphism between $S_6$ and the automorphism group of the icosahedron\index{icosahedral symmetry}.
+
+\begin{theorem}[Icosahedral Symmetry]
+\label{mod-thm:icosahedral}
+The alternating group $A_6$ contains a unique subgroup isomorphic to the icosahedral group $A_5$, with index 6. Moreover:
+\[
+S_6 / A_5 \cong \mathbb{Z}/6\mathbb{Z}
+\]
+and $A_6 \cong \mathrm{PSL}(2, 9)$\index{PSL(2,9)@$\mathrm{PSL}(2,9)$} is the unique exceptional isomorphism connecting finite groups to projective geometry.
+\end{theorem}
+
+The icosahedron has 12 vertices, 20 faces, and 30 edges. Its symmetry group $A_5$ acts transitively on these structures. The six-fold covering by $S_6$ reflects the \emph{six possible orientations} of the icosahedron embedded in the Monster:
+
+\[
+6 \text{ pariahs} \longleftrightarrow 6 \text{ icosahedral orientations}
+\]
+
+This is not a coincidence. The pariah groups embed into Monster substructure with icosahedral symmetry, and hexality is the categorical formalization of this embedding.
+
+\subsection{The Six Fundamental Representations}
+
+Just as triality acts on three 8-dimensional representations of $\Spin(8)$, hexality acts on six fundamental objects. But these are not vector spaces---they are \emph{sporadic simple groups}~\cite{ATLAS1985}\index{sporadic groups}:
+
+\begin{keydefinition}[Hexality Objects]
+\label{mod-def:hexality-objects}
+The six fundamental objects of hexality are the pariah groups\index{pariah groups}:
+\begin{align*}
+\mathcal{H}_1 &= \JayOne \quad &&\text{(Janko 1, order 175{,}560)} \\
+\mathcal{H}_2 &= \JayThree \quad &&\text{(Janko 3, order 50{,}232{,}960)} \\
+\mathcal{H}_3 &= \JayFour \quad &&\text{(Janko 4, order 86{,}775{,}571{,}046{,}077{,}562{,}880)} \\
+\mathcal{H}_4 &= \ONan \quad &&\text{(O'Nan, order 460{,}815{,}505{,}920)} \\
+\mathcal{H}_5 &= \Rudvalis \quad &&\text{(Rudvalis, order 145{,}926{,}144{,}000)} \\
+\mathcal{H}_6 &= \Lyons \quad &&\text{(Lyons, order 51{,}765{,}179{,}004{,}000{,}000)}
+\end{align*}
+\end{keydefinition}
+
+Unlike triality, where the three representations $8_v, 8_s, 8_c$ are isomorphic as vector spaces, the six pariahs are \emph{non-isomorphic} groups. The hexality action does not preserve group structure---it preserves \emph{categorical position} within the sporadic landscape.
+
+\subsection{The Hexality 2-Category \texorpdfstring{$\mathcal{H}$}{H}}
+
+We now construct the hexality 2-category\index{hexality 2-category}, extending the triality envelope construction from \xrefsec{tri}{2category}.
+
+\begin{keydefinition}[Hexality 2-Category]
+\label{mod-def:hexality-2cat}
+The hexality 2-category~\cite{MacLane1971} $\mathcal{H}$ is defined as follows:
+
+\textbf{Objects:} The six pariah groups $\{\mathcal{H}_1, \mathcal{H}_2, \mathcal{H}_3, \mathcal{H}_4, \mathcal{H}_5, \mathcal{H}_6\}$ viewed as representation categories.
+
+\textbf{1-morphisms:} Functors between pariah representation categories preserving:
+\begin{itemize}
+\item Conjugacy class structure
+\item Character theory
+\item Fusion rules
+\end{itemize}
+
+\textbf{2-morphisms:} Natural transformations between functors, corresponding to permutations in $S_6$.
+
+\textbf{Composition:}
+\begin{itemize}
+\item Horizontal composition of 1-morphisms by functor composition
+\item Vertical composition of 2-morphisms by permutation multiplication
+\end{itemize}
+
+\textbf{Symmetry Group:} The symmetric group $S_6$ acts on objects by permutation, with induced action on all morphisms.
+\end{keydefinition}
+
+The coherence conditions for $\mathcal{H}$ are subtle. Unlike triality, where the three objects are isomorphic (making coherence automatic), the six pariahs are distinct groups. Coherence requires:
+
+\begin{theorem}[Hexality Coherence]
+\label{mod-thm:hexality-coherence}
+The hexality 2-category $\mathcal{H}$ satisfies the pentagon and triangle identities for 2-categories if and only if the $S_6$ action preserves the PT-chiral pairing structure:
+\[
+\sigma(\mathcal{H}_i, \mathcal{H}_j) = (\mathcal{H}_{\sigma(i)}, \mathcal{H}_{\sigma(j)})
+\]
+for all $\sigma \in S_6$ and all PT-chiral pairs $(\mathcal{H}_i, \mathcal{H}_j)$.
+\end{theorem}
+
+\begin{proof}
+The pentagon identity for a 2-category requires that for any composable chain of four 1-morphisms, the two ways of associating them (via 2-morphisms) must coincide. In the hexality setting, this amounts to requiring that permutations $\sigma, \tau \in S_6$ satisfy:
+\[
+(\sigma \circ \tau)(\mathcal{H}_i) = \sigma(\tau(\mathcal{H}_i))
+\]
+which is automatic from group multiplication.
+
+The triangle identity requires compatibility between left and right unit laws. This translates to the requirement that the identity permutation acts trivially on all objects and morphisms.
+
+The PT-chiral pairing constraint arises from the fact that pariahs come in mirror pairs (Document 10). Permutations must respect this pairing to preserve the categorical structure.
+\end{proof}
+
+\subsection{Connection to Exceptional Groups}
+
+Why do the pariahs form a hexality orbit? The answer involves their relationship to exceptional Lie groups:
+
+\begin{proposition}[Exceptional Embedding]
+\label{mod-prop:exceptional-embedding}
+Each pariah group $\mathcal{H}_i$ embeds into a maximal subgroup of $\Monster$ that contains a copy of an exceptional Lie group:
+\begin{align*}
+\mathcal{H}_1 &\hookrightarrow \text{subgroup containing } \DynkinG{2}(4) \\
+\mathcal{H}_2 &\hookrightarrow \text{subgroup containing } \DynkinF{4}(2) \\
+\mathcal{H}_3 &\hookrightarrow \text{subgroup containing } \EightE(2) \\
+\mathcal{H}_4 &\hookrightarrow \text{subgroup containing } \DynkinG{2}(4) \\
+\mathcal{H}_5 &\hookrightarrow \text{subgroup containing } \DynkinF{4}(2) \\
+\mathcal{H}_6 &\hookrightarrow \text{subgroup containing } \EightE(2)
+\end{align*}
+\end{proposition}
+
+This pairing with exceptional groups $\DynkinG{2}, \DynkinF{4}, \EightE$ (appearing twice each for the six pariahs) explains the hexality structure: the six pariahs are the \emph{double cover} of the three exceptional Lie groups at characteristic 2.
+
+\subsection{The \texorpdfstring{$A_6 \cong \mathrm{PSL}(2, 9)$}{A₆ ≅ PSL(2,9)} Isomorphism}
+
+The most remarkable feature of hexality is the exceptional isomorphism\index{exceptional isomorphism}:
+
+\begin{theorem}[Hexality Exceptional Isomorphism]
+\label{mod-thm:a6-psl29}
+The alternating group $A_6$\index{A6@$A_6$} is isomorphic to the projective special linear group $\mathrm{PSL}(2, 9)$:
+\[
+A_6 \cong \mathrm{PSL}(2, 9)
+\]
+This is the \emph{only} exceptional isomorphism between alternating groups and projective linear groups.
+\end{theorem}
+
+This isomorphism is the key to hexality's categorical structure. Where triality arises from the octonions (dimension 8), hexality arises from the \emph{projective line over $\mathbb{F}_9$} (the field with 9 elements).
+
+The projective line $\mathbb{P}^1(\mathbb{F}_9)$ has exactly 10 points. The group $\mathrm{PSL}(2, 9)$ acts transitively on these points, and this action has:
+\begin{itemize}
+\item Order $|\mathrm{PSL}(2, 9)| = 360 = |A_6|$
+\item Three conjugacy classes of involutions
+\item Six conjugacy classes of elements of order 5
+\end{itemize}
+
+The six-fold structure emerges from the \emph{six Sylow 5-subgroups} of $A_6$, which are permuted transitively by conjugation. Each pariah group has a distinguished Sylow 5-subgroup that corresponds to one of these six conjugates.
+
+\subsection{Why Not \texorpdfstring{$S_4$, $S_5$, or $S_7$}{S₄, S₅, or S₇}?}
+
+We must address the natural question: why is $S_6$ the unique higher extension of triality?
+
+\begin{theorem}[Uniqueness of Hexality]
+\label{mod-thm:hexality-unique}
+Among symmetric groups $S_n$ for $n \geq 4$, only $S_6$ admits a 2-categorical extension of triality compatible with sporadic group structure.
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+We examine each case:
+
+\textbf{Case $S_4$:} The group $S_4$ has no exceptional isomorphisms, no connection to icosahedral symmetry, and only four objects---insufficient to accommodate the six pariahs.
+
+\textbf{Case $S_5$:} The group $S_5 \cong \mathrm{PGL}(2, 5)$ has an exceptional isomorphism, but it corresponds to the icosahedral group $A_5$, which is \emph{contained} in $S_6$. The five objects cannot match the six pariahs.
+
+\textbf{Case $S_7$ and higher:} For $n \geq 7$, the symmetric group $S_n$ has no exceptional isomorphisms to classical groups, no natural connection to sporadic groups, and the number of objects exceeds the six pariahs.
+
+Only $S_6$ has:
+\begin{itemize}
+\item Exactly six fundamental objects (matching the pariahs)
+\item An exceptional isomorphism $A_6 \cong \mathrm{PSL}(2, 9)$
+\item A connection to icosahedral symmetry via $A_5 \subset A_6$
+\item Compatibility with PT-chiral pairing (three pairs)
+\end{itemize}
+\end{proof}
+
+\subsection{Hexality Collapse Operations}
+
+Just as triality admits two collapse operations\index{collapse operations} (quotient collapse to $\EightE$, tensor collapse to $\Monster$), hexality admits analogous operations:
+
+\begin{definition}[Hexality Quotient Collapse]
+\label{mod-def:hexality-quotient}
+The quotient collapse of hexality is the orbit space:
+\[
+\mathcal{H} / S_6 \cong \text{(PT-chiral equivalence classes)}
+\]
+This yields three equivalence classes corresponding to the three PT-chiral pairs.
+\end{definition}
+
+\begin{definition}[Hexality Tensor Collapse]
+\label{mod-def:hexality-tensor}
+The tensor collapse of hexality is the six-fold tensor product:
+\[
+\mathcal{H} \otimes \mathcal{H} \otimes \mathcal{H} \otimes \mathcal{H} \otimes \mathcal{H} \otimes \mathcal{H}
+\]
+Taking $\pi_0$ of this tensor product yields an invariant related to the pariah Moonshine structure.
+\end{definition}
+
+The hexality invariant $4486 = 6 \times 744 + 22$ arises from the quotient collapse, as we will prove in Section~\ref{mod-sec:invariant}.
+
+\subsection{Summary: Hexality as Categorical Extension}
+
+Hexality extends triality from three objects under $S_3$ to six objects under $S_6$. The extension is unique, arising from:
+\begin{itemize}
+\item The exceptional isomorphism $A_6 \cong \mathrm{PSL}(2, 9)$
+\item The icosahedral symmetry embedded in sporadic group theory
+\item The six pariah groups as fundamental objects
+\item The PT-chiral pairing structure from Document 10
+\end{itemize}
+
+Where triality explains \emph{why exceptional structures exist}, hexality explains \emph{why there are six pariahs}. The 2-categorical framework makes precise the notion that pariahs are not isolated anomalies, but manifestations of a higher symmetry principle acting coherently across the sporadic landscape.

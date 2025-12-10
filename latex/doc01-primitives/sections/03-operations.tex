@@ -1,0 +1,177 @@
+%%
+%% Section 3: The Primitive Operations
+%%
+
+\section{The Primitive Operations}
+\label{prim-sec:operations}
+
+Four primitive operations govern the Computational Cosmos.
+
+\subsection{The Embedding Operator \texorpdfstring{$\pi$}{π}}
+
+\begin{definition}[Embedding Operator]
+\label{prim-def:embed}
+The \textbf{embedding operator} $\pi$ maps external input to the boundary:
+\[
+\pi : \text{External} \to \text{Boundary}
+\]
+
+This is the ``input'' operation that injects data into the computational substrate.
+\end{definition}
+
+\subsection{The Transformation Operator \texorpdfstring{$F$}{F}}
+
+\begin{definition}[Transformation Operator]
+\label{prim-def:transform}
+The \textbf{transformation operator} $F$ performs boundary-to-boundary transformations:
+\[
+F : \text{Boundary} \to \text{Boundary}
+\]
+
+$F$ represents the selection of an automorphism from the automorphism group $\Aut(\text{Boundary})$ of order $\AutOrder$.
+\end{definition}
+
+\subsection{The Lifting Operator \texorpdfstring{$\lambda$}{λ}}
+
+\begin{definition}[Lifting Operator]
+\label{prim-def:lift}
+The \textbf{lifting operator} $\lambda$ performs the Lift-Resonate-Crush sequence:
+\[
+\lambda : \text{Boundary} \xrightarrow{L} \text{Griess} \xrightarrow{\text{action}} \text{Griess} \xrightarrow{R} \text{Boundary} \xrightarrow{\kappa} \Bool
+\]
+
+This is the full computational pipeline.
+\end{definition}
+
+\subsection{The Crush Operator \texorpdfstring{$\kappa$}{κ}}
+
+\begin{definition}[Crush Operator]
+\label{prim-def:crush}
+The \textbf{crush operator} $\kappa$ collapses resonance to Boolean:
+\[
+\kappa : \Res \to \Bool
+\]
+
+Defined by: $\kappa(r) = \True$ if and only if $\budget(r) \geq 0$.
+\end{definition}
+
+\subsection{Worked Examples}
+
+To illustrate how these operations work in practice, we provide concrete computational traces.
+
+\begin{example}[Embedding External Data]
+\label{prim-ex:embedding}
+Suppose we have external input data $d = ``\text{HELLO}''$ (a 5-character ASCII string). The embedding operator $\pi$ maps this to the boundary:
+
+\textbf{Step 1:} Convert to byte sequence:
+\[
+``\text{H}'' = 72, \quad ``\text{E}'' = 69, \quad ``\text{L}'' = 76, \quad ``\text{L}'' = 76, \quad ``\text{O}'' = 79
+\]
+
+\textbf{Step 2:} Embed into cells starting at page 0:
+\begin{align*}
+\pi(d) &= \{\PageByte{0}{72}, \PageByte{0}{69}, \PageByte{0}{76}, \PageByte{0}{76}, \PageByte{0}{79}\}
+\end{align*}
+
+Each embedded cell receives an initial resonance value (determined by the embedding protocol, typically $r = 0$ for neutral data).
+
+\textbf{Result:} Five cells in page 0, bytes 72, 69, 76, 76, 79, all with $t = \TrialV$ (Vector sector).
+\end{example}
+
+\begin{example}[Automorphism Transformation]
+\label{prim-ex:automorphism}
+Consider a simple automorphism $F \in \Aut(\text{Boundary})$ that shifts all pages by 1:
+\[
+F(\PageByte{p}{b}) = \PageByte{p+1 \bmod 48}{b}
+\]
+
+Apply this to a cell $c = \PageByte{5}{127}$:
+\begin{align*}
+F(c) &= F(\PageByte{5}{127}) \\
+     &= \PageByte{(5+1) \bmod 48}{127} \\
+     &= \PageByte{6}{127}
+\end{align*}
+
+The cell's page coordinate increases by 1 (modulo 48), while byte and resonance remain unchanged. This represents a simple ``page rotation'' automorphism.
+
+Since $|\Aut(\text{Boundary})| = \AutOrder = 2048$, there are $2^{11}$ such automorphisms forming a rich transformation group.
+\end{example}
+
+\begin{example}[The Lift-Resonate-Crush Pipeline]
+\label{prim-ex:pipeline}
+Consider a cell $c = \PageByte{10}{50}$ with resonance $r = 24$. We trace through the full $\lambda$ pipeline:
+
+\textbf{Step 1: Lift to Griess.} The lifting operator $L$ embeds the boundary into the Griess algebra $\Griess$ (196,884 dimensions):
+\[
+L(c) = v \in \Griess \quad \text{where } \dim(v) = 196{,}884
+\]
+The cell becomes a vector in the Monster's irreducible representation.
+
+\textbf{Step 2: Griess Action.} Some Monster group element $g \in \Monster$ acts on $v$:
+\[
+g \cdot v = v' \in \Griess
+\]
+This represents ``computation in the bulk''---the Monster acts as the computational engine.
+
+\textbf{Step 3: Restrict back to Boundary.} The restriction operator $R$ projects back:
+\[
+R(v') = c' \quad \text{where } c' = \PageByte{p'}{b'} \text{ with new resonance } r'
+\]
+
+\textbf{Step 4: Crush to Boolean.} Finally, $\kappa$ evaluates the result:
+\[
+\kappa(r') = \begin{cases}
+\True & \text{if } \budget(r') \geq 0 \\
+\False & \text{if } \budget(r') < 0
+\end{cases}
+\]
+
+\textbf{Complete Pipeline:}
+\[
+\lambda(c) = \kappa \circ R \circ (g \cdot) \circ L(c) \in \{\True, \False\}
+\]
+
+This is how the Computational Cosmos executes a single computational step.
+\end{example}
+
+\begin{example}[Crush Operator in Action]
+\label{prim-ex:crush-examples}
+The crush operator $\kappa$ depends on the budget function $\budget : \Res \to \mathbb{Z}$. Consider concrete resonance values:
+
+\begin{center}
+\begin{tabular}{c c c c}
+\hline
+Resonance $r$ & Budget $\budget(r)$ & $\kappa(r)$ & Interpretation \\
+\hline
+$0$ & $+100$ & $\True$ & Neutral state (maximum budget) \\
+$24$ & $+50$ & $\True$ & Positive budget (computational success) \\
+$48$ & $0$ & $\True$ & Exactly at threshold (boundary case) \\
+$64$ & $-20$ & $\False$ & Negative budget (computational failure) \\
+$96 \equiv 0$ & $+100$ & $\True$ & Wraparound to neutral \\
+\hline
+\end{tabular}
+\end{center}
+
+The budget function encodes the ``computational cost'' of reaching a given resonance state. States with non-negative budget are deemed successful ($\True$), while states with negative budget represent failure ($\False$).
+
+The specific budget function is defined in Document 3 (The Resonance System) via the conservation period $\ConservationPeriod = 768$.
+\end{example}
+
+\begin{remark}[Operational Completeness]
+These four operations $\{\pi, F, \lambda, \kappa\}$ are \textit{complete} in the sense that any computable function can be expressed as a composition of these primitives. This is proven in Document 5 (Computation as Morphism) via the categorical universality of the functor $C : \Atlas \to \Prog$.
+
+The parallel to lambda calculus is striking:
+\begin{center}
+\begin{tabular}{l l}
+\hline
+Lambda Calculus & Computational Cosmos \\
+\hline
+Abstraction $\lambda x. M$ & Lifting $\lambda$ (Boundary $\to$ Griess $\to$ Boundary $\to$ Bool) \\
+Application $(M\ N)$ & Composition $\lambda \circ F \circ \pi$ \\
+$\beta$-reduction & Conservation + Crush \\
+\hline
+\end{tabular}
+\end{center}
+
+Both systems are Turing-complete, but the Computational Cosmos achieves this through resonance conservation rather than syntactic reduction.
+\end{remark}

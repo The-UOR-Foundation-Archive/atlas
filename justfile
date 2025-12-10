@@ -72,3 +72,57 @@ setup:
     cargo install cargo-deny just
     git config core.hooksPath .githooks
     @echo "Development environment ready!"
+
+# === Polyglot Build Commands ===
+
+# Build all components (Rust + Lean + LaTeX)
+build-all:
+    @echo "🦀 Building Rust workspace..."
+    cargo build --workspace
+    @echo "🔷 Building Lean4..."
+    cd lean && lake build
+    @echo "📄 Building LaTeX documentation..."
+    cd latex && make all
+
+# Test all components
+test-all:
+    @echo "🦀 Testing Rust..."
+    cargo test --workspace
+    @echo "🔷 Testing Lean4..."
+    cd lean && lake test
+
+# Clean all build artifacts
+clean-all:
+    @echo "🦀 Cleaning Rust..."
+    cargo clean
+    @echo "🔷 Cleaning Lean4..."
+    cd lean && lake clean
+    @echo "📄 Cleaning LaTeX..."
+    cd latex && make clean
+
+# Verify everything before commit (format, lint, test)
+verify: fmt lint test-all
+    @echo "🔷 Verifying Lean4..."
+    cd lean && lake build
+    @echo "✅ All checks passed!"
+
+# Build Lean4 only
+lean-build:
+    cd lean && lake update && lake build
+
+# Build LaTeX only
+latex-build:
+    cd latex && make all
+
+# Build LaTeX tier 1 (foundation docs 1-4)
+latex-tier1:
+    cd latex && make tier1
+
+# Build LaTeX tier 2 (foundation + semantics docs 1-8)
+latex-tier2:
+    cd latex && make tier2
+
+# Run code generation (Lean → Rust)
+codegen:
+    cd crates/atlas-codegen && cargo run -- --lean-path ../../lean --output ../atlas-core/src/generated
+    @echo "✅ Code generation complete. Run 'cargo test' to verify."

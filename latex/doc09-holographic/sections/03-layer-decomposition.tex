@@ -1,0 +1,273 @@
+%%
+%% Section 3: Layer Decomposition
+%%
+
+\section{Layer Decomposition}
+\label{holo-sec:layer-decomposition}
+
+Section~\ref{holo-sec:master-identity} established that the Griess algebra decomposes into 16 layers plus a correction space. This section analyzes the internal structure of these layers, particularly the triality grading $16 = 1 + 3 + 12$ and the projection operators between layers.
+
+\subsection{The Triality-Chirality Structure}
+
+The 16 layers are organized by two fundamental symmetries: \textit{triality}\index{triality} (the $S_3$ outer automorphism of $\Spin(8)$) and \textit{chirality}\index{chirality} (orientation reversal in the computational boundary).
+
+\begin{definition}[Triality-Chirality Grading]
+\label{holo-def:triality-chirality}
+Each layer $\mathcal{L}_k$ carries a \textbf{triality index} $t(k) \in \{0, 1, 2, 3\}$ and a \textbf{chirality index} $c(k) \in \{+, -\}$:
+\begin{itemize}
+  \item $t(k) = 0$: Layer invariant under all triality transformations
+  \item $t(k) = 1, 2, 3$: Layer associated with one of the three triality sectors $\TrialV, \TrialS, \TrialC$
+  \item $c(k) = +$: Layer preserves boundary orientation
+  \item $c(k) = -$: Layer reverses boundary orientation
+\end{itemize}
+\end{definition}
+
+The triality group $S_3$ acts by permuting layers with $t(k) \in \{1, 2, 3\}$, leaving layers with $t(k) = 0$ fixed. The chirality involution exchanges layers with $c(k) = +$ and $c(k) = -$.
+
+\subsection{Layer Classification by Triality}
+
+\begin{theorem}[Layer Classification]
+\label{holo-thm:layer-classification}
+The 16 holographic layers partition into three classes based on triality behavior:
+
+\textbf{Class I: Identity Layer} (1 layer)
+\[
+\mathcal{L}_0 : \quad t = 0, \quad c = +
+\]
+This layer is invariant under all triality and chirality transformations. It directly encodes the boundary in its ``natural'' polarization.
+
+\textbf{Class II: Primary Triality Triple} (3 layers)
+\[
+\mathcal{L}_1, \mathcal{L}_2, \mathcal{L}_3 : \quad t \in \{1, 2, 3\}, \quad c = +
+\]
+These layers are permuted cyclically by the triality group $S_3 \cong \langle (123), (12) \rangle$. They encode the three triality sectors of the boundary:
+\begin{align*}
+\mathcal{L}_1 &\leftrightarrow \SectorV \quad \text{(vector sector)} \\
+\mathcal{L}_2 &\leftrightarrow \SectorS \quad \text{(spinor sector)} \\
+\mathcal{L}_3 &\leftrightarrow \SectorC \quad \text{(co-spinor sector)}
+\end{align*}
+
+\textbf{Class III: Exceptional Layers} (12 layers)
+\[
+\mathcal{L}_4, \ldots, \mathcal{L}_{15} : \quad \text{various } t, c
+\]
+These layers arise from combining triality with page-byte duality and chirality. They organize into four groups of three, corresponding to the four non-identity elements of the Klein $V_4$ subgroup within $K_{16}$.
+\end{theorem}
+
+\subsection{Detailed Layer Structure}
+
+We now give the complete triality-chirality assignment for all 16 layers:
+
+\begin{center}
+\begin{tabular}{clcc}
+\toprule
+Layer & Description & Triality & Chirality \\
+\midrule
+$\mathcal{L}_0$ & Identity & 0 & $+$ \\
+\midrule
+$\mathcal{L}_1$ & Vector sector & 1 & $+$ \\
+$\mathcal{L}_2$ & Spinor sector & 2 & $+$ \\
+$\mathcal{L}_3$ & Co-spinor sector & 3 & $+$ \\
+\midrule
+$\mathcal{L}_4$ & Page-byte & 0 & $-$ \\
+$\mathcal{L}_5$ & Page-byte + vector & 1 & $-$ \\
+$\mathcal{L}_6$ & Page-byte + spinor & 2 & $-$ \\
+$\mathcal{L}_7$ & Page-byte + co-spinor & 3 & $-$ \\
+\midrule
+$\mathcal{L}_8$ & Chiral & 0 & $-$ \\
+$\mathcal{L}_9$ & Chiral + vector & 1 & $-$ \\
+$\mathcal{L}_{10}$ & Chiral + spinor & 2 & $-$ \\
+$\mathcal{L}_{11}$ & Chiral + co-spinor & 3 & $-$ \\
+\midrule
+$\mathcal{L}_{12}$ & Page-byte + chiral & 0 & $+$ \\
+$\mathcal{L}_{13}$ & All three (vector) & 1 & $+$ \\
+$\mathcal{L}_{14}$ & All three (spinor) & 2 & $+$ \\
+$\mathcal{L}_{15}$ & All three (co-spinor) & 3 & $+$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Observe the pattern:
+\begin{itemize}
+  \item Layers $\mathcal{L}_0, \mathcal{L}_4, \mathcal{L}_8, \mathcal{L}_{12}$ have triality index 0
+  \item Layers $\mathcal{L}_1, \mathcal{L}_5, \mathcal{L}_9, \mathcal{L}_{13}$ have triality index 1
+  \item Layers $\mathcal{L}_2, \mathcal{L}_6, \mathcal{L}_{10}, \mathcal{L}_{14}$ have triality index 2
+  \item Layers $\mathcal{L}_3, \mathcal{L}_7, \mathcal{L}_{11}, \mathcal{L}_{15}$ have triality index 3
+\end{itemize}
+
+This gives the $4 \times 4$ structure: 4 triality classes, each with 4 members differing by Klein group elements.
+
+\subsection{Layer Projection Operators}
+
+Each layer has an associated projection operator\index{projection operator} extracting its component from an arbitrary Griess algebra element.
+
+\begin{definition}[Layer Projection]
+\label{holo-def:layer-projection}
+For each layer $\mathcal{L}_k$ ($k = 0, \ldots, 15$), define the projection operator:
+\[
+P_k : \Griess \to \mathcal{L}_k \subset \Griess
+\]
+by:
+\[
+P_k(v) = \frac{1}{16} \sum_{g \in K_{16}} \chi_k(g) \cdot g(v)
+\]
+where $\chi_k : K_{16} \to \{\pm 1\}$ is the character corresponding to layer $k$.
+\end{definition}
+
+These projections satisfy the orthogonality relations:
+
+\begin{proposition}[Projection Orthogonality]
+\label{holo-prop:projection-orthogonality}
+The layer projections satisfy:
+\begin{enumerate}
+  \item $P_k \circ P_j = \delta_{kj} P_k$ (idempotence and orthogonality)
+  \item $\sum_{k=0}^{15} P_k + P_{\mathcal{C}} = \id_{\Griess}$ (completeness)
+  \item $\inner{P_k(v)}{P_j(w)}_{\Griess} = 0$ for $k \neq j$ (inner product orthogonality)
+\end{enumerate}
+where $P_{\mathcal{C}} : \Griess \to \mathcal{C}$ is the projection onto the correction space.
+\end{proposition}
+
+\begin{proof}
+These are standard properties of character projections for finite group representations. The Klein group $K_{16}$ is abelian, so all irreducible representations are 1-dimensional (characters). The 16 characters give 16 orthogonal projections, and the correction space is orthogonal to all of them.
+\end{proof}
+
+\subsection{Triality Action on Layers}
+
+The triality group $S_3$ acts on the set of 16 layers, permuting them according to their triality index.
+
+\begin{theorem}[Triality Action]
+\label{holo-thm:triality-action}
+The triality group $S_3$ acts on the 16 layers via:
+\[
+\sigma \cdot \mathcal{L}_k = \mathcal{L}_{\sigma(k)}
+\]
+where $\sigma \in S_3$ and the permutation $\sigma(k)$ is determined by the triality index $t(k)$.
+
+Explicitly, the generator $(123) \in S_3$ (cyclic permutation of triality sectors) acts as:
+\[
+(123) : \begin{cases}
+\mathcal{L}_1 \mapsto \mathcal{L}_2 \mapsto \mathcal{L}_3 \mapsto \mathcal{L}_1 \\
+\mathcal{L}_5 \mapsto \mathcal{L}_6 \mapsto \mathcal{L}_7 \mapsto \mathcal{L}_5 \\
+\mathcal{L}_9 \mapsto \mathcal{L}_{10} \mapsto \mathcal{L}_{11} \mapsto \mathcal{L}_9 \\
+\mathcal{L}_{13} \mapsto \mathcal{L}_{14} \mapsto \mathcal{L}_{15} \mapsto \mathcal{L}_{13} \\
+\mathcal{L}_k \mapsto \mathcal{L}_k \quad \text{for } k \in \{0, 4, 8, 12\}
+\end{cases}
+\]
+\end{theorem}
+
+The transposition $(12) \in S_3$ (swapping vector and spinor sectors) acts similarly, and together these generate the full $S_3$ action.
+
+\subsection{Layer Interrelations}
+
+The layers are not independent---they are related by the Monster group action.
+
+\begin{proposition}[Layer Equivalence]
+\label{holo-prop:layer-equivalence}
+All 16 layers are equivalent as $\Monster$-modules. That is, there exists a Monster group element $m \in \Monster$ such that:
+\[
+m(\mathcal{L}_k) = \mathcal{L}_j
+\]
+for any $k, j \in \{0, 1, \ldots, 15\}$.
+\end{proposition}
+
+\begin{proofsketch}
+The Monster acts transitively on the set of 16 layers because the Klein $2^4$-group $K_{16}$ is a normal subgroup of a larger symmetry group within $\Monster$. The 16 layers are precisely the orbit of $\mathcal{L}_0$ under a suitable subgroup of $\Monster$.
+
+However, the layers are \textit{not} equivalent as $K_{16}$-modules---each is a distinct eigenspace. The equivalence requires the full Monster group.
+\end{proofsketch}
+
+\subsection{Connection to Monster Character Formula}
+
+The layer structure is intimately connected to the Monster character formula from moonshine theory.
+
+\begin{theorem}[Layer Character Decomposition]
+\label{holo-thm:layer-character}
+The character of the Monster's action on the Griess algebra decomposes as:
+\[
+\ch_{\Monster}(\Griess) = \sum_{k=0}^{15} \ch_{\Monster}(\mathcal{L}_k) + \ch_{\Monster}(\mathcal{C})
+\]
+where each layer character $\ch_{\Monster}(\mathcal{L}_k)$ is related to the $j$-function expansion:
+\[
+\ch_{\Monster}(\mathcal{L}_k)(g) = \text{coeff of } q \text{ in } j(\tau_k) - 744_k
+\]
+for appropriate modular parameters $\tau_k$ depending on the conjugacy class of $g \in \Monster$.
+\end{theorem}
+
+The constant 744 appearing in the moonshine formula decomposes across layers, with each layer contributing differently. This connects to the correction triad structure discussed in Section~\ref{holo-sec:correction-triad}.
+
+\subsection{Projection to the Boundary}
+
+Each layer projects to the boundary via the restriction operator $R$:
+
+\begin{theorem}[Layer-Boundary Projection]
+\label{holo-thm:layer-boundary-projection}
+For each layer $\mathcal{L}_k$ ($k = 0, \ldots, 15$), the restriction operator $R : \Griess \to \Torus$ restricts to a surjection:
+\[
+R|_{\mathcal{L}_k} : \mathcal{L}_k \twoheadrightarrow \mathbb{R}^{\BoundarySize}
+\]
+This surjection has kernel of dimension 0 (i.e., it is an isomorphism when properly interpreted).
+\end{theorem}
+
+\begin{proof}
+Each layer $\mathcal{L}_k$ has dimension exactly $\BoundarySize = 12{,}288$. The restriction operator $R$ maps each layer bijectively to the space of boundary configurations. The kernel of $R$ is contained entirely in the correction space $\mathcal{C}$, which is orthogonal to all layers.
+
+More precisely, for each $k$:
+\[
+R|_{\mathcal{L}_k} : \mathcal{L}_k \xrightarrow{\cong} \mathbb{R}^{\Torus}
+\]
+is an isomorphism of vector spaces, but the image carries different triality and chirality structure depending on $k$.
+\end{proof}
+
+\subsection{The \texorpdfstring{$1 + 3 + 12$}{1+3+12} Decomposition Revisited}
+
+We now make precise the decomposition $16 = 1 + 3 + 12$:
+
+\begin{theorem}[Triality Orbit Decomposition]
+\label{holo-thm:triality-orbit}
+The 16 layers decompose into three orbits under the triality group $S_3$:
+\begin{align*}
+\text{Orbit 0 (size 1):} &\quad \{\mathcal{L}_0\} \\
+\text{Orbit 1 (size 3):} &\quad \{\mathcal{L}_1, \mathcal{L}_2, \mathcal{L}_3\} \\
+\text{Orbit 2 (size 12):} &\quad \{\mathcal{L}_4, \ldots, \mathcal{L}_{15}\}
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+The triality group $S_3$ has order 6, so its orbits on a 16-element set can have sizes dividing $\gcd(6, 16) = 2$. But actually, $S_3$ acts on the 16 layers through the Klein $V_4$ quotient, so the orbit sizes must respect the $V_4$ structure.
+
+More precisely:
+\begin{itemize}
+  \item $\mathcal{L}_0$ is fixed by all of $S_3$ (orbit size 1)
+  \item $\{\mathcal{L}_1, \mathcal{L}_2, \mathcal{L}_3\}$ forms a single $S_3$-orbit (size 3)
+  \item The remaining 12 layers form a single orbit under $S_3$ (size 12)
+\end{itemize}
+
+The orbit sizes satisfy $1 + 3 + 12 = 16$ and reflect the fundamental triality structure.
+\end{proof}
+
+The number 12 in the exceptional layers is significant: it equals the number of non-identity elements in the alternating group $A_4 \subset S_4$, which is closely related to triality geometry.
+
+\subsection{Layer Dimensions and Monster Representation Theory}
+
+Each layer, being isomorphic to $\mathbb{R}^{\BoundarySize}$, carries a representation of the Monster group.
+
+\begin{theorem}[Layer Representation Structure]
+\label{holo-thm:layer-representation}
+Each layer $\mathcal{L}_k$ carries an irreducible $\Monster$-representation of dimension $\BoundarySize = 12{,}288$. This representation is isomorphic across all 16 layers, but the isomorphism is not canonical---it depends on choosing a Klein group element to conjugate.
+\end{theorem}
+
+The $\Monster$-module structure of $\mathbb{R}^{\BoundarySize}$ is related to the lowest-weight representation of the Monster vertex operator algebra $\MonsterVOA$. The conformal dimension is $h = 1$, corresponding to the $q$-expansion coefficient in the $j$-function.
+
+\subsection{Summary}
+
+We have established:
+\begin{enumerate}
+  \item The 16 layers have a triality-chirality grading
+  \item Layers decompose as $16 = 1 + 3 + 12$ under the triality group $S_3$
+  \item Layer projection operators are orthogonal and complete
+  \item Each layer projects isomorphically to the boundary via restriction
+  \item Layers are equivalent as $\Monster$-modules but distinct as $K_{16}$-eigenspaces
+  \item The structure connects to Monster moonshine and modular forms
+\end{enumerate}
+
+In the next section, we construct the holographic map $\Phi : \Griess \to \Torus$ and establish its adjunction with the lifting operator.

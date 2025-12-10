@@ -1,0 +1,116 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  build-latex:
+    name: Build LaTeX Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            texlive-latex-base \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            texlive-fonts-extra \
+            texlive-bibtex-extra \
+            texlive-science \
+            texlive-pictures \
+            biber \
+            latexmk \
+            make
+      - name: Build all LaTeX documents
+        working-directory: latex
+        run: make all
+      - name: Upload PDFs to release
+        uses: softprops/action-gh-release@v1
+        if: github.event_name == 'release'
+        with:
+          files: latex/build/*.pdf
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload PDFs as artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: latex-documentation
+          path: latex/build/*.pdf
+          retention-days: 90
+
+  publish-crates:
+    name: Publish Rust Crates
+    runs-on: ubuntu-latest
+    if: github.event_name == 'release'
+    permissions:
+      packages: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      # Publish in dependency order
+      - name: Publish atlas-core
+        run: cargo publish -p atlas-core
+        continue-on-error: true
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+      - name: Wait for atlas-core to propagate
+        run: sleep 30
+
+      - name: Publish atlas-macros
+        run: cargo publish -p atlas-macros
+        continue-on-error: true
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+      - name: Wait for atlas-macros to propagate
+        run: sleep 30
+
+      - name: Publish atlas-graph
+        run: cargo publish -p atlas-graph
+        continue-on-error: true
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+      - name: Wait for atlas-graph to propagate
+        run: sleep 30
+
+      - name: Publish atlas-runtime
+        run: cargo publish -p atlas-runtime
+        continue-on-error: true
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+      - name: Wait for atlas-runtime to propagate
+        run: sleep 30
+
+      - name: Publish atlas-compile
+        run: cargo publish -p atlas-compile
+        continue-on-error: true
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+      - name: Wait for atlas-compile to propagate
+        run: sleep 30
+
+      - name: Publish atlas-codegen
+        run: cargo publish -p atlas-codegen
+        continue-on-error: true
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+      - name: Wait for atlas-codegen to propagate
+        run: sleep 30
+
+      - name: Publish atlas-api
+        run: cargo publish -p atlas-api
+        continue-on-error: true
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}

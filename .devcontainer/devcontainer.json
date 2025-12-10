@@ -1,5 +1,5 @@
 {
-  "name": "Hologram Unified Workspace",
+  "name": "Atlas: Computational Cosmos Workspace",
   "dockerComposeFile": "docker-compose.yml",
   "service": "app",
   "workspaceFolder": "/workspace",
@@ -10,10 +10,7 @@
     "CARGO_TERM_COLOR": "always",
     "RUST_BACKTRACE": "1",
     "RUST_LOG": "info",
-    "HOLOGRAM_BACKEND": "cpu",
-    "SQLITE3_PATH": "/usr/bin/sqlite3",
-    "ZIG_PATH": "/usr/local/bin/zig",
-    "PATH": "/home/vscode/.cargo/bin:/home/vscode/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    "PATH": "/home/vscode/.elan/bin:/home/vscode/.cargo/bin:/home/vscode/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
   },
   "customizations": {
     "vscode": {
@@ -66,12 +63,9 @@
         "rust-lang.rust-analyzer",
         "tamasfe.even-better-toml",
         "fill-labs.dependi",
-        "ms-python.python",
-        "ms-python.vscode-pylance",
-        "ms-python.black-formatter",
+        "leanprover.lean4",
+        "james-yu.latex-workshop",
         "anthropic.claude-code",
-        "dbaeumer.vscode-eslint",
-        "esbenp.prettier-vscode",
         "vadimcn.vscode-lldb"
       ]
     }

@@ -21,8 +21,38 @@ RUN ARCH=$(uname -m) && \
     mv /tmp/sccache-v${SCCACHE_VERSION}-${ARCH}-unknown-linux-musl/sccache /usr/local/bin/ && \
     rm -rf /tmp/sccache-v${SCCACHE_VERSION}-${ARCH}-unknown-linux-musl
 
+# Install GitHub CLI, LaTeX, and other repository dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    gnupg \
+    && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+    | gpg --dearmor -o /usr/share/keyrings/githubcli-archive-keyring.gpg \
+    && chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg \
+    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+    | tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
+    && apt-get update \
+    && apt-get install -y \
+    gh \
+    texlive-latex-base \
+    texlive-latex-extra \
+    texlive-fonts-recommended \
+    texlive-fonts-extra \
+    texlive-bibtex-extra \
+    texlive-science \
+    texlive-pictures \
+    biber \
+    latexmk \
+    make \
+    && rm -rf /var/lib/apt/lists/*
+
 # Set the default user (if not already set in base image)
 USER vscode
+
+# Install Lean4 via elan
+RUN curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf \
+    | sh -s -- -y --default-toolchain none \
+    && echo 'export PATH="$HOME/.elan/bin:$PATH"' >> /home/vscode/.zshrc \
+    && echo 'export PATH="$HOME/.elan/bin:$PATH"' >> /home/vscode/.bashrc
 
 ADD .devcontainer/dev/.zshrc /home/vscode/.zshrc
 ADD .devcontainer/dev/.gitconfig /home/vscode/.gitconfig

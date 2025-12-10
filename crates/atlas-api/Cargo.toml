@@ -1,0 +1,20 @@
+[package]
+name = "atlas-api"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "High-level user API for Atlas"
+
+[dependencies]
+atlas-core = { workspace = true }
+atlas-graph = { workspace = true }
+atlas-compile = { workspace = true }
+atlas-runtime = { workspace = true }
+atlas-macros = { workspace = true }
+
+[features]
+default = ["parallel", "mmap"]
+parallel = ["atlas-runtime/parallel"]
+mmap = ["atlas-runtime/mmap"]

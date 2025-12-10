@@ -1,0 +1,208 @@
+%%
+%% Section 6: Operations and Shapes Duality
+%%
+
+\section{Operations and Shapes Duality}
+\label{cons-sec:operations-shapes}
+
+A profound duality emerges in the Computational Cosmos: operations preserve shapes, and shapes constrain operations. This section explores how conservation laws (shapes) and automorphisms (operations) interact, connecting to the orbit structure\index{orbit} from Document 2.
+
+\subsection{Operations as Automorphisms}
+
+\begin{definition}[Operations]
+\label{cons-def:operations}
+An \textbf{operation} on the boundary is an automorphism $\alpha \in \Aut(\Torus)$ that permutes cells while preserving the toroidal structure.
+
+More generally, operations include:
+\begin{itemize}
+  \item Boundary automorphisms $\Aut(\Torus)$ (of order $2^{11} = 2{,}048$)
+  \item Triality permutations $S_3$ (permuting the three sectors)
+  \item Physical gauge transformations $\mathcal{G}_{\text{phys}}$ (budget-preserving resonance shifts)
+\end{itemize}
+\end{definition}
+
+\subsection{Shapes as Invariants}
+
+\begin{definition}[Shapes]
+\label{cons-def:shapes}
+A \textbf{shape} is an invariant property of configurations that is preserved under operations. Examples include:
+\begin{itemize}
+  \item Total budget $B(R)$
+  \item Orbit membership (which of the 513 orbits contains $R$)
+  \item Conservation status (whether $B(R) \equiv 0 \pmod{768}$)
+  \item Flux patterns and resonance distributions
+\end{itemize}
+\end{definition}
+
+\subsection{The Duality Principle}
+
+\begin{theorem}[Operations-Shapes Duality]
+\label{cons-thm:op-shape-duality}
+Let $\alpha$ be an operation and $S$ be a shape\index{duality!operations-shapes}. Then:
+\[
+\alpha \text{ preserves } S \quad \iff \quad S \text{ constrains } \alpha
+\]
+
+More precisely:
+\begin{enumerate}
+  \item If $\alpha$ preserves the shape $S$, then $S(R) = S(\alpha \cdot R)$ for all $R$
+  \item If $S$ constrains $\alpha$, then $\alpha$ must lie in the stabilizer subgroup $\stab(S) \subseteq \Aut(\Torus)$
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1 $\Rightarrow$ 2): If $\alpha$ preserves $S$, then for all $R$ with shape $S(R) = s$, we have $S(\alpha \cdot R) = s$. This means $\alpha$ maps the level set $\{ R : S(R) = s \}$ to itself, so $\alpha \in \stab(S)$.
+
+(2 $\Leftarrow$ 1): If $\alpha \in \stab(S)$, then by definition $\alpha$ preserves $S$.
+\end{proof}
+
+\subsection{Conservation as a Global Shape}
+
+Conservation is the primary global shape:
+
+\begin{proposition}[Conservation is Preserved by All Operations]
+\label{cons-prop:conservation-preserved}
+Every automorphism $\alpha \in \Aut(\Torus)$ and every physical gauge transformation $g \in \mathcal{G}_{\text{phys}}$ preserves conservation:
+\[
+B(R) \equiv 0 \pmod{768} \quad \Rightarrow \quad B(\alpha \cdot R) \equiv 0 \pmod{768}
+\]
+\[
+B(R) \equiv 0 \pmod{768} \quad \Rightarrow \quad B(g \cdot R) \equiv 0 \pmod{768}
+\]
+\end{proposition}
+
+\begin{proof}
+For automorphisms: Theorem~\ref{cons-thm:aut-preserve-truth} established that $B(\alpha \cdot R) = B(R)$.
+
+For gauge transformations: By definition, $g \in \mathcal{G}_{\text{phys}}$ implies $B(g \cdot R) = B(R)$.
+\end{proof}
+
+\subsection{Orbit Structure as Local Shapes}
+
+The 513 orbits from Document 2 are local shapes:
+
+\begin{proposition}[Orbits are Shape-Preserving]
+\label{cons-prop:orbits-shape}
+For any configuration $R$ in orbit $\mathcal{O}_i$ (one of the 513 orbits), any automorphism $\alpha \in \Aut(\Torus)$ maps $R$ to another configuration in the same orbit:
+\[
+R \in \mathcal{O}_i \quad \Rightarrow \quad \alpha \cdot R \in \mathcal{O}_i
+\]
+\end{proposition}
+
+\begin{proof}
+Orbits are defined as equivalence classes under the action of $\Aut(\Torus)$. By definition, $\alpha \cdot R$ is in the same orbit as $R$.
+\end{proof}
+
+Conversely, orbits constrain operations:
+
+\begin{theorem}[Orbit Stabilizers]
+\label{cons-thm:orbit-stabilizers}
+For each orbit $\mathcal{O}_i$, the stabilizer subgroup:
+\[
+\stab(\mathcal{O}_i) = \{ \alpha \in \Aut(\Torus) : \alpha \cdot R = R \text{ for all } R \in \mathcal{O}_i \}
+\]
+has order dividing $2^{11}$ and structure related to the triality index of the orbit.
+\end{theorem}
+
+\subsection{Operations on Operations}
+
+Operations themselves form a group, and we can study operations on this group:
+
+\begin{definition}[Conjugation as Operation]
+\label{cons-def:conjugation}
+For $\alpha, \beta \in \Aut(\Torus)$, the \textbf{conjugation} of $\beta$ by $\alpha$ is:
+\[
+\alpha \triangleright \beta = \alpha \beta \alpha^{-1}
+\]
+
+This is an operation on the group $\Aut(\Torus)$.
+\end{definition}
+
+\begin{proposition}[Conjugation Preserves Operation Structure]
+\label{cons-prop:conjugation-preserves}
+Conjugation preserves:
+\begin{itemize}
+  \item Group structure (conjugates of group elements are group elements)
+  \item Automorphism order (if $\beta^n = \id$, then $(\alpha \triangleright \beta)^n = \id$)
+  \item Conservation preservation (conjugating a conservation-preserving operation yields a conservation-preserving operation)
+\end{itemize}
+\end{proposition}
+
+\subsection{Shape Composition}
+
+Shapes can be composed to form new shapes:
+
+\begin{definition}[Shape Composition]
+\label{cons-def:shape-composition}
+Given shapes $S_1, S_2$, define their \textbf{product shape}:
+\[
+(S_1 \otimes S_2)(R) = (S_1(R), S_2(R))
+\]
+
+and their \textbf{sum shape}:
+\[
+(S_1 \oplus S_2)(R) = S_1(R) + S_2(R)
+\]
+(when addition makes sense in the codomain).
+\end{definition}
+
+\begin{example}[Budget and Orbit Composition]
+\label{cons-ex:budget-orbit-comp}
+The shape $(B \otimes \text{Orbit})(R) = (B(R), \text{orbit of } R)$ combines global budget with local orbit information, providing a complete characterization of $R$ up to gauge equivalence.
+\end{example}
+
+\subsection{Operations Generate Shapes}
+
+Operations can generate new shapes via averaging:
+
+\begin{definition}[Orbit-Averaged Shape]
+\label{cons-def:orbit-averaged}
+For a shape $S$ and an orbit $\mathcal{O}$, the \textbf{orbit-averaged shape} is:
+\[
+\bar{S}_{\mathcal{O}}(R) = \frac{1}{|\mathcal{O}|} \sum_{R' \in \mathcal{O}} S(R')
+\]
+
+This is the average value of $S$ over the entire orbit.
+\end{definition}
+
+\begin{proposition}[Orbit-Averaged Shapes are Invariant]
+\label{cons-prop:orbit-avg-invariant}
+The orbit-averaged shape $\bar{S}_{\mathcal{O}}$ is invariant under all automorphisms:
+\[
+\bar{S}_{\mathcal{O}}(\alpha \cdot R) = \bar{S}_{\mathcal{O}}(R) \quad \text{for all } \alpha \in \Aut(\Torus)
+\]
+\end{proposition}
+
+\subsection{Computational Interpretation}
+
+The operations-shapes duality has computational significance:
+
+\begin{principle}[Operations are Programs, Shapes are Properties]
+\label{cons-prin:ops-programs-shapes-properties}
+In the computational perspective:
+\begin{itemize}
+  \item \textbf{Operations} are programs or transformations
+  \item \textbf{Shapes} are program properties or specifications
+  \item \textbf{Duality} states: valid programs preserve specified properties
+\end{itemize}
+\end{principle}
+
+This connects to:
+\begin{itemize}
+  \item \textbf{Hoare logic}: Preconditions and postconditions are shapes
+  \item \textbf{Type systems}: Types are shapes, well-typed programs are operations
+  \item \textbf{Program verification}: Proving a program is an operation that preserves a shape
+\end{itemize}
+
+\subsection{Summary: Operations-Shapes Duality}
+
+The duality reveals:
+\begin{enumerate}
+  \item \textbf{Operations preserve shapes}: Automorphisms preserve conservation, orbits, and other invariants
+  \item \textbf{Shapes constrain operations}: Conservation limits allowed transformations to $\mathcal{G}_{\text{phys}}$
+  \item \textbf{Orbits are local shapes}: The 513-orbit partition provides fine-grained structure
+  \item \textbf{Conservation is a global shape}: Providing coarse-grained constraints
+  \item \textbf{Operations compose and generate}: Forming groups and creating new shapes via averaging
+\end{enumerate}
+
+This duality is fundamental: it shows that the \textit{static} structure (shapes like conservation) and the \textit{dynamic} structure (operations like automorphisms) are two aspects of the same underlying reality---the categorical structure of the Computational Cosmos.

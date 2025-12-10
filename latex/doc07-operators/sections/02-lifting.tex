@@ -1,0 +1,397 @@
+%%
+%% Section 2: The Lifting Operator
+%%
+
+\section{The Lifting Operator}
+\label{op-sec:lifting}
+
+The lifting operator $\liftop$ embeds boundary configurations into the Griess algebra, transforming $\BoundarySize$-dimensional boundary states into $\GriessSize$-dimensional algebraic objects that carry Monster group symmetry. This embedding is the foundation of holographic computation: boundary states become bulk states that can be transformed under Monster actions.
+
+\subsection{The Griess Algebra: Structure and Properties}
+
+Before defining the lifting operator, we must establish the precise structure of the Griess algebra.
+
+\begin{definition}[The Griess Algebra]
+\label{op-def:griess}
+The \textbf{Griess algebra} $\Griess$ is a $\GriessSize$-dimensional real vector space equipped with:
+\begin{enumerate}
+  \item A \textbf{symmetric bilinear form}\index{symmetric bilinear form} (inner product):
+  \[
+  \inner{\cdot}{\cdot} : \Griess \times \Griess \to \mathbb{R}
+  \]
+  which is positive-definite and Monster-invariant.
+
+  \item A \textbf{commutative, non-associative product}\index{non-associative product} (the Conway product):
+  \[
+  \cdot : \Griess \times \Griess \to \Griess
+  \]
+  satisfying $x \cdot y = y \cdot x$ but $(x \cdot y) \cdot z \neq x \cdot (y \cdot z)$ in general.
+
+  \item A \textbf{distinguished idempotent} $\mathbf{1} \in \Griess$ with:
+  \[
+  \mathbf{1} \cdot \mathbf{1} = \mathbf{1}, \quad \inner{\mathbf{1}}{\mathbf{1}} = 1
+  \]
+\end{enumerate}
+
+The automorphism group of $\Griess$ (preserving the inner product and the Conway product) is the Monster group:
+\[
+\Aut(\Griess) = \Monster
+\]
+\end{definition}
+
+\begin{remark}[Non-Associativity and Computation]
+The non-associativity of the Griess algebra is not a defect but a feature. Program composition is fundamentally non-associative: $(f \circ g) \circ h$ may have different computational complexity than $f \circ (g \circ h)$, even if they produce the same result. The Griess algebra captures this distinction at the algebraic level.
+\end{remark}
+
+\subsection{Decomposition of the Griess Algebra}
+
+The Griess algebra has a canonical decomposition as a $\Monster$-module:
+
+\begin{theorem}[Griess Decomposition]
+\label{op-thm:griess-decomp}
+As a representation\index{representation theory} of the Monster group, the Griess algebra decomposes as:
+\[
+\Griess = V_1 \oplus V_{196883}
+\]
+where:
+\begin{itemize}
+  \item $V_1$ is the $1$-dimensional trivial representation (spanned by $\mathbf{1}$)
+  \item $V_{196883}$ is a $\GriessSize - 1 = 196{,}883$-dimensional irreducible representation
+\end{itemize}
+\end{theorem}
+
+This decomposition is the \textit{moonshine decomposition}: the dimensions $1$ and $196{,}883$ appear as coefficients in the $j$-function:
+\[
+\jfunction = q^{-1} + 744 + (1 + 196{,}883) q + \cdots
+\]
+
+The coefficient $744$ is absent from the Griess algebra dimension---it corresponds to a $744$-dimensional space in the Monster vertex operator algebra that does not appear in the Griess algebra itself.
+
+\subsection{The Holographic Embedding Formula}
+
+The key numerical relation is the \textit{holographic embedding formula}\index{holographic embedding formula}:
+
+\begin{equation}
+\label{op-eq:holo-formula}
+\GriessSize = 16 \times \BoundarySize + \HoloCorrection
+\end{equation}
+
+Numerically:
+\[
+196{,}884 = 16 \times 12{,}288 + 276
+\]
+
+This says:
+\begin{itemize}
+  \item The Griess algebra has room for \textit{16 copies} of the boundary
+  \item There is a $\HoloCorrection$-dimensional \textit{correction space} that does not come from the boundary
+\end{itemize}
+
+\begin{principle}[The Holographic Correction]
+\label{op-prin:holo-correction}
+The $\HoloCorrection$ dimensions represent \textit{holographic correction terms}\index{holographic correction}---degrees of freedom in the bulk that have no direct boundary analog. These encode:
+\begin{enumerate}
+  \item Quantum corrections to classical boundary data
+  \item Non-local correlations between boundary regions
+  \item Information about the Monster group structure not visible on the boundary
+\end{enumerate}
+\end{principle}
+
+\subsection{Explicit Construction of the Lifting Operator}
+
+We now define the lifting operator explicitly.
+
+\begin{definition}[The Lifting Operator]
+\label{op-def:lifting}
+Let $B : \text{Boundary} \to \Res$ be a boundary configuration (a function assigning a resonance class to each of the $\BoundarySize$ cells).
+
+The \textbf{lifting operator} $\liftop : \text{Boundary} \to \Griess$ is defined as:
+\[
+\liftop(B) = \sum_{c \in \text{Boundary}} \respair{B(c)} \cdot e_c + \HoloCorrection_B
+\]
+
+where:
+\begin{itemize}
+  \item $\{e_c\}_{c \in \text{Boundary}}$ is a collection of $\BoundarySize$ orthonormal vectors in $\Griess$
+  \item $\respair{B(c)}$ is the resonance pairing (embedding $\Res$ into $\mathbb{R}$)
+  \item $\HoloCorrection_B \in \Griess$ is a $\HoloCorrection$-dimensional correction term
+\end{itemize}
+\end{definition}
+
+The resonance pairing $\respair{\cdot}$ was defined in \xrefdef{res}{inner-product}. It embeds the discrete resonance group $\Res = \mathbb{Z}/96\mathbb{Z}$ into the real numbers via:
+\[
+\respair{r} = \cos\left(\frac{2\pi r}{96}\right) + i \sin\left(\frac{2\pi r}{96}\right) \in \mathbb{C} \subset \mathbb{R}^2
+\]
+
+For the Griess algebra, we use the real part:
+\[
+\text{Re}(\respair{r}) = \cos\left(\frac{2\pi r}{96}\right)
+\]
+
+\subsection{The Orthonormal Basis}
+
+The basis vectors $\{e_c\}$ satisfy:
+
+\begin{proposition}[Boundary Basis in Griess]
+\label{op-prop:boundary-basis}
+There exists a collection of $\BoundarySize$ vectors $\{e_c\}_{c \in \text{Boundary}} \subset \Griess$ such that:
+\begin{enumerate}
+  \item \textbf{Orthonormality}: $\inner{e_c}{e_{c'}} = \delta_{c,c'}$
+  \item \textbf{Monster-equivariance}: For $g \in \Monster$, if $g \cdot c = c'$, then $g \cdot e_c = e_{c'}$
+  \item \textbf{Span}: The span of $\{e_c\}$ is a $\BoundarySize$-dimensional subspace of $\Griess$
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The Monster group acts on the Griess algebra and on the boundary (via the restriction operator, which we define in \cref{op-sec:restriction}). The existence of such a basis follows from the representation theory of $\Monster$: the $\BoundarySize$-dimensional boundary space embeds into $\Griess$ as a $\Monster$-equivariant subspace.
+
+The explicit construction uses the fact that the boundary corresponds to a specific orbit structure under a subgroup of $\Monster$. See \cref{op-sec:appendix} for details.
+\end{proof}
+
+\subsection{The Holographic Correction Term}
+
+The correction term $\HoloCorrection_B$ lives in the orthogonal complement of the boundary span:
+
+\begin{definition}[Holographic Correction Space]
+\label{op-def:holo-correction-space}
+Let $V_{\text{boundary}} = \text{span}\{e_c : c \in \text{Boundary}\} \subset \Griess$.
+
+The \textbf{holographic correction space} is:
+\[
+V_{\text{correction}} = V_{\text{boundary}}^{\perp} \subset \Griess
+\]
+
+This space has dimension:
+\[
+\dim(V_{\text{correction}}) = \GriessSize - \BoundarySize = 196{,}884 - 12{,}288 = 184{,}596
+\]
+
+However, the lifting operator only uses a $\HoloCorrection$-dimensional subspace of this.
+\end{definition}
+
+The correction term $\HoloCorrection_B$ is defined by requiring that $\liftop(B)$ satisfies certain Monster-equivariance and conservation conditions:
+
+\begin{principle}[Correction Term Construction]
+\label{op-prin:correction-term}
+The correction term $\HoloCorrection_B$ is the unique element of $V_{\text{correction}}$ such that:
+\begin{enumerate}
+  \item \textbf{Budget conservation}: The total "energy" of $\liftop(B)$ equals the total budget of $B$:
+  \[
+  \inner{\liftop(B)}{\mathbf{1}} = \sum_{c \in \text{Boundary}} \budget(B(c))
+  \]
+
+  \item \textbf{Monster-equivariance}: For $g \in \Monster$:
+  \[
+  \liftop(g \cdot B) = g \cdot \liftop(B)
+  \]
+
+  \item \textbf{Minimality}: Among all elements satisfying (1) and (2), $\HoloCorrection_B$ has minimal norm.
+\end{enumerate}
+\end{principle}
+
+The minimality condition ensures uniqueness: there is a unique way to "complete" the boundary data to a full Griess element.
+
+\subsection{Examples of Lifted States}
+
+\begin{example}[Lifting the Zero Configuration]
+\label{op-ex:lift-zero}
+Let $B_0$ be the \textbf{zero configuration}: $B_0(c) = 0$ for all $c \in \text{Boundary}$.
+
+Then:
+\[
+\liftop(B_0) = \sum_{c \in \text{Boundary}} \respair{0} \cdot e_c + \HoloCorrection_{B_0}
+= \sum_{c \in \text{Boundary}} 1 \cdot e_c + \HoloCorrection_{B_0}
+\]
+
+Since $\respair{0} = 1$ (the identity in the resonance pairing), this is:
+\[
+\liftop(B_0) = \sum_{c} e_c + \HoloCorrection_{B_0}
+\]
+
+The budget constraint gives:
+\[
+\inner{\liftop(B_0)}{\mathbf{1}} = \sum_c \budget(0) = \BoundarySize \cdot 0 = 0
+\]
+
+Thus $\liftop(B_0)$ is orthogonal to $\mathbf{1}$ and lies in $V_{196883}$.
+\end{example}
+
+\begin{example}[Lifting a Uniform Configuration]
+\label{op-ex:lift-uniform}
+Let $B_r$ be a \textbf{uniform configuration} with $B_r(c) = r$ for all $c$.
+
+Then:
+\[
+\liftop(B_r) = \respair{r} \sum_c e_c + \HoloCorrection_{B_r}
+\]
+
+The budget constraint:
+\[
+\inner{\liftop(B_r)}{\mathbf{1}} = \BoundarySize \cdot \budget(r)
+\]
+
+For $r = 24$ (the central charge), this is:
+\[
+\inner{\liftop(B_{24})}{\mathbf{1}} = 12{,}288 \times 24 = 294{,}912
+\]
+
+This large positive budget reflects the fact that the uniform $r=24$ configuration is highly "energetic."
+\end{example}
+
+\begin{example}[Lifting a Single-Cell Excitation]
+\label{op-ex:lift-single}
+Let $B_c^{(r)}$ be the configuration with:
+\[
+B_c^{(r)}(c') =
+\begin{cases}
+  r & \text{if } c' = c \\
+  0 & \text{otherwise}
+\end{cases}
+\]
+
+This is a "single-cell excitation" at cell $c$ with resonance $r$.
+
+Then:
+\[
+\liftop(B_c^{(r)}) = \respair{r} \cdot e_c + \sum_{c' \neq c} \respair{0} \cdot e_{c'} + \HoloCorrection
+= \respair{r} \cdot e_c + \sum_{c' \neq c} e_{c'} + \HoloCorrection
+\]
+
+The budget:
+\[
+\inner{\liftop(B_c^{(r)})}{\mathbf{1}} = \budget(r) + (\BoundarySize - 1) \cdot 0 = \budget(r)
+\]
+
+This shows that single-cell excitations lift to Griess elements localized near the corresponding basis vector $e_c$.
+\end{example}
+
+\subsection{Properties of the Lifting Operator}
+
+\begin{theorem}[Linearity of Lifting]
+\label{op-thm:lifting-linear}
+The lifting operator is \textbf{linear} (after identifying boundary configurations with $\mathbb{R}^{\BoundarySize}$ via the resonance pairing):
+\[
+\liftop(\alpha B_1 + \beta B_2) = \alpha \liftop(B_1) + \beta \liftop(B_2)
+\]
+for $\alpha, \beta \in \mathbb{R}$.
+\end{theorem}
+
+\begin{proof}
+This follows from the linearity of the sum in the definition of $\liftop$ and the linearity of the correction term construction.
+\end{proof}
+
+\begin{theorem}[Injectivity of Lifting]
+\label{op-thm:lifting-injective}
+The lifting operator $\liftop$ is \textbf{injective}\index{injective map}: if $\liftop(B_1) = \liftop(B_2)$, then $B_1 = B_2$.
+\end{theorem}
+
+\begin{proof}
+Suppose $\liftop(B_1) = \liftop(B_2)$. Then:
+\[
+\sum_c \respair{B_1(c)} e_c + \HoloCorrection_{B_1} = \sum_c \respair{B_2(c)} e_c + \HoloCorrection_{B_2}
+\]
+
+Projecting onto the boundary subspace $V_{\text{boundary}}$ (orthogonal to $V_{\text{correction}}$):
+\[
+\sum_c \respair{B_1(c)} e_c = \sum_c \respair{B_2(c)} e_c
+\]
+
+Since $\{e_c\}$ is a basis, $\respair{B_1(c)} = \respair{B_2(c)}$ for all $c$. Since the resonance pairing is injective, $B_1(c) = B_2(c)$ for all $c$, hence $B_1 = B_2$.
+\end{proof}
+
+\begin{theorem}[Inner Product Preservation]
+\label{op-thm:lifting-inner-product}
+The lifting operator preserves the inner product structure:
+\[
+\inner{\liftop(B_1)}{\liftop(B_2)}_{\Griess} = \sum_{c \in \text{Boundary}} \respair{B_1(c)} \respair{B_2(c)} + \inner{\HoloCorrection_{B_1}}{\HoloCorrection_{B_2}}
+\]
+
+In particular, for configurations with minimal correction terms:
+\[
+\inner{\liftop(B_1)}{\liftop(B_2)} \approx \sum_c \respair{B_1(c)} \respair{B_2(c)}
+\]
+\end{theorem}
+
+\begin{proof}
+Using the orthonormality of $\{e_c\}$ and the fact that $V_{\text{boundary}} \perp V_{\text{correction}}$:
+\begin{align}
+\inner{\liftop(B_1)}{\liftop(B_2)}
+&= \inner{\sum_c \respair{B_1(c)} e_c + \HoloCorrection_{B_1}}{\sum_{c'} \respair{B_2(c')} e_{c'} + \HoloCorrection_{B_2}} \\
+&= \sum_{c,c'} \respair{B_1(c)} \respair{B_2(c')} \inner{e_c}{e_{c'}} + \inner{\HoloCorrection_{B_1}}{\HoloCorrection_{B_2}} \\
+&= \sum_c \respair{B_1(c)} \respair{B_2(c)} + \inner{\HoloCorrection_{B_1}}{\HoloCorrection_{B_2}}
+\end{align}
+\end{proof}
+
+\subsection{Monster Equivariance}
+
+The lifting operator respects the Monster group action:
+
+\begin{theorem}[Monster Equivariance of Lifting]
+\label{op-thm:lifting-equivariant}
+For any $g \in \Monster$ and boundary configuration $B$:\index{Monster equivariance}
+\[
+\liftop(g \cdot B) = g \cdot \liftop(B)
+\]
+
+where $g \cdot B$ is the action of $g$ on the boundary (defined via the automorphism group of the boundary lattice) and $g \cdot \liftop(B)$ is the action of $g$ on $\Griess$ as an automorphism.
+\end{theorem}
+
+\begin{proof}
+The Monster acts on the boundary by permuting cells and transforming resonance values. By the equivariance of the basis vectors (\cref{op-prop:boundary-basis}) and the construction of the correction term (\cref{op-prin:correction-term}), the lifting operator commutes with the Monster action.
+\end{proof}
+
+This equivariance is crucial: it means that computations (Monster transformations) can be performed either on the boundary or in the bulk, and the results are consistent.
+
+\subsection{The Image of the Lifting Operator}
+
+\begin{definition}[The Lifted Boundary]
+\label{op-def:lifted-boundary}
+The \textbf{lifted boundary} is the image of the lifting operator:
+\[
+\text{Im}(\liftop) = \{\liftop(B) : B \in \text{Boundary}\} \subset \Griess
+\]
+
+This is a $\BoundarySize$-dimensional submanifold of $\Griess$.
+\end{definition}
+
+\begin{proposition}[Dimension of Lifted Boundary]
+\label{op-prop:lifted-dim}
+The lifted boundary has dimension $\BoundarySize = 12{,}288$.
+\end{proposition}
+
+\begin{proof}
+By \cref{op-thm:lifting-injective}, $\liftop$ is injective, so $\dim(\text{Im}(\liftop)) = \dim(\text{Boundary}) = \BoundarySize$.
+\end{proof}
+
+The lifted boundary is a proper subset of $\Griess$:
+\[
+\dim(\text{Im}(\liftop)) = 12{,}288 < 196{,}884 = \dim(\Griess)
+\]
+
+This means there are Griess elements that do not come from the boundary---these represent "purely bulk" degrees of freedom.
+
+\subsection{Computational Interpretation}
+
+The lifting operator has a profound computational interpretation:
+
+\begin{principle}[Lifting as Decompilation]
+\label{op-prin:lifting-decompilation}
+The lifting operator $\liftop$ is analogous to \textit{decompilation} in programming:
+\begin{itemize}
+  \item \textbf{Boundary configuration} $B$: Compiled binary code (low-level, boundary representation)
+  \item \textbf{Griess element} $\liftop(B)$: High-level source code (rich algebraic structure, bulk representation)
+\end{itemize}
+
+Decompilation (lifting) is injective but not surjective: every binary has a unique source representation, but not every source structure corresponds to a valid binary.
+\end{principle}
+
+The $\HoloCorrection$-dimensional correction term represents \textit{compiler optimizations} and \textit{metadata} that are implicit in the binary but explicit in the source.
+
+\subsection{Forward Reference: The Restriction Operator}
+
+The lifting operator $\liftop$ has a companion: the restriction operator $\restrict : \Griess \to \text{Boundary}$, which projects Griess elements back to the boundary. In \cref{op-sec:restriction}, we define $\restrict$ and show that it is the \textit{right adjoint} to $\liftop$, establishing the fundamental adjunction:
+\[
+\liftop \adjoint \restrict
+\]
+
+This adjunction is the categorical formulation of the holographic principle: boundary and bulk are related by an adjoint pair of functors.

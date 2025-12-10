@@ -1,0 +1,39 @@
+%%
+%% Document 2: The Boundary
+%% The 12,288-Cell Toroidal Complex
+%%
+
+\documentclass{../shared/cosmos}
+
+% Document metadata
+\docnumber{2}
+\doctitle{The Boundary}
+
+% Add master bibliography
+\addbibresource{../bibliography/cosmos-master.bib}
+
+\begin{document}
+
+% Title, author, abstract
+\input{metadata}
+
+% Table of contents
+\tableofcontents
+\newpage
+
+% Main content sections
+\input{sections/01-intro}
+\input{sections/02-torus}
+\input{sections/03-sectors}
+\input{sections/04-automorphisms}
+\input{sections/05-orbits}
+\input{sections/06-klein}
+\input{sections/99-appendix}
+\input{sections/99-lean}
+
+% Bibliography
+\printbibliography
+
+\printindex
+
+\end{document}

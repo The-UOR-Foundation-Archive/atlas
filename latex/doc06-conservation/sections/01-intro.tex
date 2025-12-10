@@ -1,0 +1,196 @@
+%%
+%% Section 1: Introduction
+%%
+
+\section{Introduction}
+\label{cons-sec:intro}
+
+In classical logic, truth is syntactic: a proposition is true if it can be derived from axioms through formal rules. In computational systems, truth is operational: a program halts with a particular output. But in the Computational Cosmos, truth is \textit{physical}---it emerges from conservation\index{conservation} laws governing resonance flow through the boundary.
+
+This document establishes the foundational principle:
+\begin{quote}
+\textit{Truth is computational correspondence preserved by conservation.}
+\end{quote}
+
+\subsection{The Conservation Foundation of Truth}
+
+Document 3 (The Resonance System) introduced the crush operator $\crush : \Res \to \Bool$, which collapses 96-valued resonance to Boolean truth via a budget criterion. The key insight was that truth values are preserved by transformations that conserve total budget.
+
+This document elevates that observation to a complete theory:
+
+\begin{principle}[Truth-Conservation Correspondence]
+\label{cons-prin:truth-conservation}
+A transformation $T$ of resonance configurations preserves truth values if and only if it preserves conservation laws. More precisely:
+\[
+\mathsf{Crush}(T(R)) = \mathsf{Crush}(R) \text{ for all } R \quad \iff \quad T \text{ preserves the 768-cycle conservation law}
+\]
+\end{principle}
+
+This is not mere analogy. Conservation laws in the Computational Cosmos play the same role as:
+\begin{itemize}
+  \item Type systems in programming languages (preventing invalid operations)
+  \item Proof rules in logic (ensuring valid derivations)
+  \item Physical conservation in nature (constraining possible dynamics)
+\end{itemize}
+
+But unlike syntactic type systems or axiomatic proof systems, conservation emerges \textit{necessarily} from the structure of the boundary and resonance group.
+
+\subsection{The 768-Cycle as Universal Constraint}
+
+The central mathematical result of this document is a rigorous proof of the \textbf{768-cycle\index{768-cycle} conservation law}, first stated in Document 3 (\xrefthm{res}{768-cycle}):
+
+\begin{theorem}[768-Cycle Conservation Law]
+Any valid resonance configuration $R : \text{Boundary} \to \Res$ satisfies global conservation with period $\ConservationPeriod = 768$, where:
+\[
+768 = \operatorname{lcm}(48, 256) = \text{lcm}(\text{pages}, \text{bytes per page})
+\]
+\end{theorem}
+
+Section~\ref{cons-sec:768cycle} provides the complete proof with:
+\begin{itemize}
+  \item Detailed derivation of why 768 is necessary and sufficient
+  \item Toroidal boundary cycles and their conservation properties
+  \item Flux\index{flux} conservation along cycles (Kirchhoff's laws for resonance)
+  \item Connection to the factorizations: $768 = 3 \times 256 = 16 \times 48 = 8 \times 96$
+\end{itemize}
+
+The 768-cycle is not imposed as an axiom---it \textit{emerges} from the toroidal boundary structure $\TorusLattice$ and the resonance group $\Res$.
+
+\subsection{Gauge Fibration Structure}
+
+Conservation laws have a natural formulation in the language of gauge theory. Section~\ref{cons-sec:gauge} establishes the \textbf{gauge\index{gauge} fibration\index{fibration}}:
+\[
+\begin{tikzcd}
+\Res^{\BoundarySize} \arrow[d, "\pi"] \\
+\text{Base Space}
+\end{tikzcd}
+\]
+
+where:
+\begin{itemize}
+  \item The total space is the configuration space of all resonance assignments
+  \item The base space parametrizes equivalence classes under gauge transformations
+  \item Gauge transformations are those preserving the resonance structure
+  \item Parallel transport along edges preserves conservation
+\end{itemize}
+
+This fibration structure reveals that conservation laws are \textit{flatness conditions}---the curvature of the resonance connection must vanish. Configurations satisfying conservation correspond to flat connections, just as in Yang-Mills gauge theory.
+
+\subsection{Conservation as Functorial Property}
+
+Section~\ref{cons-sec:functor} develops the categorical perspective: conservation is a \textbf{universal property\index{universal property}} \cite{Riehl2016}. We construct a conservation functor:
+\[
+\mathsf{Conserve} : \text{Conf} \to \text{ConservedConf}
+\]
+
+that is left adjoint to the inclusion of conserved configurations into all configurations. This establishes conservation as a \textit{free} construction---the "most general" way to impose conservation constraints.
+
+Moreover, conservation interacts naturally with the resonance functor from Document 5, yielding a natural transformation:
+\[
+\begin{tikzcd}
+\text{Res} \arrow[r, "\eta"] \arrow[d, "\mathsf{Conserve}"'] & \text{Res} \arrow[d, "\mathsf{Conserve}"] \\
+\text{ConservedRes} \arrow[r, "\eta'"'] & \text{ConservedRes}
+\end{tikzcd}
+\]
+
+This shows conservation is \textit{functorial}---it respects the categorical structure of computation.
+
+\subsection{Operations and Shapes Duality}
+
+Section~\ref{cons-sec:operations-shapes} explores a profound duality:
+\begin{quote}
+\textit{Operations preserve shapes; shapes constrain operations.}
+\end{quote}
+
+In the Computational Cosmos:
+\begin{itemize}
+  \item \textbf{Operations} are automorphisms and transformations of configurations
+  \item \textbf{Shapes} are invariants: orbit structure, conservation laws, resonance patterns
+  \item Operations form a group acting on configuration space
+  \item Shapes are preserved by valid operations
+\end{itemize}
+
+This duality connects to Document 2's orbit structure: the 513 orbits partition the boundary into equivalence classes, and valid operations must map orbits to orbits. Conservation provides the \textit{global} constraint complementing the \textit{local} orbit structure.
+
+\subsection{Decidability and Computational Complexity}
+
+Unlike traditional logical systems where truth may be undecidable, conservation-based truth in the Computational Cosmos is \textit{efficiently decidable}. Section~\ref{cons-sec:operations-shapes} proves:
+
+\begin{theorem*}[Conservation Decidability]
+Determining whether a configuration $R$ satisfies the 768-cycle conservation law is computable in time $O(\BoundarySize) = O(12{,}288)$.
+\end{theorem*}
+
+This linear-time decidability makes conservation a \textit{practical} criterion for validating computations. The algorithm is simple:
+\begin{enumerate}
+  \item Compute total budget: $B(R) = \sum_{c \in \text{Boundary}} \budget(R(c))$
+  \item Check: $B(R) \equiv 0 \pmod{768}$
+\end{enumerate}
+
+No complex proof search, no SAT solving, no undecidability---just straightforward arithmetic over $\mathbb{Z}/96\mathbb{Z}$.
+
+\subsection{From Document 3 to Document 6}
+
+Document 3 introduced conservation laws within the resonance system itself. This document provides the \textit{foundational theory}:
+
+\begin{center}
+\begin{tabular}{ll}
+\textbf{Document 3} & \textbf{Document 6} \\
+\hline
+States conservation law & Proves conservation law \\
+Introduces crush operator & Grounds truth in conservation \\
+Local flux conservation & Global gauge fibration \\
+Computational examples & Categorical universal properties \\
+Decidability claim & Decidability proof with complexity \\
+\end{tabular}
+\end{center}
+
+Where Document 3 focused on \textit{what} conservation is, Document 6 reveals \textit{why} it must be so---establishing conservation as the logical foundation of the entire Computational Cosmos.
+
+\subsection{Roadmap}
+
+The document proceeds as follows:
+
+\textbf{Section 2: Truth as Computational Correspondence} (Section~\ref{cons-sec:correspondence}) defines truth formally, establishes the connection to the crush operator, and proves truth preservation theorems.
+
+\textbf{Section 3: The 768-Cycle Conservation Law} (Section~\ref{cons-sec:768cycle}) provides the complete proof of the conservation law, including toroidal cycles, flux balance, and Kirchhoff-style conservation at vertices.
+
+\textbf{Section 4: The Gauge Fibration Structure} (Section~\ref{cons-sec:gauge}) develops the gauge theory formulation, defining gauge groups, connections, curvature, and parallel transport.
+
+\textbf{Section 5: Conservation as Functorial Property} (Section~\ref{cons-sec:functor}) establishes the categorical semantics, proving universal properties and natural transformations.
+
+\textbf{Section 6: Operations and Shapes Duality} (Section~\ref{cons-sec:operations-shapes}) explores how operations preserve shape invariants and how this connects to orbit structure.
+
+\textbf{Appendix: Technical Proofs} (Section~\ref{cons-sec:appendix}) contains detailed proofs of conservation laws and gauge theory formalism.
+
+\subsection{Prerequisites}
+
+This document builds on:
+\begin{itemize}
+  \item \textbf{Document 1}: Primitive objects and fundamental constants
+  \item \textbf{Document 2}: Boundary structure, orbits, automorphisms
+  \item \textbf{Document 3}: Resonance system, crush operator, conservation introduction
+  \item \textbf{Document 5}: Computation as morphism, functorial perspective
+\end{itemize}
+
+Readers should be familiar with the boundary structure $\TorusLattice$, the resonance group $\Res$, and the crush operator $\crush : \Res \to \Bool$.
+
+\subsection{The Philosophical Shift}
+
+Traditional foundations of mathematics rest on set theory and logic---syntactic systems built from axioms. The Computational Cosmos proposes a radical alternative:
+
+\begin{quote}
+\textit{Mathematics emerges from conservation laws in discrete computational structures.}
+\end{quote}
+
+Truth is not derivability from axioms but \textit{physical realizability within conservation constraints}. Logic is not manipulation of symbols but \textit{dynamics of resonance on a toroidal boundary}.
+
+This shift has profound implications:
+\begin{itemize}
+  \item Undecidability arises from insufficient computational budget, not Godel incompleteness
+  \item Proof is physical feasibility, not syntactic derivation
+  \item Mathematical objects are patterns of conserved resonance, not abstract sets
+\end{itemize}
+
+The 768-cycle conservation law is the cornerstone of this new foundation---a physical constraint that generates logical necessity.
+
+Let us begin.

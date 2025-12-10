@@ -1,0 +1,160 @@
+%%
+%% Section 1: Introduction
+%%
+
+\section{Introduction}
+\label{res-sec:intro}
+
+Where Document 1 established the primitive objects and operations of the Computational Cosmos, and Document 2 defined the \BoundarySize-cell toroidal substrate, this document introduces the \textbf{logic} of cosmic computation---a 96-valued resonance system\index{resonance system} that replaces Boolean truth with conservation-based evaluation.
+
+Just as classical computation uses binary logic ($\{0,1\}$ or $\{\True,\False\}$), the Computational Cosmos uses \textbf{resonance logic}\index{resonance logic}---a richer structure where computational states take values in the cyclic group $\Res$. This is not merely a generalization of binary logic; it is a fundamentally different approach where truth emerges from \textit{physical conservation laws} rather than syntactic rules.
+
+\subsection{From Boolean to Resonance Logic}
+
+Classical computation is grounded in Boolean algebra:
+\begin{itemize}
+  \item States: $\Bool = \{\True, \False\}$
+  \item Operations: AND ($\wedge$), OR ($\vee$), NOT ($\neg$)
+  \item Laws: Associativity, commutativity, distributivity, De Morgan's laws
+  \item Evaluation: Syntactic reduction via truth tables
+\end{itemize}
+
+The Computational Cosmos replaces this with resonance logic:
+\begin{itemize}
+  \item States: $\Res = \{0, 1, 2, \ldots, 95\}$ (96 resonance classes\index{96})
+  \item Operations: Addition (mod 96), mirror involution, budget computation
+  \item Laws: Conservation, flux balance, gauge invariance
+  \item Evaluation: Physical compatibility via the crush operator $\crush$
+\end{itemize}
+
+The key difference: Boolean logic evaluates via \textit{syntax} (truth tables), while resonance logic evaluates via \textit{physics} (conservation).
+
+\subsection{Why Resonance Rather Than Boolean Logic?}
+
+Three fundamental reasons motivate the shift from Boolean to resonance logic:
+
+\begin{enumerate}
+  \item \textbf{Computational Reversibility}: Boolean operations like AND and OR are not reversible---information is lost. Resonance operations preserve information through conservation laws, enabling reversible computation.
+
+  \item \textbf{Exceptional Structure}: The exceptional groups $\EightE$ and $\Monster$ possess natural 96-valued structure (as proven in \xrefthm{prim}{why96}). Boolean logic cannot capture this richness.
+
+  \item \textbf{Physical Grounding}: Truth should not be arbitrary syntactic manipulation. In the Computational Cosmos, truth corresponds to conservation---a proposition is true if and only if all computational paths preserving it also preserve resonance budget.
+\end{enumerate}
+
+This third point is the foundation of Document 6 (Truth and Conservation), where we prove the \textbf{Truth-Conservation Correspondence}: logical truth is equivalent to physical conservation.
+
+\subsection{The 96-Valued Necessity}
+
+Why exactly 96 resonance classes? As established in Document 1, this number emerges necessarily from:
+
+\begin{theorem}[Recapitulation: Necessity of 96]
+\label{res-thm:why96-recap}
+The resonance system must have exactly $\NinetySixVal = 2^5 \times 3$ classes. This is the unique number satisfying:
+\begin{enumerate}
+  \item Binary depth from the 11-level automorphism tree: $2^5 = 32$ base states
+  \item Triality structure from $S_3$ outer automorphism: factor of $3$
+  \item Central charge compatibility: $96 = 4 \times 24$ where $c = 24$
+  \item Mirror closure: exactly two fixed points under $\mirror(r) = 96 - r$
+\end{enumerate}
+\end{theorem}
+
+This document develops the full algebraic and logical structure of this 96-valued system, proving that it forms a complete computational logic grounded in physical conservation.
+
+\subsection{The Mirror Symmetry and Riemann Hypothesis Connection}
+
+A central feature of the resonance system is the \textbf{mirror involution}\index{mirror involution}:
+\[
+\mirror : \Res \to \Res, \quad \mirror(r) = 96 - r \pmod{96}
+\]
+
+This involution has exactly two fixed points ($0$ and $48$) and partitions the remaining 94 classes into 47 complementary pairs. The mirror symmetry exhibits remarkable connections to:
+
+\begin{itemize}
+  \item \textbf{Particle-antiparticle duality}: Each resonance class has a mirror "antiparticle"
+  \item \textbf{Riemann Hypothesis}: The mirror symmetry on resonance classes reflects the functional equation of the Riemann zeta function $\zeta(s) = \zeta(1-s)$ (after appropriate transformations)
+  \item \textbf{Modularity}: The mirror involution intertwines with modular transformations of the Monster VOA
+\end{itemize}
+
+The connection to the Riemann Hypothesis is conjectural but profound: the mirror symmetry of resonance classes may provide a categorical framework for understanding the distribution of zeta zeros. We develop this connection in Section~\ref{res-sec:mirror}.
+
+\subsection{The Crush Operator: From 96-Valued to Boolean}
+
+While the Computational Cosmos operates internally with 96-valued resonance logic, it must ultimately interface with binary decisions (e.g., "does this program halt?"). The \textbf{crush operator}\index{crush operator} provides this interface:
+
+\[
+\crush : \Res \to \Bool, \quad \crush(r) =
+\begin{cases}
+  \True & \text{if } \budget(r) \geq 0 \\
+  \False & \text{otherwise}
+\end{cases}
+\]
+
+The crush operator is not arbitrary---it is uniquely determined by the \textit{universal property} that it preserves conservation. A resonance class $r$ "crushes to true" if and only if assigning $r$ to a computational state maintains non-negative resonance budget (the conserved quantity).
+
+This provides a profound interpretation: \textit{truth is that which can be computed within budget constraints}. A proposition is true if the computational resources (measured by resonance budget) suffice to establish it.
+
+\subsection{Conservation Laws: The 768-Cycle Theorem}
+
+The resonance system satisfies a global conservation law with period $\ConservationPeriod = 3 \times 256 = 16 \times 48$:
+
+\begin{theorem}[768-Cycle Conservation]\index{768-cycle theorem}
+\label{res-thm:768-conservation}
+Any valid computation in the Computational Cosmos satisfies:
+\[
+\sum_{t=0}^{767} \flux(t \to t+1) = 0 \pmod{96}
+\]
+where $\flux(t \to t+1)$ denotes the resonance flux between computational steps.
+\end{theorem}
+
+The period 768\index{768} is the \textit{least common multiple} of the page period (48) and byte period (256), representing the minimal cycle for full constraint satisfaction across the toroidal boundary.
+
+This conservation law is not a constraint we impose---it \textit{emerges} from the structure. Valid computations automatically satisfy it; invalid computations violate it. Thus conservation becomes a \textit{decidable criterion} for computational correctness.
+
+\subsection{Organization of This Document}
+
+This document develops the resonance system in six parts:
+
+\begin{enumerate}
+  \item \textbf{The 96 Resonance Classes} (Section~\ref{res-sec:classes}): Complete characterization of $\Res$, group structure, resonance assignment to cells
+
+  \item \textbf{The Mirror Involution} (Section~\ref{res-sec:mirror}): Definition and properties of $\mirror$, connection to Riemann Hypothesis, orbit structure
+
+  \item \textbf{The Resonance Algebra} (Section~\ref{res-sec:algebra}): Algebraic operations, inner product structure, compatibility with boundary operations
+
+  \item \textbf{The Crush Operator} (Section~\ref{res-sec:crush}): Definition of $\crush$, budget function, connection to decidability
+
+  \item \textbf{Conservation Laws} (Section~\ref{res-sec:conservation}): The 768-cycle theorem, flux conservation, gauge structure
+
+  \item \textbf{Technical Appendix} (Appendix~\ref{res-sec:appendix}): Formal proofs and lemmas
+\end{enumerate}
+
+By the end of this document, the reader will understand how 96-valued resonance logic provides a complete, physically grounded alternative to Boolean logic---one that emerges necessarily from the exceptional mathematical structures underlying the Computational Cosmos.
+
+\subsection{Prerequisites and Forward References}
+
+This document assumes familiarity with:
+\begin{itemize}
+  \item Document 1 (The Primitives): Especially \xrefthm{prim}{why96} on the necessity of 96
+  \item Document 2 (The Boundary): The toroidal lattice $\Torus = \TorusLattice$ and its automorphism group
+  \item Basic group theory: Cyclic groups, quotient groups, group actions
+  \item Basic category theory: Functors, natural transformations, universal properties
+\end{itemize}
+
+Forward references:
+\begin{itemize}
+  \item Document 6 develops the Truth-Conservation Correspondence in full generality
+  \item Document 7 proves the universal property of the crush operator $\crush$
+  \item Document 9 embeds the resonance system in the 196,884-dimensional Griess algebra
+\end{itemize}
+
+\subsection{Reading Guide}
+
+\textbf{For readers interested in logic:} Focus on the crush operator (Section~\ref{res-sec:crush}) and conservation laws (Section~\ref{res-sec:conservation}). These sections show how 96-valued logic collapses to Boolean decisions while preserving truth via conservation.
+
+\textbf{For readers interested in number theory:} The mirror involution (Section~\ref{res-sec:mirror}) and its connection to the Riemann Hypothesis provides a categorical perspective on zeta function symmetries.
+
+\textbf{For readers interested in physics:} Conservation laws (Section~\ref{res-sec:conservation}) show how logical truth corresponds to physical conservation---a deep unification of logic and physics.
+
+\textbf{For readers interested in algebra:} The resonance algebra (Section~\ref{res-sec:algebra}) develops the full ring structure of $\Res$ with its natural operations and inner product.
+
+The resonance system is the \textit{heart} of the Computational Cosmos---it is where exceptional mathematics, logical truth, and physical conservation meet in a single unified structure.

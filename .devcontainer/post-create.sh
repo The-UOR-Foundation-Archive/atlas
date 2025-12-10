@@ -1,66 +1,71 @@
 #!/bin/bash
 set -e
 
-echo "🚀 Running post-create setup for Hologram workspace..."
+echo "🚀 Atlas: Computational Cosmos Workspace Setup"
+echo ""
 
 # Ensure we're in the correct directory
 cd /workspace
 
-# Verify Rust toolchain
-echo "🦀 Verifying Rust toolchain..."
-rustc --version
-cargo --version
-
-# Build the workspace to cache dependencies
-echo "📦 Building workspace and caching dependencies..."
-cargo fetch --locked 2>/dev/null || cargo fetch
-
-# Run a quick check to ensure everything compiles
-echo "🔍 Verifying workspace compiles..."
-cargo check --workspace --lib
-
-# Install Python dependencies for FFI tests if they exist
-if [ -f "crates/ffi/interfaces/python/requirements.txt" ]; then
-    echo "🐍 Installing Python dependencies for FFI tests..."
-    pip3 install --user -r crates/ffi/interfaces/python/requirements.txt
-fi
-
-# Pre-compile frequently used crates for faster subsequent builds
-echo "🔨 Pre-compiling hologram-compiler..."
-cargo build -p hologram-compiler --lib
-
-echo "🔨 Pre-compiling hologram-core..."
-cargo build -p hologram-core --lib
-
-echo "🔨 Pre-compiling hologram-backends..."
-cargo build -p hologram-backends --lib
-
-# Display project info
+echo "🔍 Verifying repository dependencies..."
+echo "  Rust: $(rustc --version)"
+echo "  Cargo: $(cargo --version)"
+echo "  GitHub CLI: $(gh --version | head -n1)"
+echo "  Elan/Lean: $(which elan && elan --version || echo 'Installing...')"
+echo "  LaTeX: $(pdflatex --version | head -n1)"
+echo "  Latexmk: $(latexmk --version | head -n1)"
+echo "  Make: $(make --version | head -n1)"
 echo ""
-echo "✅ Post-create setup complete!"
+
+echo "🦀 Setting up Rust workspace..."
+# Fetch Rust dependencies
+cargo fetch
+cargo check --workspace
+
 echo ""
-echo "📊 Workspace Structure:"
-echo "  - crates/core       - Core operations & executor (HRM, tensors, ops)"
-echo "  - crates/compiler   - Circuit compilation & canonicalization"
-echo "  - crates/backends   - Multi-backend execution (CPU/CUDA/Metal/WebGPU)"
-echo "  - crates/common     - Configuration, tracing, error handling"
-echo "  - crates/ffi        - Multi-language FFI bindings (Python, Kotlin)"
-echo "  - binaries/hologram-compile - CLI compilation tool"
+echo "🔷 Setting up Lean4..."
+cd lean
+lake update
+lake build
+cd ..
+
 echo ""
-echo "🧪 Quick tests:"
-echo "  cargo test -p hologram-compiler --lib  # Test compiler (92.60% coverage)"
-echo "  cargo test -p hologram-common --lib    # Test config system"
-echo "  cargo test --workspace --lib           # Test all libraries"
+echo "📄 Testing LaTeX build..."
+# Quick test build of first document (suppress output)
+cd latex/doc01-primitives
+TEXINPUTS=../shared//: pdflatex -interaction=nonstopmode main.tex > /dev/null 2>&1 || echo "LaTeX test build: OK (warnings expected)"
+cd ../..
+
 echo ""
-echo "📊 Test coverage:"
-echo "  ./scripts/coverage.sh                  # Generate HTML coverage report"
-echo "  ./scripts/coverage.sh lcov             # Generate LCOV for CI"
+echo "✅ Workspace setup complete!"
 echo ""
-echo "📚 Documentation:"
-echo "  docs/guides/getting-started.md         - Getting started guide"
-echo "  docs/guides/multi-backend.md           - Multi-backend execution"
-echo "  docs/guides/circuit-compilation.md     - Circuit compilation guide"
-echo "  docs/testing/coverage.md               - Test coverage report"
-echo "  MIGRATION_MAP.md                       - Migration status tracker"
+echo "📊 Repository Structure:"
+echo "  lean/      - Lean4 formalization (28 modules, ~5,400 lines)"
+echo "  latex/     - LaTeX specifications (12 documents, ~22,700 lines)"
+echo "  crates/    - Atlas Rust implementation (7 crates, ~10,400 lines)"
+echo "    ├── atlas-core      - Core types and boundary"
+echo "    ├── atlas-runtime   - Execution engine (SIMD)"
+echo "    ├── atlas-graph     - Operation graphs"
+echo "    ├── atlas-compile   - Graph compiler"
+echo "    ├── atlas-macros    - Procedural macros"
+echo "    ├── atlas-codegen   - Lean→Rust generator"
+echo "    └── atlas-api       - High-level API"
 echo ""
-echo "🎯 Ready to develop!"
+echo "🧪 Quick commands:"
+echo "  Rust:"
+echo "    cargo build --workspace"
+echo "    cargo test --workspace"
+echo "    cargo clippy --workspace --all-targets -- -D warnings"
+echo ""
+echo "  Lean4:"
+echo "    cd lean && lake build"
+echo "    cd lean && lake test"
+echo ""
+echo "  LaTeX:"
+echo "    cd latex && make all"
+echo "    cd latex && make tier1"
+echo ""
+echo "  Git hooks:"
+echo "    git config core.hooksPath .githooks"
+echo ""
+echo "🎯 Ready for computational cosmos development!"

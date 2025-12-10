@@ -1,0 +1,192 @@
+%%
+%% Section 1: Introduction
+%%
+
+\section{Introduction}
+\label{op-sec:intro}
+
+The Computational Cosmos operates through a hierarchy of transformations that connect external programs to internal symmetries and back to computational outputs. At the heart of this hierarchy lie three fundamental operators that mediate between different computational levels:
+
+\begin{itemize}
+  \item The \textbf{lifting operator}\index{lifting operator} $\liftop : \text{Boundary} \to \Griess$, which embeds $\BoundarySize$-dimensional boundary configurations into the $\GriessSize$-dimensional Griess algebra
+  \item The \textbf{restriction operator}\index{restriction operator} $\restrict : \Griess \to \text{Boundary}$, which projects Griess algebra elements back to the boundary
+  \item The \textbf{crush operator}\index{crush operator} $\crush : \Res \to \Bool$, which collapses 96-valued resonance to Boolean truth
+\end{itemize}
+
+This document establishes the precise mathematical structure of these operators and proves their fundamental relationship: $\liftop$ and $\restrict$ form an \textit{adjoint pair}\index{adjoint pair}, written $\liftop \adjoint \restrict$. This adjunction\index{adjunction} \cite{Riehl2016} is not merely a technical curiosity---it is the categorical essence of holographic computation.
+
+\subsection{The Adjunction as Computational Semantics}
+
+In category theory, an adjunction $F \adjoint G$ between functors $F : \mathcal{C} \to \mathcal{D}$ and $G : \mathcal{D} \to \mathcal{C}$ establishes a fundamental correspondence \cite{MacLane1971}:
+\[
+\Hom_{\mathcal{D}}(F(c), d) \cong \Hom_{\mathcal{C}}(c, G(d))
+\]
+
+For our operators, this becomes:
+\[
+\Hom_{\Griess}(\liftop(B), G) \cong \Hom_{\text{Boundary}}(B, \restrict(G))
+\]
+
+This says: \textit{a morphism from a lifted boundary state to a Griess element corresponds precisely to a morphism from the boundary state to the restriction of that Griess element}.
+
+\begin{principle}[Adjunction as Holographic Correspondence]
+\label{op-prin:adjunction-holo}
+The adjunction $\liftop \adjoint \restrict$ encodes the holographic principle: information in the bulk (Griess algebra) is in bijection with information on the boundary, modulated by the adjunction correspondence.
+\end{principle}
+
+The adjunction comes with two natural transformations:
+\begin{itemize}
+  \item \textbf{Unit}\index{unit!of adjunction} $\eta : \id_{\text{Boundary}} \natrans \restrict \circ \liftop$ (lift then restrict recovers something close to the original)
+  \item \textbf{Counit}\index{counit!of adjunction} $\epsilon : \liftop \circ \restrict \natrans \id_{\Griess}$ (restrict then lift is a kind of projection)
+\end{itemize}
+
+These natural transformations satisfy the \textbf{triangle identities}\index{triangle identities}, which we prove in \cref{op-sec:adjunction}.
+
+\subsection{Why the Griess Algebra?}
+
+The choice of the Griess algebra\index{Griess algebra} $\Griess$ as the computational bulk is not arbitrary. The Griess algebra is the $\GriessSize$-dimensional commutative, non-associative algebra whose automorphism group is the Monster group\index{Monster group} $\Monster$---the largest sporadic simple group.
+
+\begin{fact}[The Griess Algebra]
+\label{op-fact:griess}
+The Griess algebra $\Griess$ is characterized by:
+\begin{enumerate}
+  \item \textbf{Dimension}: $\dim(\Griess) = \GriessSize$
+  \item \textbf{Automorphism group}: $\Aut(\Griess) = \Monster$
+  \item \textbf{Inner product}: $\Griess$ carries a positive-definite symmetric bilinear form\index{bilinear form} $\inner{\cdot}{\cdot}$
+  \item \textbf{Conway product}\index{Conway product}: A non-associative product $\cdot : \Griess \times \Griess \to \Griess$
+  \item \textbf{Idempotent}: Contains a distinguished element $\mathbf{1}$ with $\mathbf{1} \cdot \mathbf{1} = \mathbf{1}$
+\end{enumerate}
+\end{fact}
+
+The dimension $\GriessSize$ is not coincidental---it appears as the coefficient of $q$ in the $j$-function\index{j-function@$j$-function} expansion:
+\[
+\jfunction = q^{-1} + 744 + \GriessSize \cdot q + 21493760 \cdot q^2 + \cdots
+\]
+
+This connection between the Griess algebra and modular forms is the foundation of \textit{monstrous moonshine}\index{monstrous moonshine}, the deep relationship between the Monster group and number theory.
+
+\begin{principle}[Griess Algebra as Computational Bulk]
+\label{op-prin:griess-bulk}
+The Griess algebra serves as the computational bulk because:
+\begin{enumerate}
+  \item Its Monster symmetry group contains all exceptional finite symmetries
+  \item Its dimension $\GriessSize$ exactly accommodates the holographic embedding:
+  \[
+  \GriessSize = 16 \times \BoundarySize + \HoloCorrection
+  \]
+  \item Its inner product structure preserves the resonance pairing from the boundary
+  \item Its non-associativity reflects the non-associativity of program composition
+\end{enumerate}
+\end{principle}
+
+\subsection{Connection to the Monster Group}
+
+The Monster group $\Monster$ is not merely the automorphism group of $\Griess$---it acts on $\Griess$ as the symmetry group of computations in the bulk.
+
+\begin{fact}[Monster Group]
+\label{op-fact:monster}
+The Monster group $\Monster$ has:
+\begin{itemize}
+  \item \textbf{Order}: $|\Monster| \approx 8 \times 10^{53}$
+  \item \textbf{Smallest faithful representation}: The Griess algebra (dimension $\GriessSize$)
+  \item \textbf{Character table}: 194 conjugacy classes
+  \item \textbf{Generators}: Can be generated by two elements
+\end{itemize}
+\end{fact}
+
+The Monster acts on the Griess algebra by automorphisms, preserving the inner product and the Conway product. This action descends to the boundary via the restriction operator:
+
+\begin{diagram}
+For $g \in \Monster$, $B \in \text{Boundary}$:
+\[
+\begin{tikzcd}[column sep=large]
+B \arrow[r, "\liftop"] \arrow[d, "g \cdot -"'] & \liftop(B) \arrow[d, "g \cdot -"] \\
+g \cdot B & g \cdot \liftop(B) \arrow[l, "\restrict"']
+\end{tikzcd}
+\]
+\end{diagram}
+
+This equivariance is crucial: Monster transformations in the bulk correspond to symmetries on the boundary. The adjunction $\liftop \adjoint \restrict$ is Monster-equivariant, meaning:
+\[
+\restrict(g \cdot G) = g \cdot \restrict(G) \quad \text{for all } g \in \Monster, G \in \Griess
+\]
+
+\subsection{The Role of the Crush Operator}
+
+While $\liftop$ and $\restrict$ mediate between the boundary and the Griess algebra, the crush operator $\crush$ provides the final step: collapsing resonance to Boolean truth.
+
+Recall from \xrefdef{res}{crush} (Document 3) that the crush operator is defined as:
+\[
+\crush : \Res \to \Bool, \quad \crush(r) =
+\begin{cases}
+  \True & \text{if } \budget(r) \geq 0 \\
+  \False & \text{if } \budget(r) < 0
+\end{cases}
+\]
+
+The crush operator is \textit{universal} in the sense that it is the unique map from $\Res$ to $\Bool$ that respects the budget criterion. In \cref{op-sec:crush}, we prove that $\crush$ satisfies a categorical universal property, making it the terminal object in a certain category of resonance-to-Boolean maps.
+
+\subsection{The Complete Computational Pipeline}
+
+The three operators combine to form the complete computational pipeline:
+\begin{enumerate}
+  \item \textbf{Embedding} ($\embed$): External input is embedded into boundary cells (Document 1)
+  \item \textbf{Lifting} ($\liftop$): Boundary configuration is lifted to the Griess algebra
+  \item \textbf{Monster action}: The computation is performed as a Monster group transformation in $\Griess$
+  \item \textbf{Restriction} ($\restrict$): The result is projected back to the boundary
+  \item \textbf{Crush} ($\crush$): The resonance value is crushed to a Boolean output
+\end{enumerate}
+
+Schematically:
+\[
+\text{Input} \xrightarrow{\embed} \text{Boundary} \xrightarrow{\liftop} \Griess \xrightarrow{g \in \Monster} \Griess \xrightarrow{\restrict} \text{Boundary} \xrightarrow{\crush} \Bool
+\]
+
+This pipeline is the computational semantics of the Computational Cosmos. Programs are not sequences of instructions but \textit{Monster group elements acting on the Griess algebra}. Computation is not symbol manipulation but \textit{holographic transformation}.
+
+\subsection{Document Structure}
+
+The remainder of this document is organized as follows:
+
+\begin{description}
+  \item[\cref{op-sec:lifting}] \textbf{The Lifting Operator}: We define the lifting operator $\liftop : \text{Boundary} \to \Griess$ explicitly, showing how $\BoundarySize$ boundary cells embed into $\GriessSize$ dimensions. We prove that $\liftop$ preserves the resonance pairing and is injective (up to a kernel of measure zero).
+
+  \item[\cref{op-sec:restriction}] \textbf{The Restriction Operator}: We define the restriction operator $\restrict : \Griess \to \text{Boundary}$ as the adjoint of $\liftop$ with respect to the inner products on $\Griess$ and the boundary. We show that $\restrict$ is surjective and loses information in the $\HoloCorrection$-dimensional kernel.
+
+  \item[\cref{op-sec:adjunction}] \textbf{The Adjunction $\liftop \adjoint \restrict$}: We prove that $\liftop$ is left adjoint to $\restrict$ by constructing the unit and counit natural transformations and verifying the triangle identities. This is the key technical result of the document.
+
+  \item[\cref{op-sec:crush}] \textbf{The Crush Operator}: We revisit the crush operator from Document 3, proving its categorical universal property. We show that $\crush$ is the unique initial morphism from $\Res$ to $\Bool$ in the category of budget-respecting maps.
+
+  \item[\cref{op-sec:pipeline}] \textbf{The Computational Pipeline}: We combine all operators into the complete pipeline and work through explicit examples of computations. We show how lambda calculus reduction corresponds to Monster group actions.
+
+  \item[\cref{op-sec:appendix}] \textbf{Appendix}: Formal proofs of technical lemmas, including the triangle identities, equivariance properties, and uniqueness theorems.
+\end{description}
+
+\subsection{Prerequisites and Forward References}
+
+This document assumes familiarity with:
+\begin{itemize}
+  \item \textbf{\docref{1}}: The primitive structures (cells, orbits, automorphisms)
+  \item \textbf{\docref{2}}: The toroidal boundary structure
+  \item \textbf{\docref{3}}: The resonance system and the crush operator
+  \item \textbf{\docref{5}}: Computation as morphism (categorical semantics)
+\end{itemize}
+
+The results established here are used in:
+\begin{itemize}
+  \item \textbf{\docref{9}}: The holographic structure (the adjunction is the foundation of holography)
+  \item \textbf{\docref{11}}: The seven modalities (each modality corresponds to a different way of traversing the adjunction)
+\end{itemize}
+
+\begin{remark}[Notational Conventions]
+Throughout this document:
+\begin{itemize}
+  \item $B$ denotes a boundary configuration (element of $\text{Boundary}$)
+  \item $G$ denotes an element of the Griess algebra $\Griess$
+  \item $g$ denotes an element of the Monster group $\Monster$
+  \item $r$ denotes a resonance class in $\Res = \mathbb{Z}/96\mathbb{Z}$
+  \item $\inner{\cdot}{\cdot}$ denotes the inner product on $\Griess$ or the resonance pairing on the boundary
+\end{itemize}
+\end{remark}
+
+We now proceed to the precise construction of the lifting operator.

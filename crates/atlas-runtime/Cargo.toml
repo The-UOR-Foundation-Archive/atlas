@@ -1,0 +1,26 @@
+[package]
+name = "atlas-runtime"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Zero-copy execution engine for Atlas"
+
+[dependencies]
+atlas-core = { workspace = true }
+atlas-graph = { workspace = true }
+rayon = { workspace = true, optional = true }
+memmap2 = { workspace = true, optional = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+
+[features]
+# Parallel enabled by default for tile-level parallelism in matmul (Phase 9).
+# For small operations (<1000 elements), overhead is acceptable.
+# For large matmul (1000x1000 = 244 tiles), parallelism provides 4-16x speedup.
+default = ["mmap", "parallel"]
+parallel = ["rayon"]
+mmap = ["memmap2"]
+simd = []  # Enable SIMD optimizations (AVX2/AVX-512)

@@ -1,0 +1,217 @@
+%%
+%% Section 1: Introduction
+%%
+
+\section{Introduction}
+\label{comp-sec:intro}
+
+\subsection{Computation as Categorical Morphism}
+
+The previous documents established the structural foundations of the Computational Cosmos:
+\begin{itemize}
+  \item \textbf{Document 1}: The primitive objects---cells, coordinates, triality indices
+  \item \textbf{Document 2}: The boundary $\Torus$ with its $\OrbitCount = 513$ orbits
+  \item \textbf{Document 3}: The resonance system $\Res$ with mirror pairings
+  \item \textbf{Document 4}: The triality envelope $\TrialityEnv$ as 2-categorical foundation
+\end{itemize}
+
+This document answers the fundamental question: \textit{what does it mean to compute}?
+
+The answer is categorical. Computation\index{computation} is not about algorithms, state machines, or Turing tapes---these are particular \textit{realizations} of a more fundamental phenomenon. Computation is the existence of a functor\index{functor}:
+\[
+\FunctorC : \Atlas \to \Prog
+\]
+from the category\index{category} of geometric orbits to the category of program states.
+
+This functor transforms the \textit{static} orbit structure of the boundary (Document 2) into the \textit{dynamic} state transitions of computation. The 513 orbits become computational equivalence classes. Automorphism-equivariant maps become state transformations. Composition of morphisms in $\Atlas$ becomes sequential program execution.
+
+\subsection{Why Category Theory?}
+
+Category theory\cite{MacLane1971} is not a tool we impose on computation---it is the natural language in which computation is expressed. Consider:
+
+\begin{enumerate}
+\item \textbf{Objects and States}: In traditional computation theory, a program state is an element of some set (memory contents, register values, tape configuration). But states are not isolated---they exist \textit{in relation to} other states. Category theory makes this relational structure primary: objects are only knowable through their morphisms.
+
+\item \textbf{Morphisms and Transitions}: A program execution is a transition from one state to another. This is precisely a morphism $s_1 \to s_2$ in a category. Composition\index{composition} of morphisms corresponds to sequential execution. Identity morphisms correspond to the ``do nothing'' operation.
+
+\item \textbf{Functors and Interpretation}: The connection between syntax (programs as text) and semantics (what programs mean) is a functor. Our functor $\FunctorC : \Atlas \to \Prog$ interprets geometric orbits as computational abstractions.
+
+\item \textbf{Natural Transformations and Equivalence}: Two computations that produce the same result are related by a natural transformation. The Lift-Resonate-Crush pipeline (Document 3) is not merely a sequence of functions---it is a natural transformation between functors.
+\end{enumerate}
+
+The categorical perspective eliminates the traditional separation between data and code, between state and process. Everything is morphism.
+
+\subsection{Overview of \texorpdfstring{$\Atlas$}{Atlas} and \texorpdfstring{$\Prog$}{Prog}}
+
+We introduce two categories:
+
+\begin{keydefinition}[Category $\Atlas$ (Informal)]
+\label{comp-def:atlas-informal}
+The category $\Atlas$\index{Atlas@$\Atlas$} has:
+\begin{itemize}
+\item \textbf{Objects:} The $\OrbitCount = 513$ orbits of the boundary under $\Aut(\Torus)$ (from \xrefthm{bnd}{513-orbits})
+\item \textbf{Morphisms:} Automorphism-equivariant maps\index{equivariant map} between orbit representatives
+\item \textbf{Composition:} Standard function composition
+\end{itemize}
+\end{keydefinition}
+
+\begin{keydefinition}[Category $\Prog$ (Informal)]
+\label{comp-def:prog-informal}
+The category $\Prog$\index{Prog@$\Prog$} has:
+\begin{itemize}
+\item \textbf{Objects:} Program states (configurations of the computational boundary)
+\item \textbf{Morphisms:} State transitions (program execution steps)
+\item \textbf{Terminal object:} The halting state $\perp$
+\end{itemize}
+\end{keydefinition}
+
+The categories are \textit{not} equivalent---$\Atlas$ is the static geometric foundation, while $\Prog$ is the dynamic computational realization. But they are connected by the functor $\FunctorC$, which preserves structure while allowing emergence of computational phenomena.
+
+\subsection{Connection to Lambda Calculus and Turing Machines}
+
+Traditional computation theory rests on two equivalent foundations:
+\begin{itemize}
+\item \textbf{Lambda calculus}: Functions, application, and $\beta$-reduction\cite{Church1936}
+\item \textbf{Turing machines}: Tapes, states, and transition rules\cite{Turing1936}
+\end{itemize}
+
+The Church-Turing thesis asserts that any effectively computable function can be computed by either model. But \textit{why} are they equivalent? And what is the nature of this ``effective computability''?
+
+Category theory provides the answer. Both lambda calculus and Turing machines are \textit{presentations} of the same categorical structure:
+
+\begin{itemize}
+\item \textbf{Lambda calculus}\index{lambda calculus} is the internal language of a Cartesian closed category\index{Cartesian closed category} (CCC). The category $\Prog$ admits finite products and exponentials, making it a CCC (Theorem~\ref{comp-thm:prog-ccc}).
+
+\item \textbf{Turing machines} are traced monoidal categories with a distinguished state object. The monoidal structure captures sequential composition; the trace captures looping (Remark~\ref{comp-rem:turing-trace}).
+\end{itemize}
+
+Our categorical semantics \textit{unifies} these models. The functor $\FunctorC : \Atlas \to \Prog$ can be viewed as:
+\begin{itemize}
+\item A lambda term evaluator (via the CCC structure)
+\item A Turing machine executor (via the traced monoidal structure)
+\item A boundary orbit interpreter (the novel perspective of this document)
+\end{itemize}
+
+All three are facets of the same mathematical object. The Computational Cosmos does not choose between lambda calculus and Turing machines---it reveals their common categorical essence.
+
+\subsection{The Central Results}
+
+This document establishes four main theorems:
+
+\begin{enumerate}
+\item \textbf{Theorem~\ref{comp-thm:atlas-category}}: $\Atlas$ is a well-defined category with exactly $\OrbitCount = 513$ objects. The morphism count and composition laws are determined by automorphism structure.
+
+\item \textbf{Theorem~\ref{comp-thm:functor-faithful}}: The computational functor $\FunctorC : \Atlas \to \Prog$ is faithful (injective on morphisms), meaning distinct geometric transformations produce distinct computational effects. This ensures the boundary structure is \textit{computationally observable}.
+
+\item \textbf{Theorem~\ref{comp-thm:pipeline-natural}}: The Lift-Resonate-Crush pipeline from Document 3 is a natural transformation
+\[
+\lambda \circ \kappa : \FunctorC \natrans \id_{\Atlas}
+\]
+This proves the pipeline is not an ad hoc construction but a categorical necessity.
+
+\item \textbf{Theorem~\ref{comp-thm:normal-form}}: Every orbit has a unique canonical representative under a normal form algorithm. This ensures decidability: orbit membership is computable.
+\end{enumerate}
+
+Together, these results establish that computation in the Computational Cosmos is \textit{categorical}, \textit{faithful}, \textit{natural}, and \textit{decidable}.
+
+\subsection{The Pipeline as Natural Transformation}
+
+One of the most surprising results is the categorical characterization of the Lift-Resonate-Crush pipeline. In Document 3, we introduced:
+\begin{itemize}
+\item $\lift$: Boundary $\to$ Griess algebra (lifting to $\Griess$)
+\item Resonance: $\Res = \mathbb{Z}/96\mathbb{Z}$ modular arithmetic
+\item $\crush$: Griess algebra $\to$ Boundary (crushing back down)
+\end{itemize}
+
+This appeared as a computational procedure. But it has categorical meaning: it is a natural transformation from the computational functor to the identity.
+
+In categorical terms:
+\begin{itemize}
+\item The functor $\FunctorC : \Atlas \to \Prog$ interprets orbits as program states
+\item The identity functor $\id_{\Atlas} : \Atlas \to \Atlas$ keeps orbits as geometric objects
+\item The pipeline $\lift \circ \kappa$ connects them: it takes a computational state, lifts it to the Griess algebra, performs resonance operations, and crushes it back to a geometric orbit
+\end{itemize}
+
+The naturality condition ensures this transformation is \textit{uniform across all orbits}. We do not need a separate algorithm for each orbit---the categorical structure guarantees universality.
+
+\subsection{Griess Algebra and Document 7}
+
+The Griess algebra $\Griess$ (of dimension $\GriessSize = 196{,}884$) plays a crucial role as the \textit{computational workspace}. While Document 7 will develop the operators $L$, $R$, $\kappa$ in full detail, we require them here for the pipeline construction.
+
+The key insight is that the Griess algebra is the Monster representation:
+\[
+\Griess = V^{\natural} \quad \text{(the Moonshine Module)}
+\]
+
+The Monster acts on $\Griess$, and this action provides the ``lift'' from the finite boundary (dimension $\BoundarySize = 12{,}288$) to the much larger Griess space. Computation in $\Griess$ has access to Monster symmetries, which are then ``crushed'' back to boundary orbits.
+
+The dimensional relationship:
+\[
+\HolographicFormula
+\]
+(the holographic formula from Document 9) shows that $\Griess$ decomposes as 16 copies of the boundary plus a 276-dimensional correction term. This $16:1$ ratio is the computational ``budget''---we have 16 times as much working space in the Griess algebra as in the boundary.
+
+\subsection{Roadmap to This Document}
+
+The document is structured as follows:
+
+\textbf{Section~\ref{comp-sec:category-atlas}}: We define the category $\Atlas$ formally. Objects are the 513 orbits from Document 2. Morphisms are automorphism-equivariant maps. We prove composition laws, identity existence, and associativity. The connection to boundary structure is made explicit.
+
+\textbf{Section~\ref{comp-sec:category-prog}}: We define the category $\Prog$ of program states. Objects are computational configurations. Morphisms are state transitions. We introduce the terminal object (halting state) and prove $\Prog$ is a Cartesian closed category, connecting to lambda calculus.
+
+\textbf{Section~\ref{comp-sec:functor}}: This is the heart of the document. We construct the functor $\FunctorC : \Atlas \to \Prog$ and prove it is faithful. We establish the universal property: $\FunctorC$ is the unique functor preserving orbit structure. We show how the 513 orbits map to computational equivalence classes.
+
+\textbf{Section~\ref{comp-sec:pipeline}}: We analyze the Lift-Resonate-Crush pipeline as a natural transformation. Commutative diagrams show how lifting to the Griess algebra, performing resonance operations, and crushing back to orbits forms a coherent categorical process. The connection to Document 7's operators is established.
+
+\textbf{Section~\ref{comp-sec:normal-forms}}: We prove the Normal Form Theorem: every orbit has a unique canonical representative. An algorithm is given to compute normal forms. This establishes decidability of orbit membership and provides a foundation for computational implementation.
+
+\textbf{Appendix~\ref{comp-sec:appendix}}: Formal proofs of functorial properties, coherence conditions, and the detailed verification that $\FunctorC$ preserves composition.
+
+\subsection{Prerequisites and Notation}
+
+This document assumes familiarity with:
+\begin{itemize}
+\item \textbf{Document 1}: Cell, coordinate, and triality definitions
+\item \textbf{Document 2}: The boundary $\Torus$, orbits, automorphisms
+\item \textbf{Document 3}: Resonance system $\Res$, mirror pairings
+\item \textbf{Document 4}: Triality envelope $\TrialityEnv$ as 2-category
+\end{itemize}
+
+We use the following notation:
+\begin{itemize}
+\item $\Atlas$: Category of orbits
+\item $\Prog$: Category of program states
+\item $\FunctorC$: Computational functor $\Atlas \to \Prog$
+\item $\Ob(\mathcal{C})$: Objects of category $\mathcal{C}$
+\item $\Mor(\mathcal{C})$: Morphisms of category $\mathcal{C}$
+\item $\Hom(A, B)$: Morphisms from object $A$ to object $B$
+\item $f \circ g$: Composition of morphisms
+\item $\id_A$: Identity morphism on object $A$
+\item $\natrans$: Natural transformation
+\end{itemize}
+
+Cross-references to earlier documents use the prefix system: \texttt{prim-}, \texttt{bnd-}, \texttt{res-}, \texttt{tri-}.
+
+\subsection{The Computational Perspective}
+
+Traditional category theory is often presented as abstract nonsense---diagrams that commute, universal properties that characterize objects ``up to isomorphism,'' existential statements without explicit constructions. This document takes a different approach: \textit{computational category theory}.
+
+Every definition is computable:
+\begin{itemize}
+\item Objects in $\Atlas$ are explicit orbit representatives (512-dimensional vectors)
+\item Morphisms are computed via automorphism conjugation
+\item Functor $\FunctorC$ is implemented as an algorithm
+\item Natural transformations are executable pipelines
+\end{itemize}
+
+We provide \textit{witnesses} for all existential claims. When we say ``there exists a morphism $f : A \to B$,'' we construct $f$ explicitly. When we claim a diagram commutes, we verify commutativity by computation.
+
+This is category theory for the computer, not the seminar room. The Computational Cosmos is \textit{computable}.
+
+\subsection{Summary}
+
+Computation is morphism. The functor $\FunctorC : \Atlas \to \Prog$ interprets the 513 geometric orbits of the boundary as computational equivalence classes. The Lift-Resonate-Crush pipeline is a natural transformation, connecting computation to geometry via the Griess algebra.
+
+This is not analogy---it is mathematical precision. The following sections make this precise.
+
+Let us begin.

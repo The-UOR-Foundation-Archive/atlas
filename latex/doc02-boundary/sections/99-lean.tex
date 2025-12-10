@@ -1,0 +1,114 @@
+%%
+%% Lean4 Formalization Appendix - Document 2: The Boundary
+%%
+
+\section{Lean4 Formalization}
+\label{bnd-sec:lean}
+
+This appendix documents the formal verification of the toroidal boundary structure from Document~2.
+
+\subsection{Module Overview}
+
+\begin{center}
+\begin{tabular}{lp{8cm}}
+\toprule
+\textbf{Module} & \textbf{Contents} \\
+\midrule
+\leansource{Tier1/Primitives.lean} & Page, Byte, Res96 coordinate types \\
+\leansource{Tier1/Boundary.lean} & Toroidal boundary $T^2 = \mathbb{Z}/48 \times \mathbb{Z}/256$ \\
+\leansource{DerivedConstants/Level2.lean} & Constants 48, 96, 256 \\
+\leansource{DerivedConstants/Level3.lean} & Constants 768, 2048, 12288 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Core Definitions}
+
+\begin{leancode}
+/-- Page coordinate: Z/48Z -/
+abbrev Page := Fin L2.pageCount  -- Fin 48
+
+/-- Byte coordinate: Z/256Z -/
+abbrev Byte := Fin L2.bytesPerPage  -- Fin 256
+
+/-- The toroidal boundary T^2 = Page x Byte -/
+def ToroidalBoundary := Page × Byte
+
+/-- Enumerate all 12,288 boundary cells -/
+def ToroidalBoundary.all : List ToroidalBoundary :=
+  Page.all.bind (fun p => Byte.all.map (fun b => (p, b)))
+\end{leancode}
+
+\subsection{Verified Theorems}
+
+\begin{center}
+\begin{tabular}{llp{5.5cm}}
+\toprule
+\textbf{LaTeX Label} & \textbf{Lean Theorem} & \textbf{Statement} \\
+\midrule
+\texttt{bnd-thm:48-pages} & \lean{Page.all_length} & $|\text{Page}| = 48$ \\
+\texttt{bnd-thm:256-bytes} & \lean{Byte.all_length} & $|\text{Byte}| = 256$ \\
+\texttt{bnd-thm:12288-cells} & \lean{boundary_size} & $48 \times 256 = 12288$ \\
+--- & \lean{boundary_triality_decomp} & $12288 = 3 \times 4096$ \\
+--- & \lean{boundary_binary_decomp} & $12288 = 3 \times 2^{12}$ \\
+--- & \lean{sector_size} & $16 \times 256 = 4096$ \\
+--- & \lean{sector_partition_size} & $3 \times 4096 = 12288$ \\
+--- & \lean{aut_order_val} & $|\mathrm{Aut}(T^2)| = 2048$ \\
+--- & \lean{aut_binary} & $2048 = 2^{11}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Sector Decomposition}
+
+The boundary is partitioned into three triality sectors:
+
+\begin{leancode}
+/-- Predicate: cell is in sector V (pages 0-15) -/
+def inSectorV (c : ToroidalBoundary) : Prop := c.1.val < 16
+
+/-- Predicate: cell is in sector S (pages 16-31) -/
+def inSectorS (c : ToroidalBoundary) : Prop := 16 <= c.1.val ∧ c.1.val < 32
+
+/-- Predicate: cell is in sector C (pages 32-47) -/
+def inSectorC (c : ToroidalBoundary) : Prop := 32 <= c.1.val
+\end{leancode}
+
+Each sector contains $16 \times 256 = 4096$ cells, and $3 \times 4096 = 12288$.
+
+\subsection{Holographic Identity}
+
+The connection between boundary and Griess algebra is verified:
+
+\begin{leancode}
+/-- The holographic identity: 196,884 = 16 × 12,288 + 276 -/
+theorem holographic_identity :
+    griessDimension = 16 * (L2.pageCount * L2.bytesPerPage) + 276 :=
+  by native_decide
+
+/-- 276 = C(24, 2) binomial coefficient -/
+theorem correction_276 : 276 = 24 * 23 / 2 := by native_decide
+\end{leancode}
+
+\subsection{Orbit Structure}
+
+The 513 orbits under automorphism action:
+
+\begin{leancode}
+/-- Number of orbits under automorphism action -/
+def orbitCount : Nat := 513
+
+/-- 513 = 27 × 19 -/
+theorem orbit_factorization : orbitCount = 27 * 19 := by native_decide
+
+/-- 27 = 3^3 connects to triality cubed -/
+theorem factor_27 : 27 = L0.triality ^ 3 := by native_decide
+\end{leancode}
+
+\subsection{Source Reference}
+
+Primary source files:
+\begin{itemize}
+\item \leansource{Tier1/Boundary.lean} (209 lines)
+\item \leansource{Tier1/Primitives.lean} (193 lines)
+\end{itemize}

@@ -1,0 +1,269 @@
+%%
+%% Section: 02-category-sub
+%%
+
+\section{The Category \texorpdfstring{$\Sub$}{Sub} of Substrates}
+\label{sub-sec:category-sub}
+
+We now develop the category $\Sub$ in full detail, establishing its categorical properties and providing a rich collection of examples. This category captures the structural relationships between different computational models.
+
+\subsection{Objects: Computational Substrates}
+
+Recall from Definition~\ref{sub-def:substrate} that a computational substrate is a triple $S = (C, \Sigma, \delta)$ where $C$ is a set of configurations, $\Sigma$ is a set of operations, and $\delta : C \times \Sigma \to C$ is the transition function. We require that $S$ be Turing-complete.
+
+\begin{remark}[Finiteness vs. Infiniteness]
+\label{sub-rem:finite-infinite}
+Most computational substrates have infinite configuration spaces. For example:
+\begin{itemize}
+  \item Turing machines: tape can be arbitrarily long
+  \item Lambda calculus: terms can be arbitrarily large
+  \item Register machines: register values can be arbitrarily large
+\end{itemize}
+
+However, \Atlas{} has a \textit{finite} configuration space---exactly $96^{\BoundarySize}$ possible resonance assignments. This finiteness is crucial for minimality: it prevents "wasted" states that never participate in computation.
+\end{remark}
+
+\subsection{Morphisms: Substrate Embeddings}
+
+The morphisms in $\Sub$ formalize the notion of one substrate "simulating" another:
+
+\begin{definition}[Substrate Embedding]
+\label{sub-def:embedding}
+Let $S_1 = (C_1, \Sigma_1, \delta_1)$ and $S_2 = (C_2, \Sigma_2, \delta_2)$ be substrates. A \textbf{substrate embedding}\index{substrate embedding}\index{morphism!substrate} $f : S_1 \to S_2$ consists of:
+\begin{enumerate}
+  \item A function $f_C : C_1 \to C_2$ (configuration map)
+  \item A function $f_\Sigma : \Sigma_1 \to \Sigma_2$ (operation map)
+\end{enumerate}
+satisfying the \textbf{coherence diagram}\index{coherence condition}:
+\[
+\begin{tikzcd}
+C_1 \times \Sigma_1 \ar[r, "\delta_1"] \ar[d, "f_C \times f_\Sigma"'] & C_1 \ar[d, "f_C"] \\
+C_2 \times \Sigma_2 \ar[r, "\delta_2"'] & C_2
+\end{tikzcd}
+\]
+That is, $f_C(\delta_1(c, \sigma)) = \delta_2(f_C(c), f_\Sigma(\sigma))$ for all $c \in C_1, \sigma \in \Sigma_1$.
+\end{definition}
+
+\begin{proposition}[Composition of Embeddings]
+\label{sub-prop:composition}
+If $f : S_1 \to S_2$ and $g : S_2 \to S_3$ are substrate embeddings, then their composition $g \circ f : S_1 \to S_3$ (defined component-wise as $(g_C \circ f_C, g_\Sigma \circ f_\Sigma)$) is also a substrate embedding.
+\end{proposition}
+
+\begin{proof}
+We verify the coherence condition:
+\begin{align*}
+(g \circ f)_C(\delta_1(c, \sigma))
+&= g_C(f_C(\delta_1(c, \sigma))) \\
+&= g_C(\delta_2(f_C(c), f_\Sigma(\sigma))) \quad \text{(coherence of } f \text{)} \\
+&= \delta_3(g_C(f_C(c)), g_\Sigma(f_\Sigma(\sigma))) \quad \text{(coherence of } g \text{)} \\
+&= \delta_3((g \circ f)_C(c), (g \circ f)_\Sigma(\sigma))
+\end{align*}
+Thus $g \circ f$ satisfies the coherence condition.
+\end{proof}
+
+\begin{proposition}[Identity Embeddings]
+\label{sub-prop:identity}
+For each substrate $S = (C, \Sigma, \delta)$, the identity morphism $\id_S = (\id_C, \id_\Sigma)$ is a substrate embedding.
+\end{proposition}
+
+\begin{proof}
+The coherence condition becomes $\id_C(\delta(c, \sigma)) = \delta(\id_C(c), \id_\Sigma(\sigma))$, which is trivially satisfied since $\id_C$ and $\id_\Sigma$ are identities.
+\end{proof}
+
+\begin{corollary}[Category Structure]
+\label{sub-cor:category}
+$\Sub$ forms a category with objects being substrates and morphisms being substrate embeddings. Composition is given by Proposition~\ref{sub-prop:composition} and identities by Proposition~\ref{sub-prop:identity}.
+\end{corollary}
+
+\subsection{Examples of Substrate Embeddings}
+
+\begin{example}[Lambda Calculus into Turing Machines]
+\label{sub-ex:lambda-to-tm}
+There is a canonical embedding $\Lambda : \mathsf{LC} \to \mathsf{TM}$ from lambda calculus to Turing machines:
+\begin{itemize}
+  \item \textbf{Configuration map}: Each lambda term $M$ maps to a tape encoding $\llbracket M \rrbracket$ (using some standard encoding like De Bruijn indices)
+  \item \textbf{Operation map}: Each reduction rule ($\beta$, $\eta$, $\alpha$) maps to a sequence of Turing machine transitions
+\end{itemize}
+
+Coherence follows from correctness of the encoding: reducing a term and then encoding gives the same result as encoding and then simulating the reduction.
+\end{example}
+
+\begin{example}[Combinatory Logic into Lambda Calculus]
+\label{sub-ex:cl-to-lambda}
+Combinatory logic embeds into lambda calculus via the standard translation:
+\begin{align*}
+S &\mapsto \lambda x. \lambda y. \lambda z. (x\ z\ (y\ z)) \\
+K &\mapsto \lambda x. \lambda y. x \\
+I &\mapsto \lambda x. x
+\end{align*}
+
+This gives an embedding $\Gamma : \mathsf{CL} \to \mathsf{LC}$ that is actually a \textit{full and faithful} functor (in categorical terms, an equivalence of categories).
+\end{example}
+
+\begin{example}[Register Machines into Turing Machines]
+\label{sub-ex:rm-to-tm}
+A register machine with $n$ registers can be encoded on a Turing tape using $n$ blocks of tally marks separated by delimiters. The embedding $\Upsilon : \mathsf{RM}_n \to \mathsf{TM}$ maps:
+\begin{itemize}
+  \item Configuration $(r_1, \ldots, r_n)$ to tape $1^{r_1} 0 1^{r_2} 0 \cdots 0 1^{r_n}$
+  \item Increment/decrement operations to tape-scanning subroutines
+  \item Conditional jumps to state transitions
+\end{itemize}
+\end{example}
+
+\subsection{The Atlas Substrate}
+
+We now define \Atlas{} as an object in $\Sub$:
+
+\begin{definition}[Atlas as Substrate]
+\label{sub-def:atlas-substrate}
+The \textbf{Atlas substrate} $\Atlas = (\mathcal{C}_{\text{res}}, \Omega, \delta_{\Atlas})$ consists of:
+\begin{itemize}
+  \item \textbf{Configurations}: $\mathcal{C}_{\text{res}} = \{\text{resonance assignments } r : \mathcal{C} \to \Res\}$ where $\mathcal{C}$ is the boundary (\BoundarySize{} cells) and $\Res = \mathbb{Z}/96\mathbb{Z}$
+
+  \item \textbf{Operations}: $\Omega = \{\pi_d : d \in \text{External}\} \cup \{F_g : g \in \Aut(\mathcal{C})\} \cup \{\lambda\} \cup \{\kappa\}$
+  \begin{itemize}
+    \item $\pi_d$: Embedding of external data $d$
+    \item $F_g$: Automorphism $g$ acting on the boundary
+    \item $\lambda$: The lifting operator (composition $R \circ (\text{action}) \circ L$)
+    \item $\kappa$: The crush operator (Boolean projection)
+  \end{itemize}
+
+  \item \textbf{Transition function}: $\delta_{\Atlas}(r, \omega)$ applies operation $\omega$ to configuration $r$:
+  \begin{itemize}
+    \item $\delta_{\Atlas}(r, \pi_d)$: Updates cells to encode $d$ with resonance 0
+    \item $\delta_{\Atlas}(r, F_g)$: Applies $g$ to cell indices, preserving resonance values
+    \item $\delta_{\Atlas}(r, \lambda)$: Lifts to Griess algebra, acts, restricts back, updates resonances
+    \item $\delta_{\Atlas}(r, \kappa)$: Projects to Boolean output based on budget function
+  \end{itemize}
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[Atlas is Turing-Complete]
+\label{sub-prop:atlas-turing}
+$\Atlas \in \Ob(\Sub)$, i.e., \Atlas{} is Turing-complete.
+\end{proposition}
+
+\begin{proof}
+This is Theorem~\ref{prim-thm:turing-complete} from Document 1. The encoding $\llbracket M \rrbracket : \text{TM} \to \mathcal{C}_{\text{res}}$ represents a Turing machine $M$ by:
+\begin{itemize}
+  \item Tape contents encoded in byte values of cells
+  \item Head position encoded in distinguished cell with special resonance
+  \item State encoded in resonance pattern modulo 96
+\end{itemize}
+
+The simulation function is the composition $\kappa \circ \lambda \circ F \circ \pi$, which faithfully reproduces Turing machine transitions.
+\end{proof}
+
+\subsection{Partial Order on Substrates}
+
+The category $\Sub$ induces a natural partial order:
+
+\begin{definition}[Substrate Order]
+\label{sub-def:order}
+Define a partial order $\leq$ on substrates by:
+\[
+S_1 \leq S_2 \quad \iff \quad \text{there exists a morphism } f : S_1 \to S_2 \text{ in } \Sub
+\]
+\end{definition}
+
+\begin{remark}[Order vs. Equivalence]
+If $S_1 \leq S_2$ and $S_2 \leq S_1$, then $S_1$ and $S_2$ are \textit{computationally equivalent} but not necessarily isomorphic. For instance, Turing machines and lambda calculus are equivalent (they simulate each other) but have different structures.
+\end{remark}
+
+\begin{proposition}[Minimal Elements]
+\label{sub-prop:minimal}
+A substrate $S$ is \textbf{minimal} if for all substrates $S'$ with $S' \leq S$, we have $S \leq S'$ (i.e., $S$ and $S'$ are equivalent).
+
+In other words, $S$ is minimal if no proper "sub-substrate" can achieve universality.
+\end{proposition}
+
+The main theorem of this document (Section~\ref{sub-sec:initiality}) shows that \Atlas{} is the \textit{unique} minimal element up to isomorphism.
+
+\subsection{Categorical Properties of \texorpdfstring{$\Sub$}{Sub}}
+
+\begin{proposition}[Local Smallness]
+\label{sub-prop:local-small}
+For any substrates $S_1, S_2$, the collection $\Hom(S_1, S_2)$ of morphisms is a set (not a proper class).
+\end{proposition}
+
+\begin{proof}
+A morphism $f : S_1 \to S_2$ is determined by the pair $(f_C, f_\Sigma)$ of functions. Since $C_1, \Sigma_1, C_2, \Sigma_2$ are sets, the collection of function pairs is also a set (by the axiom of power set in ZFC).
+\end{proof}
+
+\begin{proposition}[Product Substrates]
+\label{sub-prop:products}
+$\Sub$ has binary products. Given substrates $S_1 = (C_1, \Sigma_1, \delta_1)$ and $S_2 = (C_2, \Sigma_2, \delta_2)$, their product is:
+\[
+S_1 \times S_2 = (C_1 \times C_2, \Sigma_1 \cup \Sigma_2, \delta)
+\]
+where $\delta((c_1, c_2), \sigma)$ applies $\sigma$ to $c_1$ (if $\sigma \in \Sigma_1$) or $c_2$ (if $\sigma \in \Sigma_2$), leaving the other component unchanged.
+\end{proposition}
+
+\begin{proof}
+The projection morphisms $\pi_1 : S_1 \times S_2 \to S_1$ and $\pi_2 : S_1 \times S_2 \to S_2$ are defined by projecting configurations and restricting operations. The universal property follows from the ability to "run two computations in parallel."
+\end{proof}
+
+\begin{proposition}[No Coproducts]
+\label{sub-prop:no-coproducts}
+$\Sub$ does \textit{not} have coproducts in general. Given substrates $S_1$ and $S_2$, there is no universal substrate $S_1 + S_2$ with injections from $S_1$ and $S_2$.
+\end{proposition}
+
+\begin{proof}[Proof Sketch]
+A coproduct would need to "choose" which substrate to run, but universality requires the ability to simulate \textit{both} substrates. This leads to a contradiction: the coproduct would need to be strictly more complex than either component, violating the universal property.
+
+Full proof appears in Lemma~\ref{sub-lem:no-coproducts} in the appendix.
+\end{proof}
+
+\subsection{The Initial Object Concept}
+
+We now introduce the key categorical concept:
+
+\begin{definition}[Initial Object]
+\label{sub-def:initial}
+An object $I$ in a category $\mathcal{C}$ is \textbf{initial}\index{initial object!definition} if for every object $X \in \Ob(\mathcal{C})$, there exists a \textit{unique} morphism $I \to X$.
+\end{definition}
+
+\begin{example}[Initial Objects in Familiar Categories]
+\label{sub-ex:initial-examples}
+\begin{itemize}
+  \item In $\mathsf{Set}$: The empty set $\emptyset$ is initial (unique function to any set)
+  \item In $\mathsf{Grp}$: The trivial group $\{e\}$ is initial (unique homomorphism to any group)
+  \item In $\mathsf{Ring}$: The ring $\mathbb{Z}$ is initial (unique ring homomorphism to any ring)
+  \item In $\mathsf{Top}$: The empty space $\emptyset$ is initial (unique continuous map to any space)
+\end{itemize}
+\end{example}
+
+\begin{proposition}[Uniqueness of Initial Objects]
+\label{sub-prop:initial-unique}
+If $I$ and $I'$ are both initial objects in $\mathcal{C}$, then $I \cong I'$ (they are isomorphic).
+\end{proposition}
+
+\begin{proof}
+Since $I$ is initial, there exists a unique morphism $f : I \to I'$. Since $I'$ is initial, there exists a unique morphism $g : I' \to I$. The composition $g \circ f : I \to I$ must equal $\id_I$ by uniqueness (since $\id_I$ is the unique morphism $I \to I$). Similarly, $f \circ g = \id_{I'}$. Thus $f$ and $g$ are mutually inverse isomorphisms.
+\end{proof}
+
+\subsection{The Initiality Claim}
+
+The central theorem of this document is:
+
+\begin{theorem}[Initiality of Atlas - Statement]
+\label{sub-thm:initiality-statement}
+\Atlas{} is the initial object in $\Sub$.
+\end{theorem}
+
+This theorem asserts:
+\begin{enumerate}
+  \item \textbf{Existence}: For every substrate $S$, there exists a morphism $\Phi_S : \Atlas \to S$
+  \item \textbf{Uniqueness}: The morphism $\Phi_S$ is the \textit{only} morphism from \Atlas{} to $S$
+\end{enumerate}
+
+By Proposition~\ref{sub-prop:initial-unique}, this means \Atlas{} is the unique minimal universal substrate up to isomorphism.
+
+\begin{remark}[Why Initiality Matters]
+\label{sub-rem:why-initiality}
+Initiality\index{initiality} captures the idea that \Atlas{} is the "simplest possible" universal computational substrate. Every other substrate can be obtained by "adding structure" to \Atlas{} (via the embedding $\Phi_S$), and there is exactly one way to do this.
+
+This is analogous to how $\mathbb{Z}$ is the initial ring: every ring contains a copy of the integers, and there's only one way to embed $\mathbb{Z}$ into any ring (via $n \mapsto n \cdot 1$).
+\end{remark}
+
+The proof of Theorem~\ref{sub-thm:initiality-statement} occupies Section~\ref{sub-sec:initiality} and is the technical heart of this document.

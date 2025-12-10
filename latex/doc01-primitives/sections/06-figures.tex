@@ -1,0 +1,172 @@
+%%
+%% Section 6: Figures
+%%
+
+\section{Figures}
+\label{prim-sec:figures}
+
+This section provides visual representations of key structures in the Computational Cosmos primitives.
+
+\subsection{The Y-Diagram for Monster Presentation}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.5]
+  % Central node
+  \node[circle,fill=black,inner sep=2pt,label=above:{$a$}] (a) at (0,0) {};
+
+  % First arm (length 4) - upward right
+  \node[circle,fill=black,inner sep=1.5pt,label=right:{$b_1$}] (b1) at (1,0.5) {};
+  \node[circle,fill=black,inner sep=1.5pt,label=right:{$b_2$}] (b2) at (2,1.0) {};
+  \node[circle,fill=black,inner sep=1.5pt,label=right:{$b_3$}] (b3) at (3,1.5) {};
+  \node[circle,fill=black,inner sep=1.5pt,label=right:{$b_4$}] (b4) at (4,2.0) {};
+
+  % Second arm (length 4) - upward left
+  \node[circle,fill=black,inner sep=1.5pt,label=left:{$c_1$}] (c1) at (-1,0.5) {};
+  \node[circle,fill=black,inner sep=1.5pt,label=left:{$c_2$}] (c2) at (-2,1.0) {};
+  \node[circle,fill=black,inner sep=1.5pt,label=left:{$c_3$}] (c3) at (-3,1.5) {};
+  \node[circle,fill=black,inner sep=1.5pt,label=left:{$c_4$}] (c4) at (-4,2.0) {};
+
+  % Third arm (length 3) - downward
+  \node[circle,fill=black,inner sep=1.5pt,label=below:{$d_1$}] (d1) at (0,-1) {};
+  \node[circle,fill=black,inner sep=1.5pt,label=below:{$d_2$}] (d2) at (0,-2) {};
+  \node[circle,fill=black,inner sep=1.5pt,label=below:{$d_3$}] (d3) at (0,-3) {};
+
+  % Edges
+  \draw[thick] (a) -- (b1) -- (b2) -- (b3) -- (b4);
+  \draw[thick] (a) -- (c1) -- (c2) -- (c3) -- (c4);
+  \draw[thick] (a) -- (d1) -- (d2) -- (d3);
+
+  % Labels for arm lengths
+  \node at (4.5,1) {Arm 1: length 4};
+  \node at (-4.5,1) {Arm 2: length 4};
+  \node at (1,-3) {Arm 3: length 3};
+
+  % Spider relator path (highlighted)
+  \draw[red,very thick,->] (a) to[bend left=15] (b1);
+  \draw[red,very thick,->] (b1) to[bend left=15] (c1);
+  \draw[red,very thick,->] (c1) to[bend left=15] (a);
+\end{tikzpicture}
+\caption{The Y-diagram presentation of the Monster group with 12 generators arranged in arms of length $4, 4, 3$ from central vertex $a$. The Spider Relator $(ab_1c_1ab_2c_2ab_3c_3)^{10} = 1$ follows the path highlighted in red.}
+\label{prim-fig:y-diagram}
+\end{figure}
+
+The Y-diagram provides a finite presentation of the infinite Coxeter group that collapses to the Monster $\Monster$ via the Spider Relator. The exponent 10 in the relator is uniquely determined by triality holonomy constraints (Theorem~\ref{prim-thm:spider-relator}).
+
+\subsection{Triality Structure of \texorpdfstring{$\Spin(8)$}{Spin(8)}}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=2]
+  % Three representations as nodes
+  \node[draw,circle,minimum size=1.2cm,fill=blue!20] (V) at (0,2) {$8_v$};
+  \node[draw,circle,minimum size=1.2cm,fill=green!20] (S) at (-1.5,0) {$8_s$};
+  \node[draw,circle,minimum size=1.2cm,fill=red!20] (C) at (1.5,0) {$8_c$};
+
+  % S_3 action arrows
+  \draw[->,thick,bend left=15] (V) to node[midway,left] {$(12)$} (S);
+  \draw[->,thick,bend left=15] (S) to node[midway,below] {$(23)$} (C);
+  \draw[->,thick,bend left=15] (C) to node[midway,right] {$(13)$} (V);
+
+  \draw[->,thick,bend right=15] (S) to node[midway,right] {$(12)$} (V);
+  \draw[->,thick,bend right=15] (C) to node[midway,above] {$(23)$} (S);
+  \draw[->,thick,bend right=15] (V) to node[midway,left] {$(13)$} (C);
+
+  % Labels
+  \node at (0,2.8) {\textbf{Vector}};
+  \node at (-1.5,-0.8) {\textbf{Spinor}};
+  \node at (1.5,-0.8) {\textbf{Co-spinor}};
+
+  % Central label
+  \node at (0,0.7) {$S_3$ action};
+\end{tikzpicture}
+\caption{The three 8-dimensional irreducible representations of $\Spin(8)$ permuted by the outer automorphism group $S_3$. This triality structure is unique to $D_4$ among simple Lie algebras.}
+\label{prim-fig:triality}
+\end{figure}
+
+The $S_3$ action on $\{8_v, 8_s, 8_c\}$ generates the tripartite structure of the boundary (Definition~\ref{prim-def:triality-index}) and provides the foundation for the Triality Envelope (Document 4).
+
+\subsection{The Klein Four-Group Window}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.5]
+  % Grid for first page
+  \draw[step=0.5,gray,very thin] (0,0) grid (2,2);
+
+  % Highlight four cells
+  \node[circle,fill=blue!40,inner sep=3pt,label=below left:{$(0,0)$}] at (0,0) {};
+  \node[circle,fill=blue!40,inner sep=3pt,label=below right:{$(0,1)$}] at (0.5,0) {};
+  \node[circle,fill=red!40,inner sep=3pt,label=above left:{$(48,0) \equiv (0,0)$}] at (0,2) {};
+  \node[circle,fill=red!40,inner sep=3pt,label=above right:{$(49,0) \equiv (1,0)$}] at (0.5,2) {};
+
+  % Page wraparound visualization
+  \draw[thick,dashed,blue] (0,0) to[bend left=30] node[midway,left] {page wrap} (0,2);
+  \draw[thick,dashed,red] (0.5,0) to[bend right=30] node[midway,right] {page wrap} (0.5,2);
+
+  % Labels
+  \node at (1,-0.5) {Page 0 (bytes 0, 1)};
+  \node at (1,2.5) {Page 48 $\equiv$ Page 0};
+
+  % Klein four-group table
+  \begin{scope}[shift={(3.5,0.5)}]
+    \node at (0,1.5) {\textbf{Klein Group $V_4$}};
+    \draw (0,0) rectangle (2,1);
+    \node at (0.15,0.8) {$e$};
+    \node at (0.65,0.8) {$a$};
+    \node at (1.15,0.8) {$b$};
+    \node at (1.65,0.8) {$ab$};
+    \node at (0.15,0.4) {$(0,0)$};
+    \node at (0.65,0.4) {$(0,1)$};
+    \node at (1.15,0.4) {$(1,0)$};
+    \node at (1.65,0.4) {$(1,1)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The Klein four-group $V_4 = \mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$ emerges from cells at coordinates $(0,0), (0,1), (1,0), (1,1)$ with page wraparound. This provides the rare homomorphism to the Monster.}
+\label{prim-fig:klein}
+\end{figure}
+
+The four cells forming $V_4$ have special significance: they are fixed by certain automorphisms and provide the computational terminals for the boundary (see Section~\ref{prim-sec:relations}).
+
+\subsection{The Necessity Hierarchy}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  level/.style={sibling distance=60mm/#1},
+  edge from parent/.style={draw,thick},
+  every node/.style={draw,rectangle,rounded corners,minimum width=1.5cm,minimum height=0.7cm,align=center,font=\small}
+]
+\node[fill=yellow!30] {Level 0\\$3, 8$}
+  child {node[fill=orange!30] {Level 1\\$24 = 3 \times 8$}
+    child {node[fill=green!30] {Level 2\\$48, 96, 256$}
+      child {node[fill=blue!30] {Level 3\\$768, 2048, 12288$}
+        child {node[fill=purple!30] {Level 4\\$513 = 27 \times 19$}}
+      }
+    }
+  };
+
+% Annotations
+\node[draw=none,fill=none,align=left,font=\footnotesize] at (7,0) {
+  \textbf{Level 0:} Axiomatic\\
+  $3$ = triality arity\\
+  $8$ = octonionic dim\\[0.3em]
+  \textbf{Level 1:} Derived\\
+  $24$ = central charge\\[0.3em]
+  \textbf{Level 2:} Binary coupling\\
+  $48 = 2 \times 24$\\
+  $96 = 4 \times 24$\\
+  $256 = 2^8$\\[0.3em]
+  \textbf{Level 3:} Composite\\
+  $768 = 3 \times 256$\\
+  $2048 = 2^{11}$\\
+  $12288 = 48 \times 256$\\[0.3em]
+  \textbf{Level 4:} Orbit structures\\
+  $513 = 3^3 \times 19$
+};
+\end{tikzpicture}
+\caption{The necessity hierarchy showing how primitive constants emerge level by level from the axiomatic triality ($3$) and octonionic dimension ($8$). Each level derives necessarily from the previous, with no arbitrary choices.}
+\label{prim-fig:hierarchy}
+\end{figure}
+
+This hierarchy demonstrates the central thesis: the primitive constants are not arbitrary but emerge from pure necessity (Principle~\ref{prim-prin:necessity}). Starting from $3$ and $8$, every subsequent number is uniquely determined by minimality and universality constraints.

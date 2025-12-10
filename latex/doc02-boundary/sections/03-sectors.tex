@@ -1,0 +1,219 @@
+%%
+%% Section 3: The Three Sectors
+%%
+
+\section{The Three Sectors}
+\label{bnd-sec:sectors}
+
+The boundary $\Torus$ is not homogeneous---it decomposes into three distinguished sectors under the action of $\Spin(8)$ triality\index{triality}. This section establishes the \textbf{Vector}\index{Vector sector}, \textbf{Spinor}\index{Spinor sector}, and \textbf{Co-spinor}\index{Co-spinor sector} sectors and their symmetries.
+
+\subsection{The Triality Decomposition}
+
+\begin{keydefinition}[Sector Decomposition]
+\label{bnd-def:sectors}
+The boundary decomposes into three equal sectors via the absolute cell index $\phi$ (Definition~\ref{bnd-def:phi}):
+\begin{align*}
+\SectorV &= \{ c \in \Torus : 0 \leq \phi(c) < 4096 \} \quad \text{(Vector sector)} \\
+\SectorS &= \{ c \in \Torus : 4096 \leq \phi(c) < 8192 \} \quad \text{(Spinor sector)} \\
+\SectorC &= \{ c \in \Torus : 8192 \leq \phi(c) < \BoundarySize \} \quad \text{(Co-spinor sector)}
+\end{align*}
+
+Each sector contains exactly $4096 = 2^{12}$\index{4096} cells, giving:
+\[
+\BoundarySize = 3 \times 4096 = 3 \times 2^{12}
+\]
+\end{keydefinition}
+
+This is precisely the decomposition defined abstractly in Document 1 via the triality index function \xrefdef{prim}{triality-index}.
+
+\begin{remark}[Connection to $\Spin(8)$]
+The three sectors correspond to the three irreducible 8-dimensional representations of $\Spin(8)$\index{Spin(8)}:
+\begin{itemize}
+  \item $\TrialV$: The vector representation (standard action on $\mathbb{R}^8$)
+  \item $\TrialS$: The spinor representation (half-spin)
+  \item $\TrialC$: The co-spinor representation (conjugate half-spin)
+\end{itemize}
+
+The outer automorphism group $\Out(\Spin(8)) \cong S_3$ permutes these three representations, giving rise to triality symmetry \cite{AdamsBarbaschVogan1992}.
+\end{remark}
+
+\subsection{Sector Boundaries in Page-Byte Coordinates}
+
+The sector boundaries have a natural interpretation in the page-byte coordinate system:
+
+\begin{proposition}[Sector Page Ranges]
+\label{bnd-prop:sector-pages}
+In page-byte coordinates, the three sectors occupy:
+\begin{align*}
+\SectorV &: \text{Pages } 0{-}15 \quad (\PageByte{0}{0} \text{ through } \PageByte{15}{255}) \\
+\SectorS &: \text{Pages } 16{-}31 \quad (\PageByte{16}{0} \text{ through } \PageByte{31}{255}) \\
+\SectorC &: \text{Pages } 32{-}47 \quad (\PageByte{32}{0} \text{ through } \PageByte{47}{255})
+\end{align*}
+\end{proposition}
+
+\begin{proof}
+Since $\phi(\PageByte{p}{b}) = p \times 256 + b$ (Definition~\ref{bnd-def:phi}), we compute the sector boundaries:
+
+\textbf{Vector sector:} $0 \leq p \times 256 + b < 4096$ holds when $0 \leq p < 16$ (since $16 \times 256 = 4096$).
+
+\textbf{Spinor sector:} $4096 \leq p \times 256 + b < 8192$ holds when $16 \leq p < 32$ (since $32 \times 256 = 8192$).
+
+\textbf{Co-spinor sector:} $8192 \leq p \times 256 + b < 12288$ holds when $32 \leq p < 48$ (since $48 \times 256 = 12288$).
+
+Thus each sector occupies exactly $16$ consecutive pages.
+\end{proof}
+
+\subsection{Sector Properties}
+
+Each sector has distinguished characteristics:
+
+\begin{definition}[Sector Representatives]
+\label{bnd-def:sector-reps}
+We define canonical \textbf{sector representatives}:
+\begin{itemize}
+  \item \textbf{Vector origin:} $v_0 = \PageByte{0}{0}$ with $\phi(v_0) = 0$
+  \item \textbf{Spinor origin:} $s_0 = \PageByte{16}{0}$ with $\phi(s_0) = 4096$
+  \item \textbf{Co-spinor origin:} $c_0 = \PageByte{32}{0}$ with $\phi(c_0) = 8192$
+\end{itemize}
+
+These are the first cells of each sector.
+\end{definition}
+
+\begin{example}[Cells in Each Sector]
+\label{bnd-ex:sector-cells}
+Consider the following cells:
+
+\begin{enumerate}
+  \item $c_1 = \PageByte{5}{127}$: Absolute index $\phi(c_1) = 5 \times 256 + 127 = 1407 < 4096$, so $c_1 \in \SectorV$.
+
+  \item $c_2 = \PageByte{20}{200}$: Absolute index $\phi(c_2) = 20 \times 256 + 200 = 5320$. Since $4096 \leq 5320 < 8192$, we have $c_2 \in \SectorS$.
+
+  \item $c_3 = \PageByte{40}{100}$: Absolute index $\phi(c_3) = 40 \times 256 + 100 = 10340$. Since $8192 \leq 10340 < 12288$, we have $c_3 \in \SectorC$.
+\end{enumerate}
+
+Each cell lies in exactly one sector, confirming the partition property.
+\end{example}
+
+\subsection{The Triality Action}
+
+The symmetric group $S_3$ acts on the three sectors by permutation:
+
+\begin{definition}[Triality Permutation]
+\label{bnd-def:triality-perm}
+The \textbf{triality permutation} $\sigma_3 \in S_3$ acts on sectors via:
+\[
+\sigma_3 : \SectorV \to \SectorS \to \SectorC \to \SectorV
+\]
+
+Explicitly, for a cell $c$ with absolute index $\phi(c)$, the triality action is:
+\[
+\phi(\sigma_3(c)) = (\phi(c) + 4096) \bmod \BoundarySize
+\]
+
+This cyclically rotates cells through the three sectors.
+\end{definition}
+
+\begin{theorem}[Triality Group Action]
+\label{bnd-thm:triality-action}
+The cyclic permutation $\sigma_3$ generates a group isomorphic to $\mathbb{Z}/3\mathbb{Z}$ acting freely on the boundary:
+\[
+\langle \sigma_3 \rangle \cong \mathbb{Z}/3\mathbb{Z}, \quad \sigma_3^3 = \id
+\]
+
+The full triality symmetry group $S_3$ acts on the boundary, with $S_3 = \langle \sigma_3, \tau \rangle$ where $\tau$ is the transposition swapping $\SectorS \leftrightarrow \SectorC$.
+\end{theorem}
+
+\begin{proof}
+The cyclic shift by $4096$ clearly has order $3$:
+\[
+\sigma_3^3(c) : \phi(c) \mapsto \phi(c) + 3 \times 4096 = \phi(c) + 12288 \equiv \phi(c) \pmod{12288}
+\]
+
+The transposition $\tau$ acts via:
+\[
+\tau(c) = \begin{cases}
+c & \text{if } c \in \SectorV \\
+c + 4096 & \text{if } c \in \SectorS \\
+c - 4096 & \text{if } c \in \SectorC
+\end{cases}
+\]
+
+This swaps the two spinor sectors while fixing the vector sector. Together with $\sigma_3$, this generates the full symmetric group $S_3$ of order $6$.
+\end{proof}
+
+\subsection{Inter-Sector Morphisms}
+
+The automorphism group $\Aut(\Torus)$ (to be defined in Section~\ref{bnd-sec:automorphisms}) acts on sectors in a specific way:
+
+\begin{proposition}[Automorphisms Preserve Sectors]
+\label{bnd-prop:aut-preserve-sectors}
+The automorphism group $\Aut(\Torus)$ preserves each sector individually:
+\[
+g(\SectorV) = \SectorV, \quad g(\SectorS) = \SectorS, \quad g(\SectorC) = \SectorC \quad \forall g \in \Aut(\Torus)
+\]
+
+That is, automorphisms act \textit{within} sectors, not between them.
+\end{proposition}
+
+\begin{proof}
+The automorphisms of $\Torus$ are generated by page rotations and byte shifts (Section~\ref{bnd-sec:automorphisms}). These preserve the page-byte structure and thus the absolute index modulo sector size.
+
+Explicitly: if $g$ is a page rotation by $\delta_p$ pages and byte shift by $\delta_b$ bytes, then:
+\[
+\phi(g(c)) = ((p + \delta_p) \bmod 48) \times 256 + ((b + \delta_b) \bmod 256)
+\]
+
+The sector of $c$ is determined by $\floor{\phi(c) / 4096}$. Since page rotations preserve the division into 16-page blocks (Proposition~\ref{bnd-prop:sector-pages}), automorphisms preserve sectors.
+\end{proof}
+
+However, the \textit{triality} action $S_3$ explicitly permutes sectors. This creates an important distinction:
+
+\begin{keydefinition}[Internal vs. External Symmetries]
+\label{bnd-def:internal-external}
+\begin{itemize}
+  \item \textbf{Internal symmetries:} The group $\Aut(\Torus)$ acts within each sector
+  \item \textbf{External symmetries:} The group $S_3$ permutes sectors
+\end{itemize}
+
+The full symmetry group of the boundary as a triality-equivariant structure is the semidirect product:
+\[
+\mathrm{Sym}(\Torus) = \Aut(\Torus) \rtimes S_3
+\]
+\end{keydefinition}
+
+\subsection{Connection to Document 1 Primitives}
+
+The sector decomposition realizes the triality structure defined abstractly in Document 1:
+
+\begin{itemize}
+  \item The \textbf{triality index} function \xrefdef{prim}{triality-index} maps each cell to $\{\TrialV, \TrialS, \TrialC\}$. This is precisely realized by the sector assignment:
+  \[
+  \mathrm{TrialityIndex}(c) = \begin{cases}
+  \TrialV & \text{if } c \in \SectorV \\
+  \TrialS & \text{if } c \in \SectorS \\
+  \TrialC & \text{if } c \in \SectorC
+  \end{cases}
+  \]
+
+  \item The sectors provide the geometric foundation for the \textbf{orbit structure} (Section~\ref{bnd-sec:orbits}), where orbits respect the triality decomposition.
+
+  \item The triality action $S_3$ connects to the outer automorphism $\Out(\Spin(8))$, establishing the Lie-theoretic foundation of the Computational Cosmos.
+\end{itemize}
+
+\subsection{Summary}
+
+The key results of this section:
+
+\begin{enumerate}
+  \item The boundary decomposes into three equal sectors $\SectorV$, $\SectorS$, $\SectorC$, each with $4096$ cells
+
+  \item The sectors occupy pages $0{-}15$, $16{-}31$, and $32{-}47$ respectively
+
+  \item The triality group $S_3$ permutes sectors, while automorphisms $\Aut(\Torus)$ preserve sectors
+
+  \item The full symmetry group is $\mathrm{Sym}(\Torus) = \Aut(\Torus) \rtimes S_3$
+
+  \item This realizes the abstract triality structure from $\Spin(8)$ geometry
+\end{enumerate}
+
+The sector structure is essential for understanding the orbit decomposition (Section~\ref{bnd-sec:orbits}) and the Klein four-group (Section~\ref{bnd-sec:klein}).

@@ -1,0 +1,176 @@
+%%
+%% Section 6: Normal Forms and Decidability
+%%
+
+\section{Normal Forms and Decidability}
+\label{comp-sec:normal-forms}
+
+Having established the categorical structure of computation, we now address a practical question: given a cell $c \in \Torus$, can we algorithmically determine which orbit it belongs to? This section proves the answer is yes, via a normal form algorithm.
+
+\subsection{The Orbit Membership Problem}
+
+\begin{definition}[Orbit Membership Problem]
+\label{comp-def:orbit-membership}
+The \textbf{orbit membership problem}\index{orbit membership} is: given two cells $c_1, c_2 \in \Torus$, determine whether they belong to the same orbit under $\Aut(\Torus)$.
+
+Equivalently: does there exist an automorphism $\alpha \in \Aut(\Torus)$ such that $\alpha(c_1) = c_2$?
+\end{definition}
+
+This is a fundamental computational question. If orbit membership is decidable, then the categorical structure from earlier sections is \textit{effectively computable}.
+
+\subsection{Canonical Representatives}
+
+\begin{definition}[Normal Form]
+\label{comp-def:normal-form}
+A \textbf{normal form}\index{normal form} for an orbit $\orbit{i}$ is a canonical representative $c_i^* \in \orbit{i}$ chosen by a deterministic algorithm. We require:
+\begin{enumerate}
+\item Each orbit has exactly one normal form
+\item The normal form can be computed from any element of the orbit
+\item Two cells have the same normal form if and only if they are in the same orbit
+\end{enumerate}
+\end{definition}
+
+\begin{construction}[Normal Form Algorithm]
+\label{comp-alg:normal-form}
+Given a cell $c$ with page-byte coordinates $(p, b) \in \mathbb{Z}/48\mathbb{Z} \times \mathbb{Z}/256\mathbb{Z}$, compute its normal form $c^*$ as follows:
+
+\begin{enumerate}
+\item \textbf{Orbit enumeration}: Apply all $|\Aut(\Torus)| = 2{,}048$ automorphisms to $c$, generating the full orbit $\orbit{c} = \{\alpha(c) : \alpha \in \Aut(\Torus)\}$
+
+\item \textbf{Coordinate ordering}: For each element $c' = (p', b') \in \orbit{c}$, compute the lexicographic ordering:
+\[
+(p', b') < (p'', b'') \iff (p' < p'') \vee (p' = p'' \wedge b' < b'')
+\]
+
+\item \textbf{Minimal selection}: Choose $c^* = (p^*, b^*)$ as the lexicographically minimal element:
+\[
+c^* = \min_{(p',b') \in \orbit{c}} (p', b')
+\]
+\end{enumerate}
+
+This algorithm terminates in $O(|\Aut(\Torus)| \cdot \log |\orbit{c}|) = O(2{,}048 \cdot \log 2{,}048) = O(2{,}048 \cdot 11)$ time.
+\end{construction}
+
+\begin{maintheorem}[Normal Form Theorem]
+\label{comp-thm:normal-form}\index{Normal Form Theorem}
+The normal form algorithm (Construction~\ref{comp-alg:normal-form}) satisfies:
+\begin{enumerate}
+\item \textbf{Existence}: Every orbit has a unique normal form
+\item \textbf{Computability}: The normal form can be computed in polynomial time
+\item \textbf{Decidability}: Two cells $c_1, c_2$ are in the same orbit if and only if they have the same normal form: $c_1^* = c_2^*$
+\end{enumerate}
+\end{maintheorem}
+
+\begin{proof}
+\textbf{Existence}: The lexicographic ordering on $\mathbb{Z}/48\mathbb{Z} \times \mathbb{Z}/256\mathbb{Z}$ is a total order, so every finite orbit has a unique minimal element. This is the normal form.
+
+\textbf{Computability}: The algorithm enumerates the orbit (2,048 automorphism applications) and finds the minimum (sorting $|\orbit{c}|$ elements). Total time is $O(2{,}048 + |\orbit{c}| \log |\orbit{c}|)$, which is polynomial in the input size.
+
+\textbf{Decidability}: If $c_1$ and $c_2$ are in the same orbit, then $\orbit{c_1} = \orbit{c_2}$, so the lexicographic minimum is the same: $c_1^* = c_2^*$. Conversely, if $c_1^* = c_2^*$, then both cells have the same normal form, so they belong to the same orbit. Thus the equivalence holds.
+\end{proof}
+
+\subsection{Orbit Invariants}
+
+While normal forms provide a complete decision procedure, they are not always the most efficient. We can often rule out orbit membership using \textit{orbit invariants}.
+
+\begin{definition}[Orbit Invariant]
+\label{comp-def:orbit-invariant}
+An \textbf{orbit invariant}\index{orbit invariant} is a function $I : \Torus \to X$ (for some set $X$) such that:
+\[
+\alpha(c_1) = c_2 \implies I(c_1) = I(c_2)
+\]
+In other words, $I$ is constant on orbits.
+\end{definition}
+
+\begin{example}[Orbit Size Invariant]
+\label{comp-ex:orbit-size-invariant}
+The function $I_{\text{size}}(c) = |\orbit{c}|$ (the size of the orbit containing $c$) is an orbit invariant. If $c_1$ and $c_2$ have different orbit sizes, they cannot be in the same orbit.
+\end{example}
+
+\begin{example}[Resonance Invariant]
+\label{comp-ex:resonance-invariant}
+The resonance value $I_{\text{res}}(c) = r_c \in \Res$ (from Document 3) is an orbit invariant if automorphisms preserve resonance. This is true for \textit{resonance-preserving} automorphisms.
+\end{example}
+
+\begin{proposition}[Invariant-Based Filtering]
+\label{comp-prop:invariant-filtering}
+Given a collection of orbit invariants $\{I_1, I_2, \ldots, I_k\}$, we can filter orbit membership candidates: if $I_j(c_1) \neq I_j(c_2)$ for any $j$, then $c_1$ and $c_2$ are in different orbits.
+
+This provides an $O(k)$ time filter before running the full normal form algorithm.
+\end{proposition}
+
+\subsection{Computational Complexity}
+
+\begin{theorem}[Orbit Membership Complexity]
+\label{comp-thm:orbit-complexity}
+The orbit membership problem for the boundary $\Torus$ with automorphism group $\Aut(\Torus)$ is in \textbf{P}\index{polynomial time} (polynomial time). Specifically:
+\begin{itemize}
+\item \textbf{Time}: $O(|\Aut(\Torus)| \cdot \log \BoundarySize) = O(2{,}048 \cdot \log 12{,}288) = O(2{,}048 \cdot 14)$
+\item \textbf{Space}: $O(|\Aut(\Torus)|) = O(2{,}048)$
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+The normal form algorithm enumerates the orbit (applying 2,048 automorphisms) and computes the lexicographic minimum. Automorphism application takes $O(\log \BoundarySize)$ time using the tree structure from Document 2. Finding the minimum over 2,048 elements takes $O(2{,}048)$ time. Thus total time is $O(2{,}048 \cdot 14)$, which is constant (polynomial in a constant).
+
+Space complexity is dominated by storing the orbit, which has at most 2,048 elements.
+\end{proof}
+
+\subsection{The 513 Orbit Representatives}
+
+We can explicitly compute normal forms for all 513 orbits.
+
+\begin{proposition}[Complete Orbit Enumeration]
+\label{comp-prop:complete-enumeration}
+The set of 513 orbit normal forms can be pre-computed and stored as a lookup table. Given this table, orbit membership becomes $O(\log 513) = O(9)$ time via binary search.
+\end{proposition}
+
+\begin{proof}
+Enumerate all $\BoundarySize = 12{,}288$ cells. For each cell $c$, compute its normal form $c^*$. Collect all distinct normal forms. By Theorem~\ref{comp-thm:normal-form}, there are exactly 513 distinct normal forms, one per orbit.
+
+Store these in a sorted array. Given a cell $c$, compute $c^*$ and search the array using binary search ($O(\log 513) = O(9)$ time).
+\end{proof}
+
+This provides an extremely efficient orbit membership test, at the cost of pre-computing and storing 513 representatives.
+
+\subsection{Applications to the Computational Functor}
+
+The normal form theorem has direct implications for the computational functor $\FunctorC$.
+
+\begin{corollary}[Functor Evaluation]
+\label{comp-cor:functor-evaluation}
+Given a cell $c \in \Torus$, we can compute $\FunctorC(\orbit{c})$ (the program state corresponding to $c$'s orbit) in polynomial time:
+\begin{enumerate}
+\item Compute the normal form $c^* = \mathsf{NormalForm}(c)$
+\item Look up the orbit index $i$ such that $c^* \in \orbit{i}$
+\item Return $\FunctorC(\orbit{i})$ (the characteristic function of $\orbit{i}$)
+\end{enumerate}
+Total time: $O(|\Aut(\Torus)|)$.
+\end{corollary}
+
+This makes the categorical functor $\FunctorC$ from Section~\ref{comp-sec:functor} \textit{effectively computable}, not merely an abstract mathematical construction.
+
+\subsection{Decidability and the Computational Cosmos}
+
+The decidability of orbit membership is philosophically significant:
+
+\begin{remark}[Computational Decidability]
+\label{comp-rem:computational-decidability}
+The Computational Cosmos is built on \textit{decidable}\index{decidability} foundations. Every categorical construction---orbits, morphisms, functors, natural transformations---is algorithmically computable. This distinguishes our approach from traditional mathematical frameworks where existence is proven abstractly without constructive content.
+
+The normal form theorem ensures that categorical semantics are \textit{implementable}: we can build software that computes with the categories $\Atlas$ and $\Prog$.
+\end{remark}
+
+\subsection{Summary}
+
+We have established:
+\begin{itemize}
+\item The orbit membership problem is decidable via a normal form algorithm
+\item Every orbit has a unique canonical representative (lexicographically minimal element)
+\item Normal form computation is polynomial time ($O(2{,}048 \cdot 14)$)
+\item Orbit invariants provide efficient filtering before full enumeration
+\item All 513 orbits can be pre-computed and stored for $O(9)$ lookup
+\item The categorical functor $\FunctorC$ is effectively computable
+\end{itemize}
+
+The Normal Form Theorem ensures the Computational Cosmos is not abstract category theory, but \textit{computational} category theory---every construction is algorithmic and decidable.

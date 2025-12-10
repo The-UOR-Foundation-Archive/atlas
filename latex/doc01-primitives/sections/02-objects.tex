@@ -1,0 +1,138 @@
+%%
+%% Section 2: The Primitive Objects
+%%
+
+\section{The Primitive Objects}
+\label{prim-sec:objects}
+
+This section defines the four primitive objects of the Computational Cosmos.
+
+\subsection{The Cell}
+
+\begin{keydefinition}[Cell]
+\label{prim-def:cell}
+A \textbf{Cell} is the fundamental computational unit. It is characterized by:
+\begin{itemize}
+  \item A coordinate pair $\PageByte{p}{b}$ where $p \in \mathbb{Z}/48\mathbb{Z}$ (page) and $b \in \mathbb{Z}/256\mathbb{Z}$ (byte)
+  \item A resonance value $r \in \Res$ (96 resonance classes)
+  \item A triality index $t \in \{\TrialV, \TrialS, \TrialC\}$
+\end{itemize}
+\end{keydefinition}
+
+\subsection{The Resonance Value}
+
+\begin{definition}[Resonance Value]
+\label{prim-def:resonance}
+A \textbf{Resonance Value} is an element $r \in \Res = \mathbb{Z}/96\mathbb{Z}$.
+
+The resonance value represents the computational ``charge'' of a cell.
+\end{definition}
+
+\subsection{The Coordinate Pair}
+
+\begin{definition}[PhiCoordinate]
+\label{prim-def:phicoordinate}
+A \textbf{PhiCoordinate} is a pair $\PageByte{p}{b}$ where:
+\begin{itemize}
+  \item $p \in \mathbb{Z}/48\mathbb{Z}$ (page coordinate, 48 pages)
+  \item $b \in \mathbb{Z}/256\mathbb{Z}$ (byte coordinate, 256 bytes per page)
+\end{itemize}
+
+This gives $48 \times 256 = \BoundarySize$ total cells.
+\end{definition}
+
+\subsection{The Triality Index}
+
+\begin{definition}[Triality Index]
+\label{prim-def:triality-index}
+A \textbf{Triality Index} is an element $t \in \{\TrialV, \TrialS, \TrialC\}$ representing:
+\begin{itemize}
+  \item $\TrialV$ = Vector representation
+  \item $\TrialS$ = Spinor representation
+  \item $\TrialC$ = Co-spinor representation
+\end{itemize}
+
+These arise from the three 8-dimensional irreducible representations of $\Spin(8)$ permuted by the $S_3$ outer automorphism (triality).
+\end{definition}
+
+\subsection{Worked Examples}
+
+To make these abstractions concrete, we provide explicit examples of cells and their properties.
+
+\begin{example}[The Origin Cell]
+\label{prim-ex:origin-cell}
+The simplest cell is the \textbf{origin}:
+\[
+c_0 = \PageByte{0}{0} \quad \text{with} \quad r = 0 \in \Res, \quad t = \TrialV
+\]
+
+This cell sits at page 0, byte 0, has zero resonance (no computational charge), and belongs to the Vector sector. It serves as the canonical reference point in the boundary.
+\end{example}
+
+\begin{example}[A Vector Sector Cell]
+\label{prim-ex:vector-cell}
+Consider a cell in the Vector sector:
+\[
+c_v = \PageByte{5}{127} \quad \text{with} \quad r = 32 \in \Res, \quad t = \TrialV
+\]
+
+This cell is located at:
+\begin{itemize}
+  \item Page 5 (out of 48 pages: $0 \leq p < 48$)
+  \item Byte 127 (out of 256 bytes: $0 \leq b < 256$)
+  \item Resonance 32 (exactly one-third of the resonance period 96)
+  \item Vector triality index
+\end{itemize}
+
+The absolute cell index is $\phi(c_v) = 5 \times 256 + 127 = 1407$. Since $1407 < 4096 = 48 \times 256 / 3$, this confirms $c_v$ is in the Vector sector (cells 0-4095).
+\end{example}
+
+\begin{example}[A Spinor Sector Cell]
+\label{prim-ex:spinor-cell}
+Consider a cell in the Spinor sector:
+\[
+c_s = \PageByte{20}{64} \quad \text{with} \quad r = 48 \in \Res, \quad t = \TrialS
+\]
+
+Absolute cell index: $\phi(c_s) = 20 \times 256 + 64 = 5184$. Since $4096 \leq 5184 < 8192$, this cell belongs to the Spinor sector (cells 4096-8191).
+
+Note that $r = 48$ is exactly half the resonance period, corresponding to a fixed point of the mirror involution $\text{mirror}(48) = 96 - 48 = 48$ (see Section~\ref{prim-sec:relations}).
+\end{example}
+
+\begin{example}[A Co-Spinor Sector Cell]
+\label{prim-ex:cospinor-cell}
+Consider a cell in the Co-spinor sector:
+\[
+c_c = \PageByte{40}{200} \quad \text{with} \quad r = 72 \in \Res, \quad t = \TrialC
+\]
+
+Absolute cell index: $\phi(c_c) = 40 \times 256 + 200 = 10440$. Since $8192 \leq 10440 < 12288$, this cell belongs to the Co-spinor sector (cells 8192-12287).
+
+The resonance value $r = 72 = 3 \times 24$ is a multiple of the central charge $c = 24$ of the Monster vertex operator algebra.
+\end{example}
+
+\begin{example}[The Klein Four-Group Window]
+\label{prim-ex:klein-cells}
+The four distinguished cells forming the Klein four-group $V_4$ are:
+\begin{align*}
+c_{00} &= \PageByte{0}{0} \quad &&\text{(identity element)} \\
+c_{01} &= \PageByte{0}{1} \quad &&\text{(byte shift)} \\
+c_{48,0} &= \PageByte{48}{0} = \PageByte{0}{0} \quad &&\text{(page wraparound, equals } c_{00}\text{)} \\
+c_{49,0} &= \PageByte{49}{0} = \PageByte{1}{0} \quad &&\text{(page shift)}
+\end{align*}
+
+All four cells have $r = 0$ and $t = \TrialV$. They form the group $V_4 = \mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$ under coordinate addition modulo $(48, 256)$.
+
+This structure provides the foundation for the rare homomorphism theorem (see Section~\ref{prim-sec:relations}).
+\end{example}
+
+\begin{remark}[Sector Decomposition]
+The \BoundarySize{} cells partition exactly into three sectors of equal size:
+\begin{align*}
+\text{Vector sector:} &\quad \phi^{-1}([0, 4096)) \quad &&4096 \text{ cells with } t = \TrialV \\
+\text{Spinor sector:} &\quad \phi^{-1}([4096, 8192)) \quad &&4096 \text{ cells with } t = \TrialS \\
+\text{Co-spinor sector:} &\quad \phi^{-1}([8192, 12288)) \quad &&4096 \text{ cells with } t = \TrialC
+\end{align*}
+
+This tripartite structure reflects the $S_3$ triality symmetry and is explored in depth in Document 4 (The Triality Envelope).
+\end{remark}

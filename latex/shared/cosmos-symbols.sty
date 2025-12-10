@@ -1,0 +1,150 @@
+%%
+%% cosmos-symbols.sty - Custom symbols for The Computational Cosmos
+%%
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cosmos-symbols}[2025/12/06 v1.0 Computational Cosmos custom symbols]
+
+\RequirePackage{amssymb}
+\RequirePackage{stmaryrd}  % Additional math symbols
+
+%% ========================================
+%% Category Theory Symbols
+%% ========================================
+
+% Adjunction
+\newcommand{\adjoint}{\dashv}
+
+% Natural transformations
+\newcommand{\natrans}{\Rightarrow}
+
+% Special morphisms
+\newcommand{\embedarrow}{\hookrightarrow}
+\newcommand{\projectarrow}{\twoheadrightarrow}
+\newcommand{\isomorphism}{\cong}
+
+% 2-category arrows
+\newcommand{\twoarrow}{\Rightarrow}
+\newcommand{\twomorphism}[3]{#1 \xRightarrow{#2} #3}
+
+% Functoriality
+\newcommand{\functormap}[3]{#1 : #2 \to #3}
+
+%% ========================================
+%% Resonance and Pairing Symbols
+%% ========================================
+
+% Note: \respair is defined in cosmos-math.sty
+
+% Budget notation
+\newcommand{\budgetof}[1]{\mathsf{budget}(#1)}
+
+% Flux notation
+\newcommand{\fluxof}[2]{\mathsf{flux}(#1 \to #2)}
+
+%% ========================================
+%% Group and Algebra Symbols
+%% ========================================
+
+% Note: \KleinFour is defined in cosmos-math.sty
+
+% Klein four-group elements
+\newcommand{\KleinElement}[2]{(#1, #2)}
+
+% Triality permutation
+\newcommand{\trialityperm}{\sigma_3}
+
+% Direct sum and product
+\newcommand{\directsum}{\oplus}
+\newcommand{\directprod}{\times}
+\newcommand{\semidirect}{\rtimes}
+
+%% ========================================
+%% Computational Symbols
+%% ========================================
+
+% Program state
+\newcommand{\programstate}[1]{\llbracket #1 \rrbracket}
+
+% Computation arrow
+\newcommand{\computes}{\leadsto}
+
+% Resonance transformation
+\newcommand{\resonates}{\rightsquigarrow}
+
+% Conservation equality
+\newcommand{\conserves}{\approx}
+
+%% ========================================
+%% Topology and Geometry Symbols
+%% ========================================
+
+% Boundary notation
+\newcommand{\boundary}{\partial}
+
+% Cell notation
+\newcommand{\cell}[1]{\mathsf{Cell}_{#1}}
+
+% Sector notation
+\newcommand{\sector}[1]{\mathsf{Sect}_{#1}}
+
+% Orbit notation
+\newcommand{\orbit}[1]{\mathcal{O}_{#1}}
+
+%% ========================================
+%% Special Mathematical Symbols
+%% ========================================
+
+% Correspondence symbol
+\newcommand{\corresponds}{\mathrel{\widehat{=}}}
+
+% Triality relation
+\newcommand{\trialityrel}{\stackrel{\mathcal{T}}{\sim}}
+
+% Holographic correspondence
+\newcommand{\holographic}{\stackrel{\mathrm{holo}}{\longleftrightarrow}}
+
+%% ========================================
+%% Decorations
+%% ========================================
+
+% Dual notation
+\newcommand{\dual}[1]{#1^{\vee}}
+
+% Bar notation (complex conjugate or mirror)
+\newcommand{\barred}[1]{\overline{#1}}
+
+% Hat notation (completion or lift)
+\newcommand{\hatted}[1]{\widehat{#1}}
+
+% Tilde notation (quotient or equivalence)
+\newcommand{\tilded}[1]{\widetilde{#1}}
+
+%% ========================================
+%% Logic Symbols
+%% ========================================
+
+% Truth correspondence
+\newcommand{\truthcorr}{\mathrel{\Updownarrow}}
+
+% Boolean operators
+\newcommand{\AND}{\wedge}
+\newcommand{\OR}{\vee}
+\newcommand{\NOT}{\neg}
+\newcommand{\IMPLIES}{\Rightarrow}
+\newcommand{\IFF}{\Leftrightarrow}
+
+%% ========================================
+%% Set Operations
+%% ========================================
+
+% Quotient
+\newcommand{\quotient}[2]{#1 / #2}
+
+% Stabilizer
+\newcommand{\stab}[1]{\mathrm{Stab}(#1)}
+
+% Fixed points
+\newcommand{\fix}[1]{\mathrm{Fix}(#1)}
+
+\endinput

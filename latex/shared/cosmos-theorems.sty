@@ -1,0 +1,126 @@
+%%
+%% cosmos-theorems.sty - Theorem environments for The Computational Cosmos
+%%
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cosmos-theorems}[2025/12/06 v1.0 Computational Cosmos theorem environments]
+
+\RequirePackage{amsthm}
+\RequirePackage{thmtools}
+\RequirePackage[framemethod=TikZ]{mdframed}
+
+%% ========================================
+%% Theorem Styles
+%% ========================================
+
+% Plain style (for theorems, propositions, lemmas, corollaries)
+\theoremstyle{plain}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% Definition style (for definitions, axioms, constructions)
+\theoremstyle{definition}
+
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{axiom}[theorem]{Axiom}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{algorithm}[theorem]{Algorithm}
+
+% Remark style (for remarks, examples, notation)
+\theoremstyle{remark}
+
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{notation}[theorem]{Notation}
+\newtheorem{note}[theorem]{Note}
+\newtheorem{analogy}[theorem]{Analogy}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{diagram}[theorem]{Diagram}
+\newtheorem{answer}[theorem]{Answer}
+
+%% ========================================
+%% Special Environments
+%% ========================================
+
+\newtheorem{principle}[theorem]{Principle}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{prediction}[theorem]{Prediction}
+
+% Starred (unnumbered) versions
+\newtheorem*{theorem*}{Theorem}
+
+%% ========================================
+%% Boxed Environments for Key Results
+%% ========================================
+
+% Main theorem environment (highlighted)
+\mdfdefinestyle{maintheorem}{
+  linewidth=2pt,
+  linecolor=black,
+  backgroundcolor=gray!5,
+  innertopmargin=10pt,
+  innerbottommargin=10pt,
+  innerrightmargin=10pt,
+  innerleftmargin=10pt,
+  roundcorner=5pt
+}
+
+\newenvironment{maintheorem}[1][]
+  {\begin{mdframed}[style=maintheorem]\begin{theorem}[#1]}
+  {\end{theorem}\end{mdframed}}
+
+% Master equation environment
+\mdfdefinestyle{masterequation}{
+  linewidth=1.5pt,
+  linecolor=blue!50,
+  backgroundcolor=blue!5,
+  innertopmargin=10pt,
+  innerbottommargin=10pt,
+  innerrightmargin=10pt,
+  innerleftmargin=10pt
+}
+
+\newenvironment{masterequation}
+  {\begin{mdframed}[style=masterequation]\begin{equation}}
+  {\end{equation}\end{mdframed}}
+
+% Key definition environment
+\mdfdefinestyle{keydefinition}{
+  linewidth=1.5pt,
+  linecolor=green!50!black,
+  backgroundcolor=green!3,
+  innertopmargin=10pt,
+  innerbottommargin=10pt,
+  innerrightmargin=10pt,
+  innerleftmargin=10pt,
+  roundcorner=3pt
+}
+
+\newenvironment{keydefinition}[1][]
+  {\begin{mdframed}[style=keydefinition]\begin{definition}[#1]}
+  {\end{definition}\end{mdframed}}
+
+%% ========================================
+%% Proof Environment Customization
+%% ========================================
+
+% Standard proof environment from amsthm is already available
+% Customize the QED symbol if desired
+\renewcommand{\qedsymbol}{$\blacksquare$}
+
+% Proof sketch environment
+\newenvironment{proofsketch}
+  {\renewcommand{\proofname}{Proof Sketch}\begin{proof}}
+  {\end{proof}}
+
+% Proof idea environment
+\newenvironment{proofidea}
+  {\renewcommand{\proofname}{Proof Idea}\begin{proof}}
+  {\end{proof}}
+
+\endinput

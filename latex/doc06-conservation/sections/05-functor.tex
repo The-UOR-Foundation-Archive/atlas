@@ -1,0 +1,260 @@
+%%
+%% Section 5: Conservation as Functorial Property
+%%
+
+\section{Conservation as Functorial Property}
+\label{cons-sec:functor}
+
+Conservation is not merely a constraint on individual configurations---it is a \textit{functorial property}, respecting the categorical structure of computation. This section establishes conservation as a universal construction via adjoint functors\index{adjoint functor} and natural transformations\index{natural transformation} \cite{MacLane1971, Riehl2016}.
+
+\subsection{The Category of Configurations}
+
+\begin{definition}[Configuration Category]
+\label{cons-def:config-category}
+The \textbf{category of resonance configurations} $\mathsf{Conf}$ has:
+\begin{itemize}
+  \item \textbf{Objects}: Resonance configurations $R : \text{Boundary} \to \Res$
+  \item \textbf{Morphisms}: Budget-preserving transformations $f : R_1 \to R_2$ satisfying $B(R_1) = B(R_2)$
+  \item \textbf{Composition}: Function composition
+  \item \textbf{Identity}: The identity transformation $\id_R : R \to R$
+\end{itemize}
+\end{definition}
+
+\begin{remark}[Why Budget-Preserving Morphisms?]
+\label{cons-rem:why-budget-preserving}
+We restrict to budget-preserving morphisms because these are precisely the transformations that preserve truth values (Theorem~\ref{cons-thm:truth-conservation-equiv}). This makes $\mathsf{Conf}$ the category of \textit{correct computations}.
+\end{remark}
+
+\subsection{The Subcategory of Conserved Configurations}
+
+\begin{definition}[Conserved Configuration Category]
+\label{cons-def:conserved-category}
+The \textbf{category of conserved configurations} $\mathsf{Conf}_{\text{cons}}$ is the full subcategory of $\mathsf{Conf}$ with:
+\begin{itemize}
+  \item \textbf{Objects}: Configurations $R$ satisfying $B(R) \equiv 0 \pmod{768}$
+  \item \textbf{Morphisms}: Budget-preserving transformations between conserved configurations
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[Conserved Category Properties]
+\label{cons-prop:conserved-properties}
+The category $\mathsf{Conf}_{\text{cons}}$ is:
+\begin{enumerate}
+  \item A full subcategory of $\mathsf{Conf}$
+  \item Closed under composition (budget-preserving maps compose to budget-preserving maps)
+  \item Contains all gauge-equivalent configurations (Theorem~\ref{cons-thm:gauge-equiv-conservation})
+\end{enumerate}
+\end{proposition}
+
+\subsection{The Conservation Functor}
+
+\begin{definition}[Conservation Functor]
+\label{cons-def:conservation-functor}
+The \textbf{conservation functor} is:
+\[
+\mathsf{Conserve} : \mathsf{Conf} \to \mathsf{Conf}_{\text{cons}}
+\]
+defined by:
+\begin{itemize}
+  \item \textbf{On objects}: $\mathsf{Conserve}(R) = R'$ where $R'$ is the "nearest" conserved configuration to $R$ (minimal budget adjustment)
+  \item \textbf{On morphisms}: $\mathsf{Conserve}(f : R_1 \to R_2) = f' : R_1' \to R_2'$ where $f'$ is the induced morphism
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[Conservation Functor is Well-Defined]
+\label{cons-thm:conserve-well-defined}
+The conservation functor $\mathsf{Conserve}$ is well-defined and satisfies:
+\begin{enumerate}
+  \item $\mathsf{Conserve}(\id_R) = \id_{\mathsf{Conserve}(R)}$
+  \item $\mathsf{Conserve}(g \circ f) = \mathsf{Conserve}(g) \circ \mathsf{Conserve}(f)$
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1): The identity morphism preserves budget, so conserving it yields the identity on the conserved configuration.
+
+For (2): Composition of budget-preserving maps is budget-preserving. Conserving the composite yields the composite of conserved maps.
+\end{proof}
+
+\subsection{Universal Property of Conservation}
+
+The conservation functor satisfies a universal property---it is \textit{left adjoint} to the inclusion:
+
+\begin{theorem}[Conservation Adjunction]
+\label{cons-thm:conservation-adjunction}
+Let $\iota : \mathsf{Conf}_{\text{cons}} \to \mathsf{Conf}$ be the inclusion functor\index{functor}. Then:
+\[
+\mathsf{Conserve} \adjoint \iota
+\]
+
+That is, for any configuration $R \in \mathsf{Conf}$ and conserved configuration $S \in \mathsf{Conf}_{\text{cons}}$:
+\[
+\Hom_{\mathsf{Conf}}(R, \iota(S)) \cong \Hom_{\mathsf{Conf}_{\text{cons}}}(\mathsf{Conserve}(R), S)
+\]
+This adjunction follows the standard categorical pattern of free constructions \cite{MacLane1971}.
+\end{theorem}
+
+\begin{proof}
+Given a morphism $f : R \to S$ in $\mathsf{Conf}$ (where $S$ is conserved), we construct $\tilde{f} : \mathsf{Conserve}(R) \to S$ by post-composing with the projection $R \to \mathsf{Conserve}(R)$.
+
+Conversely, given $g : \mathsf{Conserve}(R) \to S$ in $\mathsf{Conf}_{\text{cons}}$, we get $f : R \to S$ by pre-composing with the unit $\eta_R : R \to \mathsf{Conserve}(R)$.
+
+These constructions are inverse natural isomorphisms, establishing the adjunction.
+\end{proof}
+
+\begin{corollary}[Conservation is Free]
+\label{cons-cor:conservation-free}
+The conservation functor is the \textit{free} functor: it adjoins conservation constraints in the "most general" way, without imposing extra structure beyond what's necessary.
+\end{corollary}
+
+\subsection{Natural Transformation: Resonance to Conserved States}
+
+Recall from Document 5 the resonance functor $\mathsf{Res} : \text{Boundary} \to \text{Conf}$. Conservation interacts naturally with this functor:
+
+\begin{theorem}[Conservation Natural Transformation]
+\label{cons-thm:conservation-natural}
+There is a natural transformation:
+\[
+\eta : \mathsf{Res} \natrans \mathsf{Conserve} \circ \mathsf{Res}
+\]
+
+This means the following diagram commutes for all boundary cells $c$:
+\[
+\begin{tikzcd}
+\mathsf{Res}(c) \arrow[r, "\eta_c"] \arrow[d, "f"'] & (\mathsf{Conserve} \circ \mathsf{Res})(c) \arrow[d, "\mathsf{Conserve}(f)"] \\
+\mathsf{Res}(c') \arrow[r, "\eta_{c'}"'] & (\mathsf{Conserve} \circ \mathsf{Res})(c')
+\end{tikzcd}
+\]
+\end{theorem}
+
+\begin{proof}
+The natural transformation $\eta$ is the unit of the adjunction from Theorem~\ref{cons-thm:conservation-adjunction}. Naturality follows from the functoriality of $\mathsf{Conserve}$ and $\mathsf{Res}$.
+\end{proof}
+
+\subsection{Monoidal Structure and Conservation}
+
+Configuration categories have monoidal structure via tensor product. Conservation respects this structure:
+
+\begin{definition}[Configuration Tensor Product]
+\label{cons-def:config-tensor}
+For configurations $R_1, R_2$, define their \textbf{tensor product\index{tensor product}}:
+\[
+(R_1 \otimes R_2)(c) = R_1(c) + R_2(c) \pmod{96}
+\]
+
+This makes $\mathsf{Conf}$ a monoidal category with unit $0$ (the zero configuration).
+\end{definition}
+
+\begin{theorem}[Conservation is Monoidal]
+\label{cons-thm:conservation-monoidal}
+The conservation functor $\mathsf{Conserve}$ is a \textbf{monoidal functor}: it preserves tensor products up to natural isomorphism:
+\[
+\mathsf{Conserve}(R_1 \otimes R_2) \cong \mathsf{Conserve}(R_1) \otimes \mathsf{Conserve}(R_2)
+\]
+\end{theorem}
+
+\begin{proof}
+Budget is additive:
+\[
+B(R_1 \otimes R_2) = B(R_1) + B(R_2)
+\]
+
+If $B(R_1) \equiv 0 \pmod{768}$ and $B(R_2) \equiv 0 \pmod{768}$, then:
+\[
+B(R_1 \otimes R_2) \equiv 0 \pmod{768}
+\]
+
+Thus conserving tensor products yields the tensor of conserved configurations.
+\end{proof}
+
+\subsection{The 2-Category of Conservation}
+
+Conservation naturally lives in a 2-category where morphisms between functors (natural transformations) play a key role:
+
+\begin{definition}[Conservation 2-Category]
+\label{cons-def:conservation-2cat}
+The \textbf{conservation 2-category} $\mathsf{Cons}$ has:
+\begin{itemize}
+  \item \textbf{0-cells}: Configuration categories $\mathsf{Conf}$, $\mathsf{Conf}_{\text{cons}}$
+  \item \textbf{1-cells}: Functors like $\mathsf{Conserve}$, $\iota$
+  \item \textbf{2-cells}: Natural transformations like $\eta : \mathsf{Res} \natrans \mathsf{Conserve} \circ \mathsf{Res}$
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[Conservation 2-Functor]
+\label{cons-thm:conservation-2functor}
+Conservation extends to a 2-functor:
+\[
+\mathsf{CONSERVE} : \mathsf{CAT}_{\text{Conf}} \to \mathsf{CAT}_{\text{Cons}}
+\]
+mapping configuration categories to their conserved subcategories and preserving 2-categorical structure.
+\end{theorem}
+
+\subsection{Limits and Colimits in Conserved Categories}
+
+\begin{proposition}[Conserved Configurations Have Limits]
+\label{cons-prop:conserved-limits}
+The category $\mathsf{Conf}_{\text{cons}}$ has:
+\begin{enumerate}
+  \item \textbf{Products}: The product of conserved configurations $R_1 \times R_2$ (coordinate-wise minimum)
+  \item \textbf{Coproducts}: The coproduct $R_1 + R_2$ (disjoint union, when it satisfies conservation)
+  \item \textbf{Equalizers}: Configurations equalizing two morphisms
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Products, coproducts, and equalizers can be constructed in $\mathsf{Conf}$ and then conserved via $\mathsf{Conserve}$. The universal properties follow from the adjunction (Theorem~\ref{cons-thm:conservation-adjunction}).
+\end{proof}
+
+\subsection{Conservation and the Yoneda Lemma}
+
+The Yoneda embedding provides a powerful perspective on conservation:
+
+\begin{theorem}[Yoneda for Conservation]
+\label{cons-thm:yoneda-conservation}
+For any conserved configuration $R \in \mathsf{Conf}_{\text{cons}}$, the representable functor:
+\[
+\Hom_{\mathsf{Conf}_{\text{cons}}}(R, -) : \mathsf{Conf}_{\text{cons}} \to \mathsf{Set}
+\]
+fully embeds $\mathsf{Conf}_{\text{cons}}$ into $\mathsf{Set}^{\mathsf{Conf}_{\text{cons}}^{\text{op}}}$.
+
+Natural transformations between representable functors correspond bijectively to morphisms in $\mathsf{Conf}_{\text{cons}}$.
+\end{theorem}
+
+This shows that conserved configurations are completely determined by their morphisms to other conserved configurations---a categorical characterization of conservation.
+
+\subsection{Computational Interpretation}
+
+The functorial perspective reveals:
+
+\begin{principle}[Conservation as Computational Correctness]
+\label{cons-prin:functorial-correctness}
+Conservation is not an external constraint but an \textit{intrinsic property} of the categorical structure of computation. A computation is correct if and only if it factors through the conservation functor:
+\[
+\begin{tikzcd}
+R_{\text{input}} \arrow[r, "f"] \arrow[d, "\mathsf{Conserve}"'] & R_{\text{output}} \arrow[d, "\mathsf{Conserve}"] \\
+R'_{\text{input}} \arrow[r, "f'"'] & R'_{\text{output}}
+\end{tikzcd}
+\]
+\end{principle}
+
+This connects conservation to:
+\begin{itemize}
+  \item \textbf{Type theory}: Conservation is the "conservation type"
+  \item \textbf{Effect systems}: Conservation tracks computational "effects" (budget usage)
+  \item \textbf{Program verification}: Proving correctness reduces to proving functoriality
+\end{itemize}
+
+\subsection{Summary: Functorial Conservation}
+
+Conservation as a functorial property:
+\begin{enumerate}
+  \item \textbf{Defines a subcategory} $\mathsf{Conf}_{\text{cons}} \subseteq \mathsf{Conf}$ of conserved configurations
+  \item \textbf{Admits a conservation functor} $\mathsf{Conserve} : \mathsf{Conf} \to \mathsf{Conf}_{\text{cons}}$
+  \item \textbf{Satisfies universal property} via adjunction $\mathsf{Conserve} \adjoint \iota$
+  \item \textbf{Interacts naturally} with resonance via natural transformation $\eta : \mathsf{Res} \natrans \mathsf{Conserve} \circ \mathsf{Res}$
+  \item \textbf{Preserves monoidal structure} (tensor products)
+  \item \textbf{Extends to 2-categories} via natural transformations between conservation functors
+\end{enumerate}
+
+This categorical formulation shows that conservation is not ad hoc but \textit{categorically natural}---the unique way to enforce budget constraints while respecting the structure of computation.

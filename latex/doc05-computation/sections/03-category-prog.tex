@@ -1,0 +1,185 @@
+%%
+%% Section 3: The Category Prog
+%%
+
+\section{The Category \texorpdfstring{$\Prog$}{Prog}}
+\label{comp-sec:category-prog}
+
+Having defined the geometric category $\Atlas$ of orbits, we now introduce its computational counterpart: the category $\Prog$ of program states and transitions.
+
+\subsection{Objects: Program States}
+
+\begin{keydefinition}[Program States]
+\label{comp-def:program-states}
+A \textbf{program state}\index{program state} $s \in \Ob(\Prog)$ is a configuration of the computational boundary:
+\[
+s : \{0, 1, \ldots, \BoundarySize - 1\} \to \{0, 1\}
+\]
+assigning a bit value to each of the $\BoundarySize = 12{,}288$ boundary cells.
+\end{keydefinition}
+
+Thus, a program state is a function from cell indices to binary values. The total number of possible states is $2^{\BoundarySize}$, though not all states are computationally meaningful.
+
+\begin{remark}[State Space Size]
+\label{comp-rem:state-space}
+The state space has cardinality $2^{12{,}288}$, an astronomically large number. However, the orbit structure from $\Atlas$ reduces this to $513$ computational equivalence classes (see Section~\ref{comp-sec:functor}).
+\end{remark}
+
+\begin{example}[Distinguished States]
+\label{comp-ex:distinguished-states}
+\begin{itemize}
+\item \textbf{Zero state} $s_0$: All cells have value $0$
+\item \textbf{One state} $s_1$: All cells have value $1$
+\item \textbf{Halting state} $\perp$: A distinguished terminal state (see Definition~\ref{comp-def:terminal-object})
+\item \textbf{Klein state} $s_{\KleinV}$: Only the four Klein window cells have value $1$
+\end{itemize}
+\end{example}
+
+\subsection{Morphisms: State Transitions}
+
+\begin{keydefinition}[State Transitions]
+\label{comp-def:state-transitions}
+A \textbf{state transition}\index{state transition} $t : s_1 \to s_2$ in $\Prog$ is a computable function that transforms state $s_1$ into state $s_2$. It represents a single step of program execution.
+\end{keydefinition}
+
+The morphisms in $\Prog$ are not arbitrary functions---they must be \textit{computable} in the sense that they can be implemented by a finite algorithm operating on the boundary.
+
+\begin{proposition}[Transition Realizability]
+\label{comp-prop:transition-realizable}
+Every morphism $t : s_1 \to s_2$ in $\Prog$ can be realized as a composition of elementary operations:
+\begin{itemize}
+\item \textbf{Cell flip}: Toggle the bit value at a single cell
+\item \textbf{Automorphism}: Apply an element of $\Aut(\Torus)$ to permute cells
+\item \textbf{Resonance shift}: Apply a resonance operation from $\Res$ (Document 3)
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+Any state transition can be decomposed as: (1) apply automorphisms to align source and target patterns, (2) flip the bits that differ, (3) apply resonance operations to establish conservation constraints. This gives a universal set of generators for all morphisms in $\Prog$.
+\end{proof}
+
+\subsection{Composition and Identity}
+
+Composition in $\Prog$ is sequential execution:
+
+\begin{keydefinition}[Composition in $\Prog$]
+\label{comp-def:prog-composition}
+Given transitions $t_1 : s_1 \to s_2$ and $t_2 : s_2 \to s_3$, the composition $t_2 \circ t_1 : s_1 \to s_3$ is the transition obtained by executing $t_1$ first, then $t_2$.
+\end{keydefinition}
+
+\begin{proposition}[$\Prog$ Category Axioms]
+\label{comp-prop:prog-category}
+The structure $(\Ob(\Prog), \Mor(\Prog), \circ, \id)$ satisfies the category axioms:
+\begin{enumerate}
+\item \textbf{Identity}: For each state $s$, the identity transition $\id_s : s \to s$ does nothing
+\item \textbf{Associativity}: Composition is associative (sequential execution)
+\item \textbf{Closure}: Composing computable transitions yields a computable transition
+\end{enumerate}
+\end{proposition}
+
+\subsection{Terminal Object: The Halting State}
+
+A key feature of $\Prog$ is the existence of a terminal object, representing program termination.
+
+\begin{keydefinition}[Terminal Object]
+\label{comp-def:terminal-object}
+The category $\Prog$ has a \textbf{terminal object}\index{terminal object} $\perp$ (the halting state) with the property that for every state $s \in \Ob(\Prog)$, there exists a unique morphism $\mathsf{halt}_s : s \to \perp$.
+\end{keydefinition}
+
+This encodes the idea that every program can halt---there is always a path from any state to the terminal halting state.
+
+\begin{theorem}[Halting is Terminal]
+\label{comp-thm:halting-terminal}
+The halting state $\perp$ satisfies the universal property of a terminal object: for any other state $s$, the homset $\Hom(s, \perp)$ has exactly one element.
+\end{theorem}
+
+\begin{proof}
+The unique morphism $\mathsf{halt}_s : s \to \perp$ is the ``halt immediately'' operation: clear all cell values and transition to the distinguished halting configuration. This is the only transition into $\perp$ from any state $s$, establishing uniqueness.
+\end{proof}
+
+\begin{remark}[Halting Problem]
+\label{comp-rem:halting-problem}
+The existence of morphisms $s \to \perp$ does not imply decidability of halting. The classical halting problem asks: given a program (represented as a state), does there exist a \textit{finite composition} of transitions leading to $\perp$? This is undecidable in general. The terminal object merely asserts that such a morphism \textit{exists}, not that it is computable to determine whether it will be reached.
+\end{remark}
+
+\subsection{Cartesian Closed Structure}
+
+The category $\Prog$ has additional structure beyond the basic category axioms: it is a Cartesian closed category (CCC).
+
+\begin{theorem}[$\Prog$ is Cartesian Closed]
+\label{comp-thm:prog-ccc}\index{Cartesian closed category!Prog@$\Prog$}
+The category $\Prog$ admits:
+\begin{enumerate}
+\item \textbf{Finite products}: For states $s_1, s_2$, there exists a product state $s_1 \times s_2$ with projection morphisms $\pi_1 : s_1 \times s_2 \to s_1$ and $\pi_2 : s_1 \times s_2 \to s_2$
+
+\item \textbf{Exponentials}: For states $s_1, s_2$, there exists an exponential object $s_2^{s_1}$ (representing ``functions from $s_1$ to $s_2$'') with evaluation morphism $\mathsf{eval} : s_2^{s_1} \times s_1 \to s_2$
+
+\item \textbf{Terminal object}: The halting state $\perp$ (Definition~\ref{comp-def:terminal-object})
+\end{enumerate}
+\end{theorem}
+
+\begin{proofsketch}
+\textbf{Products}: The product $s_1 \times s_2$ is the state that allocates disjoint regions of the boundary for $s_1$ and $s_2$. Projections extract the respective regions.
+
+\textbf{Exponentials}: The exponential $s_2^{s_1}$ encodes a lookup table: for each configuration of $s_1$, it stores the corresponding $s_2$ value. The evaluation morphism performs the lookup.
+
+\textbf{Terminal}: Established in Theorem~\ref{comp-thm:halting-terminal}.
+\end{proofsketch}
+
+The full proof requires explicit construction of product and exponential states, which we provide in Appendix~\ref{comp-sec:appendix}.
+
+\subsection{Connection to Lambda Calculus}
+
+The Cartesian closed structure of $\Prog$ establishes a direct connection to lambda calculus.
+
+\begin{theorem}[Lambda Calculus Embedding]
+\label{comp-thm:lambda-embedding}
+There exists a functor $\Lambda : \mathsf{LC} \to \Prog$ from the category of lambda terms to $\Prog$, where:
+\begin{itemize}
+\item Lambda terms correspond to program states (via encoding)
+\item $\beta$-reduction corresponds to state transitions
+\item Function application corresponds to the evaluation morphism
+\end{itemize}
+\end{theorem}
+
+This means $\Prog$ provides a \textit{computational semantics} for lambda calculus: every lambda term can be interpreted as a boundary state, and every reduction step corresponds to a morphism in $\Prog$.
+
+\begin{remark}[Turing Completeness]
+\label{comp-rem:turing-trace}
+In addition to lambda calculus, $\Prog$ can interpret Turing machines via a traced monoidal structure. The trace operation models the ``loop back'' of a Turing machine tape, while the monoidal product models concatenation of machine states. Thus, $\Prog$ is Turing complete: it can simulate any computable function.
+\end{remark}
+
+\subsection{Conservation Constraints}
+
+Not all morphisms in $\Prog$ preserve conservation laws. We identify a distinguished subcategory of conservation-preserving transitions.
+
+\begin{definition}[Conservative Subcategory]
+\label{comp-def:conservative-subcat}
+The \textbf{conservative subcategory} $\Prog_{\text{cons}} \subset \Prog$ consists of:
+\begin{itemize}
+\item Objects: All program states
+\item Morphisms: Only those transitions that preserve the conservation period $\ConservationPeriod = 768$ (from Document 6)
+\end{itemize}
+\end{definition}
+
+Conservation-preserving transitions respect the resonance structure and ensure that computational operations remain within the $768$-cycle conservation law.
+
+\begin{proposition}[Conservative Functor]
+\label{comp-prop:conservative-functor}
+The inclusion $\iota : \Prog_{\text{cons}} \hookrightarrow \Prog$ is a full and faithful functor.
+\end{proposition}
+
+This establishes that conservative computation is a well-defined restriction of general computation, preserving all categorical structure.
+
+\subsection{Summary}
+
+We have established:
+\begin{itemize}
+\item $\Prog$ is a category with objects as program states and morphisms as state transitions
+\item The category has a terminal object (halting state $\perp$)
+\item $\Prog$ is Cartesian closed, connecting to lambda calculus
+\item A conservative subcategory $\Prog_{\text{cons}}$ preserves conservation laws
+\item The category is Turing complete, capable of universal computation
+\end{itemize}
+
+In the next section, we construct the crucial functor $\FunctorC : \Atlas \to \Prog$ connecting geometry to computation.

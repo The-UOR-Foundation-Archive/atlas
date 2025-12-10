@@ -1,0 +1,625 @@
+//! Zero-copy execution engine for the Computational Cosmos
+//!
+//! This crate provides the runtime executor that applies compiled
+//! boundary mutations to the toroidal boundary state.
+//!
+//! # Key Features
+//! - All operations are in-place mutations (zero allocation)
+//! - Conservation law is verified after each operation
+//! - Input/output encoding converts external data to resonance patterns
+//! - Parallel execution using sector-based partitioning (with `parallel` feature)
+//! - Virtual boundary paging for large tensor operations
+//!
+//! # Architecture (Phase 8 Hierarchical Model)
+//!
+//! ```text
+//! hierarchy/         - First-principles definitions (constants, algebra, spatial)
+//! compute/           - Implementation layer (CRT decomposition, SIMD kernels)
+//! ```
+//!
+//! Import from hierarchy for constants and types.
+//! Import from compute for optimized operations.
+
+// Phase 8: Hierarchical first-principles modules
+pub mod compute;
+pub mod hierarchy;
+
+// CRT-native modules (Phase 12-15)
+pub mod crt_soa;
+pub mod io;
+pub mod matmul_crt;
+pub mod matmul_packed;
+
+// Existing modules
+pub mod conserved_mutations;
+pub mod frame;
+pub mod page_store;
+pub mod paging_executor;
+pub mod parallel;
+pub mod sector;
+pub mod virtual_boundary;
+
+pub use atlas_core::boundary::{
+    CellCoord, CellRange, ToroidalBoundary, COMPENSATOR_COUNT, COMPENSATOR_START,
+};
+pub use atlas_core::crt::{ConservedCRT, ResCRT};
+pub use atlas_core::generated::{Byte, Page, Res96, RESONANCE_COUNT};
+
+// Phase 17: Clock Synchronization - CRT-native budget tracking
+pub use compute::crt_simd::{budget_crt_16, fma_scalar_crt_batch_tracked, total_budget_crt};
+pub use conserved_mutations::*;
+pub use crt_soa::{fma_soa_batch, matmul_soa, CRTMatrixSoA};
+pub use frame::{Frame, FrameSequence, TileConfig};
+pub use io::{crt_to_val, from_crt, to_crt, val_to_crt};
+pub use matmul_crt::{CRTMatmul, CRT_TILE_SIZE};
+pub use matmul_packed::{matmul_packed, PackedCRTMatrix, PACKED_TILE_SIZE};
+#[cfg(feature = "mmap")]
+pub use page_store::MmapPageStore;
+pub use page_store::{MemoryPageStore, PageError, PageResult, PageStore, PAGE_SIZE_BYTES};
+pub use paging_executor::PagingExecutor;
+pub use sector::{SectorAccess, SectorPartition, SectorPattern};
+pub use virtual_boundary::VirtualBoundary;
+
+/// A mutation to the boundary state
+///
+/// All mutations are applied in-place without allocation.
+#[derive(Clone, Copy, Debug)]
+pub enum BoundaryMutation {
+    /// Set cell to specific resonance
+    Set { cell: CellCoord, value: Res96 },
+    /// Add delta to cell's resonance (mod 96)
+    Add { cell: CellCoord, delta: i8 },
+    /// Subtract delta from cell's resonance (mod 96)
+    Sub { cell: CellCoord, delta: i8 },
+    /// Apply mirror involution to cell (r ↦ 96-r)
+    Mirror { cell: CellCoord },
+    /// Copy resonance from one cell to another
+    Copy { from: CellCoord, to: CellCoord },
+    /// Add source cell's resonance to target (target += source mod 96)
+    AddFrom {
+        source: CellCoord,
+        target: CellCoord,
+    },
+    /// Multiply source cell's resonance to target (target *= source mod 96)
+    MulFrom {
+        source: CellCoord,
+        target: CellCoord,
+    },
+    /// Fused multiply-add: target += a * b (mod 96)
+    Fma {
+        a: CellCoord,
+        b: CellCoord,
+        target: CellCoord,
+    },
+    /// Subtract source cell's resonance from target (target -= source mod 96)
+    SubFrom {
+        source: CellCoord,
+        target: CellCoord,
+    },
+    /// XOR-like coupling: if crush(source) != crush(target), mirror target
+    Xor {
+        source: CellCoord,
+        target: CellCoord,
+    },
+    /// Carry propagation: target += source, if overflow propagate to carry_to
+    CarryFrom {
+        source: CellCoord,
+        target: CellCoord,
+        carry_to: Option<CellCoord>,
+    },
+}
+
+impl BoundaryMutation {
+    /// Apply mutation in-place to boundary
+    #[inline]
+    pub fn apply(&self, boundary: &mut ToroidalBoundary) {
+        match *self {
+            BoundaryMutation::Set { cell, value } => {
+                boundary.set(cell, value);
+            }
+            BoundaryMutation::Add { cell, delta } => {
+                let current = boundary.get(cell);
+                let new_val = ((current.val() as i32 + delta as i32).rem_euclid(96)) as u32;
+                boundary.set(cell, Res96::new(new_val));
+            }
+            BoundaryMutation::Sub { cell, delta } => {
+                let current = boundary.get(cell);
+                let new_val = ((current.val() as i32 - delta as i32).rem_euclid(96)) as u32;
+                boundary.set(cell, Res96::new(new_val));
+            }
+            BoundaryMutation::Mirror { cell } => {
+                let current = boundary.get(cell);
+                boundary.set(cell, current.mirror());
+            }
+            BoundaryMutation::Copy { from, to } => {
+                let value = boundary.get(from);
+                boundary.set(to, value);
+            }
+            BoundaryMutation::AddFrom { source, target } => {
+                let src_val = boundary.get(source).val();
+                let tgt_val = boundary.get(target).val();
+                let new_val = (src_val + tgt_val) % RESONANCE_COUNT;
+                boundary.set(target, Res96::new(new_val));
+            }
+            BoundaryMutation::MulFrom { source, target } => {
+                let src_val = boundary.get(source).val();
+                let tgt_val = boundary.get(target).val();
+                let new_val = (src_val * tgt_val) % RESONANCE_COUNT;
+                boundary.set(target, Res96::new(new_val));
+            }
+            BoundaryMutation::Fma { a, b, target } => {
+                let a_val = boundary.get(a).val();
+                let b_val = boundary.get(b).val();
+                let tgt_val = boundary.get(target).val();
+                let new_val = (tgt_val + a_val * b_val) % RESONANCE_COUNT;
+                boundary.set(target, Res96::new(new_val));
+            }
+            BoundaryMutation::SubFrom { source, target } => {
+                let src_val = boundary.get(source).val();
+                let tgt_val = boundary.get(target).val();
+                let new_val = ((tgt_val as i32 - src_val as i32).rem_euclid(96)) as u32;
+                boundary.set(target, Res96::new(new_val));
+            }
+            BoundaryMutation::Xor { source, target } => {
+                let src = boundary.get(source);
+                let tgt = boundary.get(target);
+                // XOR: if crush values differ, mirror target
+                if src.crush() != tgt.crush() {
+                    boundary.set(target, tgt.mirror());
+                }
+            }
+            BoundaryMutation::CarryFrom {
+                source,
+                target,
+                carry_to,
+            } => {
+                let src_val = boundary.get(source).val();
+                let tgt_val = boundary.get(target).val();
+                let sum = src_val + tgt_val;
+                let new_val = sum % RESONANCE_COUNT;
+                boundary.set(target, Res96::new(new_val));
+                // Propagate carry if overflow occurred
+                if let Some(carry_cell) = carry_to {
+                    if sum >= RESONANCE_COUNT {
+                        let carry_val = boundary.get(carry_cell).val();
+                        boundary.set(carry_cell, Res96::new((carry_val + 1) % RESONANCE_COUNT));
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Apply a batch of mutations efficiently
+#[inline]
+pub fn apply_batch(boundary: &mut ToroidalBoundary, mutations: &[BoundaryMutation]) {
+    for mutation in mutations {
+        mutation.apply(boundary);
+    }
+}
+
+/// Compiled operation ready for execution
+pub struct CompiledOp {
+    /// Name of the operation
+    pub name: String,
+    /// Sequence of mutations to apply
+    pub mutations: Vec<BoundaryMutation>,
+    /// Input cell ranges (name → range)
+    pub inputs: Vec<(String, CellRange)>,
+    /// Output cell ranges (name → range)
+    pub outputs: Vec<(String, CellRange)>,
+}
+
+/// Executor for compiled operations
+pub struct Executor {
+    /// The toroidal boundary state
+    pub boundary: ToroidalBoundary,
+    /// Whether to verify conservation after each operation
+    pub verify_conservation: bool,
+    /// Whether to automatically compensate for budget changes
+    pub auto_compensate: bool,
+    /// Next compensator cell index to use
+    compensator_index: u32,
+}
+
+impl Executor {
+    /// Create a new executor with atlas-initialized boundary
+    pub fn new() -> Self {
+        let mut boundary = ToroidalBoundary::new_atlas();
+        // Reset compensators to budget 0 for predictable compensation
+        boundary.reset_compensators();
+
+        Self {
+            boundary,
+            verify_conservation: true,
+            auto_compensate: true,
+            compensator_index: 0,
+        }
+    }
+
+    /// Create a new executor with auto-compensation enabled
+    pub fn new_conserving() -> Self {
+        Self::new()
+    }
+
+    /// Execute a compiled operation
+    ///
+    /// If `auto_compensate` is true, any budget changes from mutations are
+    /// automatically absorbed by the compensator region, ensuring conservation.
+    pub fn execute(&mut self, op: &CompiledOp) -> Result<(), ExecutionError> {
+        let initial_budget = self.boundary.total_budget();
+
+        // Apply all mutations
+        for mutation in &op.mutations {
+            mutation.apply(&mut self.boundary);
+        }
+
+        // Auto-compensate if enabled
+        if self.auto_compensate {
+            let current_budget = self.boundary.total_budget();
+            let delta = current_budget - initial_budget;
+
+            if delta != 0 {
+                self.compensate(delta)?;
+            }
+        }
+
+        // Verify conservation if enabled
+        if self.verify_conservation {
+            let final_budget = self.boundary.total_budget();
+            if initial_budget != final_budget {
+                return Err(ExecutionError::ConservationViolation {
+                    initial: initial_budget,
+                    final_budget,
+                });
+            }
+        }
+
+        Ok(())
+    }
+
+    /// Compensate for a budget delta by distributing across compensator cells
+    ///
+    /// The delta is distributed across multiple compensator cells as needed,
+    /// since each cell can only hold budget in [-47, 47].
+    fn compensate(&mut self, delta: i64) -> Result<(), ExecutionError> {
+        let mut remaining = -delta; // We need to add -delta to compensators
+
+        while remaining != 0 {
+            // Get current compensator
+            let comp_idx = COMPENSATOR_START + self.compensator_index;
+            let comp_coord = CellCoord::from_index(comp_idx);
+            let current = self.boundary.get(comp_coord);
+            let current_budget = current.budget() as i64;
+
+            // Calculate how much this cell can absorb
+            let room_up = 47 - current_budget; // Can increase by this much
+            let room_down = current_budget + 47; // Can decrease by this much (to -47)
+
+            let change = if remaining > 0 {
+                remaining.min(room_up)
+            } else {
+                remaining.max(-room_down)
+            };
+
+            // Apply change
+            let new_budget = (current_budget + change).clamp(-47, 47) as i8;
+            self.boundary
+                .set(comp_coord, Res96::from_budget(new_budget));
+
+            remaining -= change;
+
+            // Move to next compensator
+            self.compensator_index = (self.compensator_index + 1) % COMPENSATOR_COUNT;
+
+            // Safety check: if we've cycled through all compensators and still have remaining,
+            // the delta is too large to compensate
+            if remaining != 0 && self.compensator_index == 0 {
+                // Check if we've made any progress
+                let new_remaining = remaining.abs();
+                if new_remaining > 0 {
+                    return Err(ExecutionError::CompensationOverflow { remaining });
+                }
+            }
+        }
+
+        Ok(())
+    }
+
+    /// Reset the compensator region to all budget-0 values
+    pub fn reset_compensators(&mut self) {
+        self.boundary.reset_compensators();
+        self.compensator_index = 0;
+    }
+}
+
+impl Default for Executor {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// Execution errors
+#[derive(Clone, Debug)]
+pub enum ExecutionError {
+    /// Conservation law violated
+    ConservationViolation { initial: i64, final_budget: i64 },
+    /// Cell range out of bounds
+    OutOfBounds { index: u32 },
+    /// Compensation overflow - budget delta too large for compensator region
+    CompensationOverflow { remaining: i64 },
+}
+
+// ============================================================================
+// Encoding/Decoding: Convert external data to/from resonance patterns
+// ============================================================================
+
+/// Encode a u8 value as 8 resonance cells (1 bit per cell)
+/// Each cell is set to 0 (bit=0) or 1 (bit=1)
+pub fn encode_u8(value: u8, boundary: &mut ToroidalBoundary, start: u32) {
+    for bit in 0..8u32 {
+        let cell = CellCoord::from_index(start + bit);
+        let bit_val = (value >> bit) & 1;
+        boundary.set(cell, Res96::new(bit_val as u32));
+    }
+}
+
+/// Decode 8 resonance cells back to a u8 value
+/// Uses crush to extract bits (crush(r) = r < 48, maps to bool)
+pub fn decode_u8(boundary: &ToroidalBoundary, start: u32) -> u8 {
+    let mut value: u8 = 0;
+    for bit in 0..8u32 {
+        let cell = CellCoord::from_index(start + bit);
+        let res = boundary.get(cell);
+        // Use crush: values 0-47 = true (bit 0), 48-95 = false
+        // But for encoding, we use 0 = bit 0, 1 = bit 1
+        if res.val() % 2 == 1 {
+            value |= 1 << bit;
+        }
+    }
+    value
+}
+
+/// Encode a u32 value as 32 resonance cells
+pub fn encode_u32(value: u32, boundary: &mut ToroidalBoundary, start: u32) {
+    for bit in 0..32u32 {
+        let cell = CellCoord::from_index(start + bit);
+        let bit_val = (value >> bit) & 1;
+        boundary.set(cell, Res96::new(bit_val));
+    }
+}
+
+/// Decode 32 resonance cells back to a u32 value
+pub fn decode_u32(boundary: &ToroidalBoundary, start: u32) -> u32 {
+    let mut value: u32 = 0;
+    for bit in 0..32u32 {
+        let cell = CellCoord::from_index(start + bit);
+        let res = boundary.get(cell);
+        if res.val() % 2 == 1 {
+            value |= 1 << bit;
+        }
+    }
+    value
+}
+
+/// Encode an i32 value as 32 resonance cells (two's complement)
+pub fn encode_i32(value: i32, boundary: &mut ToroidalBoundary, start: u32) {
+    encode_u32(value as u32, boundary, start);
+}
+
+/// Decode 32 resonance cells back to an i32 value
+pub fn decode_i32(boundary: &ToroidalBoundary, start: u32) -> i32 {
+    decode_u32(boundary, start) as i32
+}
+
+// ============================================================================
+// Tests
+// ============================================================================
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_mutation_set() {
+        let mut boundary = ToroidalBoundary::new_zero();
+        let cell = CellCoord::from_index(100);
+
+        BoundaryMutation::Set {
+            cell,
+            value: Res96::new(42),
+        }
+        .apply(&mut boundary);
+        assert_eq!(boundary.get(cell).val(), 42);
+    }
+
+    #[test]
+    fn test_mutation_add() {
+        let mut boundary = ToroidalBoundary::new_zero();
+        let cell = CellCoord::from_index(100);
+        boundary.set(cell, Res96::new(40));
+
+        BoundaryMutation::Add { cell, delta: 10 }.apply(&mut boundary);
+        assert_eq!(boundary.get(cell).val(), 50);
+
+        // Test wrap-around
+        BoundaryMutation::Add { cell, delta: 50 }.apply(&mut boundary);
+        assert_eq!(boundary.get(cell).val(), 4); // (50 + 50) % 96 = 4
+    }
+
+    #[test]
+    fn test_mutation_mirror() {
+        let mut boundary = ToroidalBoundary::new_zero();
+        let cell = CellCoord::from_index(100);
+        boundary.set(cell, Res96::new(10));
+
+        BoundaryMutation::Mirror { cell }.apply(&mut boundary);
+        assert_eq!(boundary.get(cell).val(), 86); // 96 - 10 = 86
+
+        // Mirror is involution
+        BoundaryMutation::Mirror { cell }.apply(&mut boundary);
+        assert_eq!(boundary.get(cell).val(), 10);
+    }
+
+    #[test]
+    fn test_mutation_fma() {
+        let mut boundary = ToroidalBoundary::new_zero();
+        let a = CellCoord::from_index(0);
+        let b = CellCoord::from_index(1);
+        let target = CellCoord::from_index(2);
+
+        boundary.set(a, Res96::new(5));
+        boundary.set(b, Res96::new(7));
+        boundary.set(target, Res96::new(10));
+
+        // target = 10 + 5 * 7 = 10 + 35 = 45
+        BoundaryMutation::Fma { a, b, target }.apply(&mut boundary);
+        assert_eq!(boundary.get(target).val(), 45);
+    }
+
+    #[test]
+    fn test_encode_decode_u8() {
+        let mut boundary = ToroidalBoundary::new_zero();
+
+        encode_u8(0x5A, &mut boundary, 0);
+        assert_eq!(decode_u8(&boundary, 0), 0x5A);
+
+        encode_u8(0xFF, &mut boundary, 8);
+        assert_eq!(decode_u8(&boundary, 8), 0xFF);
+
+        encode_u8(0x00, &mut boundary, 16);
+        assert_eq!(decode_u8(&boundary, 16), 0x00);
+    }
+
+    #[test]
+    fn test_encode_decode_u32() {
+        let mut boundary = ToroidalBoundary::new_zero();
+
+        encode_u32(0xDEADBEEF, &mut boundary, 0);
+        assert_eq!(decode_u32(&boundary, 0), 0xDEADBEEF);
+
+        encode_u32(0x12345678, &mut boundary, 32);
+        assert_eq!(decode_u32(&boundary, 32), 0x12345678);
+    }
+
+    #[test]
+    fn test_encode_decode_i32() {
+        let mut boundary = ToroidalBoundary::new_zero();
+
+        encode_i32(-1, &mut boundary, 0);
+        assert_eq!(decode_i32(&boundary, 0), -1);
+
+        encode_i32(-12345, &mut boundary, 32);
+        assert_eq!(decode_i32(&boundary, 32), -12345);
+
+        encode_i32(12345, &mut boundary, 64);
+        assert_eq!(decode_i32(&boundary, 64), 12345);
+    }
+
+    #[test]
+    fn test_executor_conservation() {
+        let mut executor = Executor::new();
+        executor.verify_conservation = true;
+
+        // Create an operation that preserves conservation (mirror is involution)
+        let op = CompiledOp {
+            name: "mirror_op".to_string(),
+            mutations: vec![
+                BoundaryMutation::Mirror {
+                    cell: CellCoord::from_index(0),
+                },
+                BoundaryMutation::Mirror {
+                    cell: CellCoord::from_index(0),
+                },
+            ],
+            inputs: vec![],
+            outputs: vec![],
+        };
+
+        // Should succeed (mirror applied twice returns to original)
+        let result = executor.execute(&op);
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_mutation_sub_from() {
+        let mut boundary = ToroidalBoundary::new_zero();
+        let source = CellCoord::from_index(0);
+        let target = CellCoord::from_index(1);
+
+        boundary.set(source, Res96::new(10));
+        boundary.set(target, Res96::new(30));
+
+        // target = 30 - 10 = 20
+        BoundaryMutation::SubFrom { source, target }.apply(&mut boundary);
+        assert_eq!(boundary.get(target).val(), 20);
+
+        // Test wrap-around: target = 20 - 30 = -10 mod 96 = 86
+        boundary.set(source, Res96::new(30));
+        BoundaryMutation::SubFrom { source, target }.apply(&mut boundary);
+        assert_eq!(boundary.get(target).val(), 86);
+    }
+
+    #[test]
+    fn test_mutation_xor() {
+        let mut boundary = ToroidalBoundary::new_zero();
+        let source = CellCoord::from_index(0);
+        let target = CellCoord::from_index(1);
+
+        // crush(10) = true (10 < 48), crush(60) = false (60 >= 48)
+        // Since crush values differ, target should be mirrored
+        boundary.set(source, Res96::new(10));
+        boundary.set(target, Res96::new(60));
+
+        BoundaryMutation::Xor { source, target }.apply(&mut boundary);
+        assert_eq!(boundary.get(target).val(), 36); // mirror(60) = 96 - 60 = 36
+
+        // Now crush(10) = true, crush(36) = true (36 < 48)
+        // Since crush values are the same, target should NOT be mirrored
+        BoundaryMutation::Xor { source, target }.apply(&mut boundary);
+        assert_eq!(boundary.get(target).val(), 36); // unchanged
+    }
+
+    #[test]
+    fn test_mutation_carry_from() {
+        let mut boundary = ToroidalBoundary::new_zero();
+        let source = CellCoord::from_index(0);
+        let target = CellCoord::from_index(1);
+        let carry = CellCoord::from_index(2);
+
+        // No overflow: 30 + 40 = 70 < 96
+        boundary.set(source, Res96::new(40));
+        boundary.set(target, Res96::new(30));
+        boundary.set(carry, Res96::new(0));
+
+        BoundaryMutation::CarryFrom {
+            source,
+            target,
+            carry_to: Some(carry),
+        }
+        .apply(&mut boundary);
+        assert_eq!(boundary.get(target).val(), 70);
+        assert_eq!(boundary.get(carry).val(), 0); // no carry
+
+        // With overflow: 70 + 50 = 120 >= 96, so target = 24, carry += 1
+        boundary.set(source, Res96::new(50));
+        BoundaryMutation::CarryFrom {
+            source,
+            target,
+            carry_to: Some(carry),
+        }
+        .apply(&mut boundary);
+        assert_eq!(boundary.get(target).val(), 24); // 120 % 96 = 24
+        assert_eq!(boundary.get(carry).val(), 1); // carry incremented
+
+        // Without carry_to: 24 + 80 = 104 >= 96, target = 8, no carry propagation
+        boundary.set(source, Res96::new(80));
+        BoundaryMutation::CarryFrom {
+            source,
+            target,
+            carry_to: None,
+        }
+        .apply(&mut boundary);
+        assert_eq!(boundary.get(target).val(), 8); // 104 % 96 = 8
+    }
+}

@@ -1,0 +1,238 @@
+%%
+%% Section 2: The Category Atlas
+%%
+
+\section{The Category \texorpdfstring{$\Atlas$}{Atlas}}
+\label{comp-sec:category-atlas}
+
+We now define the category $\Atlas$ formally\cite{Leinster2014}. This category encodes the orbit structure of the boundary from Document 2 as a categorical object, making the geometric symmetries available for computational interpretation.
+
+\subsection{Objects: The 513 Orbits}
+
+\begin{keydefinition}[Objects of $\Atlas$]
+\label{comp-def:atlas-objects}
+The objects of $\Atlas$ are the $\OrbitCount = 513$ orbits of cells under the automorphism group $\Aut(\Torus)$:
+\[
+\Ob(\Atlas) = \{\orbit{0}, \orbit{1}, \orbit{2}, \ldots, \orbit{512}\}
+\]
+where each $\orbit{i}$ is an equivalence class of cells under the action of $\Aut(\Torus)$.
+\end{keydefinition}
+
+Recall from \xrefthm{bnd}{513-orbits} that the boundary $\Torus = \mathbb{Z}/48\mathbb{Z} \times \mathbb{Z}/256\mathbb{Z}$ has exactly $\BoundarySize = 12{,}288$ cells, partitioned into 513 orbits\index{orbit} by the automorphism group of order $\AutOrder = 2{,}048$.
+
+Each orbit $\orbit{i}$ consists of cells that are equivalent under automorphisms. For example:
+\begin{itemize}
+\item The \textbf{trivial orbit} $\orbit{0} = \{(0,0)\}$ contains only the origin cell
+\item The \textbf{Klein orbit} $\orbit{1} = \{(0,0), (24,0), (0,128), (24,128)\}$ contains the four Klein window cells
+\item General orbits have size dividing $2{,}048$
+\end{itemize}
+
+\begin{remark}[Orbit Representatives]
+\label{comp-rem:orbit-representatives}
+While orbits are equivalence classes, we often work with \textit{orbit representatives}---specific cells chosen from each orbit. A canonical choice is the lexicographically minimal element, but any consistent choice suffices for categorical purposes.
+\end{remark}
+
+\subsection{Morphisms: Automorphism-Equivariant Maps}
+
+The morphisms of $\Atlas$ encode transformations between orbits that respect the automorphism structure.
+
+\begin{keydefinition}[Morphisms of $\Atlas$]
+\label{comp-def:atlas-morphisms}
+A morphism\index{morphism} $f : \orbit{i} \to \orbit{j}$ in $\Atlas$ is an \textbf{automorphism-equivariant map}: a function $f : \orbit{i} \to \orbit{j}$ such that for every $\alpha \in \Aut(\Torus)$ and every $c \in \orbit{i}$,
+\[
+f(\alpha(c)) = \alpha(f(c))
+\]
+The set of all such morphisms is denoted $\Hom(\orbit{i}, \orbit{j})$.
+\end{keydefinition}
+
+Equivariance ensures that $f$ respects the symmetry structure: applying an automorphism before mapping is the same as mapping first and then applying the automorphism.
+
+\begin{proposition}[Morphism Count]
+\label{comp-prop:morphism-count}
+For orbits $\orbit{i}$ and $\orbit{j}$, the size of $\Hom(\orbit{i}, \orbit{j})$ is determined by the stabilizer subgroups:
+\[
+|\Hom(\orbit{i}, \orbit{j})| = \frac{|\orbit{j}|}{|\orbit{i}|} \cdot |\stab{r_i} \cap \stab{r_j}|
+\]
+where $r_i, r_j$ are representatives of the respective orbits.
+\end{proposition}
+
+\begin{proof}
+An equivariant map is determined by its action on a single representative, but it must map the entire orbit consistently. The stabilizer intersection counts the automorphisms that preserve both the source and target structure, constraining the morphism count.
+\end{proof}
+
+\begin{example}[Identity Morphisms]
+\label{comp-ex:identity-morphism}
+For any orbit $\orbit{i}$, the identity morphism $\id_{\orbit{i}} : \orbit{i} \to \orbit{i}$ is the identity function on cells. This is clearly equivariant: $\id(\alpha(c)) = \alpha(c) = \alpha(\id(c))$.
+\end{example}
+
+\subsection{Composition and Identity Laws}
+
+\begin{keydefinition}[Composition in $\Atlas$]
+\label{comp-def:atlas-composition}
+Given morphisms $f : \orbit{i} \to \orbit{j}$ and $g : \orbit{j} \to \orbit{k}$, the composition\index{categorical composition} $g \circ f : \orbit{i} \to \orbit{k}$ is defined as standard function composition:
+\[
+(g \circ f)(c) = g(f(c)) \quad \text{for all } c \in \orbit{i}
+\]
+\end{keydefinition}
+
+\begin{proposition}[Composition Preserves Equivariance]
+\label{comp-prop:composition-equivariant}
+If $f : \orbit{i} \to \orbit{j}$ and $g : \orbit{j} \to \orbit{k}$ are equivariant, then $g \circ f : \orbit{i} \to \orbit{k}$ is equivariant.
+\end{proposition}
+
+\begin{proof}
+For any $\alpha \in \Aut(\Torus)$ and $c \in \orbit{i}$:
+\begin{align*}
+(g \circ f)(\alpha(c)) &= g(f(\alpha(c))) \\
+&= g(\alpha(f(c))) && \text{($f$ is equivariant)} \\
+&= \alpha(g(f(c))) && \text{($g$ is equivariant)} \\
+&= \alpha((g \circ f)(c))
+\end{align*}
+Thus $g \circ f$ is equivariant. \qedhere
+\end{proof}
+
+\begin{maintheorem}[$\Atlas$ is a Category]
+\label{comp-thm:atlas-category}
+The structure $(\Ob(\Atlas), \Mor(\Atlas), \circ, \id)$ forms a category. Specifically:
+\begin{enumerate}
+\item \textbf{Identity:} For each object $\orbit{i}$, there exists an identity morphism $\id_{\orbit{i}} : \orbit{i} \to \orbit{i}$ such that for all $f : \orbit{j} \to \orbit{i}$ and $g : \orbit{i} \to \orbit{k}$,
+\[
+\id_{\orbit{i}} \circ f = f \quad \text{and} \quad g \circ \id_{\orbit{i}} = g
+\]
+
+\item \textbf{Associativity:} For morphisms $f : \orbit{i} \to \orbit{j}$, $g : \orbit{j} \to \orbit{k}$, $h : \orbit{k} \to \orbit{\ell}$,
+\[
+h \circ (g \circ f) = (h \circ g) \circ f
+\]
+
+\item \textbf{Closure:} Composition is closed within the morphism sets.
+\end{enumerate}
+\end{maintheorem}
+
+\begin{proof}
+\textbf{Identity}: The identity morphism $\id_{\orbit{i}}$ is the identity function on cells, which trivially satisfies the identity laws.
+
+\textbf{Associativity}: Function composition is associative: for any cell $c$,
+\[
+[h \circ (g \circ f)](c) = h((g \circ f)(c)) = h(g(f(c))) = (h \circ g)(f(c)) = [(h \circ g) \circ f](c)
+\]
+
+\textbf{Closure}: By Proposition~\ref{comp-prop:composition-equivariant}, composition of equivariant maps is equivariant, hence remains in the morphism set.
+\end{proof}
+
+\subsection{Connection to Boundary Structure}
+
+The category $\Atlas$ is not an abstract construction---it is the categorical \textit{encoding} of the boundary geometry from Document 2.
+
+\begin{proposition}[Boundary Embedding]
+\label{comp-prop:boundary-embedding}
+There is a faithful functor $E : \Atlas \to \mathsf{Set}$ (the embedding into sets) given by:
+\begin{itemize}
+\item $E(\orbit{i}) = \orbit{i}$ (the set of cells in the orbit)
+\item $E(f) = f$ (the underlying function)
+\end{itemize}
+This embeds $\Atlas$ into the category of sets and functions.
+\end{proposition}
+
+The embedding $E$ shows that $\Atlas$ is a \textit{concrete category}---its objects and morphisms have explicit realizations as sets and functions.
+
+\begin{theorem}[Orbit Formula Categorical Resolution]
+\label{comp-thm:categorical-resolution}
+The extended orbit formula
+\[
+\OrbitFormulaExtended
+\]
+from \xrefthm{bnd}{categorical-resolution} has a categorical interpretation: it counts morphisms in $\Atlas$ weighted by resonance class compatibility.
+\end{theorem}
+
+\begin{proofidea}
+The number 513 counts objects in $\Atlas$. The factor 17 arises from resonance structure (Document 3): there are 17 resonance compatibility classes. The product $513 \times 17 = 8{,}721$ counts orbit-resonance pairs. The right side $90 \times 96 + 81 = 8{,}721$ decomposes this count by triality: 90 triality-variant orbit families times 96 resonance values, plus 81 triality-invariant configurations.
+\end{proofidea}
+
+The full proof requires the resonance functor from Document 3, which we defer to Section~\ref{comp-sec:pipeline}.
+
+\subsection{Automorphism Group Action}
+
+The automorphism group $\Aut(\Torus)$ acts on $\Atlas$ itself as a categorical symmetry.
+
+\begin{proposition}[Automorphisms as Functors]
+\label{comp-prop:aut-as-functors}
+Each $\alpha \in \Aut(\Torus)$ induces an automorphism\index{automorphism} of $\Atlas$: a functor $F_\alpha : \Atlas \to \Atlas$ given by:
+\begin{itemize}
+\item $F_\alpha(\orbit{i}) = \orbit{i}$ (orbits are preserved)
+\item $F_\alpha(f)(c) = \alpha(f(\alpha^{-1}(c)))$ (conjugation action)
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+We must verify $F_\alpha$ preserves identities and composition.
+
+\textbf{Identity preservation}: $F_\alpha(\id_{\orbit{i}})(c) = \alpha(\id(\alpha^{-1}(c))) = \alpha(\alpha^{-1}(c)) = c = \id(c)$.
+
+\textbf{Composition preservation}: For $f : \orbit{i} \to \orbit{j}$ and $g : \orbit{j} \to \orbit{k}$,
+\begin{align*}
+F_\alpha(g \circ f)(c) &= \alpha((g \circ f)(\alpha^{-1}(c))) \\
+&= \alpha(g(f(\alpha^{-1}(c)))) \\
+&= F_\alpha(g)(F_\alpha(f)(c)) \\
+&= (F_\alpha(g) \circ F_\alpha(f))(c)
+\end{align*}
+Thus $F_\alpha$ is a functor. \qedhere
+\end{proof}
+
+This establishes $\Aut(\Torus)$ as a group of categorical automorphisms of $\Atlas$.
+
+\subsection{The Klein Four-Group Window}
+
+The Klein four-group $\KleinV$ from \xrefthm{bnd}{rare-homomorphism} has special categorical significance.
+
+\begin{definition}[Klein Window Subcategory]
+\label{comp-def:klein-subcategory}
+The \textbf{Klein window subcategory} $\Atlas_{\KleinV} \subset \Atlas$ consists of:
+\begin{itemize}
+\item Objects: Orbits containing Klein window cells (the four half-period cells)
+\item Morphisms: Restrictions of $\Atlas$ morphisms to these orbits
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[Klein Window Universal Property]
+\label{comp-thm:klein-universal}
+The Klein window subcategory $\Atlas_{\KleinV}$ has a universal property: any functor $F : \Atlas \to \mathcal{C}$ that preserves the Klein window structure factors through $\Atlas_{\KleinV}$.
+\end{theorem}
+
+This makes the Klein window a \textit{categorical terminal} for structure-preserving functors, explaining its role as the ``gateway'' to the Monster group.
+
+\subsection{Triality and Sector Decomposition}
+
+Recall from Document 4 that the boundary decomposes into three sectors under triality: Vector, Spinor, Co-spinor.
+
+\begin{proposition}[Sectoral Subcategories]
+\label{comp-prop:sectoral-subcategories}
+$\Atlas$ decomposes as a disjoint union of three full subcategories:
+\[
+\Atlas = \Atlas_{\TrialV} \sqcup \Atlas_{\TrialS} \sqcup \Atlas_{\TrialC}
+\]
+where each $\Atlas_{t}$ (for $t \in \{\TrialV, \TrialS, \TrialC\}$) consists of orbits contained entirely within sector $t$.
+\end{proposition}
+
+\begin{theorem}[Triality Permutation]
+\label{comp-thm:triality-permutation}
+The triality group $S_3$ acts on $\Atlas$ by permuting the sectoral subcategories. This extends the action from Document 4 to the categorical level.
+\end{theorem}
+
+\begin{remark}[27 Invariant Orbits]
+\label{comp-rem:27-invariant}
+From \xrefrem{bnd}{jordan}, there are exactly 27 orbits fixed under the triality $S_3$ action. These form a subcategory $\Atlas_{S_3}^{\text{inv}} \subset \Atlas$ isomorphic (as a poset) to the face lattice of the exceptional Jordan algebra $\JordanThree$.
+\end{remark}
+
+\subsection{Summary}
+
+We have established:
+\begin{itemize}
+\item $\Atlas$ is a category with 513 objects (the orbits)
+\item Morphisms are automorphism-equivariant maps
+\item The category structure (composition, identity, associativity) follows from function composition
+\item $\Aut(\Torus)$ acts as categorical automorphisms
+\item The Klein window and triality structure lift to categorical properties
+\end{itemize}
+
+The category $\Atlas$ makes the geometric orbit structure of Document 2 available for categorical reasoning. In the next section, we introduce its computational counterpart: the category $\Prog$.

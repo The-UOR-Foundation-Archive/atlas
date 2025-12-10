@@ -1,0 +1,40 @@
+%%
+%% Document 1: The Primitives
+%% The Irreducible Elements of Cosmic Computation
+%%
+
+\documentclass{../shared/cosmos}
+
+% Document metadata
+\docnumber{1}
+\doctitle{The Primitives}
+
+% Add master bibliography
+\addbibresource{../bibliography/cosmos-master.bib}
+
+\begin{document}
+
+% Title, author, abstract
+\input{metadata}
+
+% Table of contents
+\tableofcontents
+\newpage
+
+% Main content sections
+\input{sections/01-intro}
+\input{sections/02-objects}
+\input{sections/03-operations}
+\input{sections/04-constants}
+\input{sections/05-relations}
+\input{sections/06-figures}
+\input{sections/99-appendix}
+\input{sections/99-lean}
+
+% Bibliography
+\printbibliography
+
+% Index
+\printindex
+
+\end{document}
