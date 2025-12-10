@@ -1,0 +1,57 @@
+#!/bin/bash
+# Pre-commit hook
+# Enforces code quality standards from CLAUDE.md
+
+set -e
+
+echo "Running pre-commit checks..."
+echo ""
+
+# Check if we're in the root directory
+if [ ! -f "Cargo.toml" ]; then
+    echo "Error: Not in repository root directory"
+    exit 1
+fi
+
+# Check if there are any staged changes
+if git diff --cached --quiet; then
+    echo "No staged changes to commit"
+    exit 0
+fi
+
+# Auto-fix formatting and stage changes
+echo "Formatting code..."
+if ! cargo fmt --all; then
+    echo "Error: Formatting failed!"
+    exit 1
+fi
+
+# Stage any formatting changes automatically
+if ! git diff --quiet --exit-code; then
+    echo "Auto-staging formatted files..."
+    git add -u
+fi
+echo "Code formatting applied"
+echo ""
+
+# Run clippy on workspace (zero warnings required)
+echo "Running clippy (zero warnings required)..."
+if ! cargo clippy --workspace --all-targets -- -D warnings; then
+    echo "Error: Clippy check failed!"
+    echo "Fix all warnings before committing"
+    exit 1
+fi
+echo "Clippy passed"
+echo ""
+
+# Run tests
+echo "Running tests..."
+if ! cargo test --workspace --lib --bins -- --color=always; then
+    echo "Error: Tests failed!"
+    echo "All tests must pass before committing"
+    exit 1
+fi
+echo "All tests passed"
+echo ""
+
+echo "All pre-commit checks passed! Ready to commit."
