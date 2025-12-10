@@ -4,7 +4,7 @@
 //! of resonance values. This enables virtual boundary paging where
 //! large tensors are paged through the physical 12,288-cell boundary.
 
-use atlas_core::generated::{Res96, BYTES_PER_PAGE};
+use crate::atlas_core::generated::{Res96, BYTES_PER_PAGE};
 use std::collections::{HashMap, HashSet};
 use std::io;
 use std::path::Path;
@@ -281,7 +281,7 @@ impl PageStore for MmapPageStore {
         let len = buffer.len().min(BYTES_PER_PAGE as usize);
         for (i, chunk) in page_bytes.chunks_exact(4).take(len).enumerate() {
             let val = u32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]);
-            buffer[i] = Res96::new(val % 96); // Ensure valid range
+            buffer[i] = Res96::new((val % 96) as u64); // Ensure valid range
         }
 
         Ok(())
@@ -301,7 +301,7 @@ impl PageStore for MmapPageStore {
         // Convert Res96 values to bytes (little-endian u32)
         let len = buffer.len().min(BYTES_PER_PAGE as usize);
         for (i, &res) in buffer.iter().take(len).enumerate() {
-            let bytes = res.val().to_le_bytes();
+            let bytes = res.value().to_le_bytes();
             let byte_offset = i * 4;
             page_bytes[byte_offset..byte_offset + 4].copy_from_slice(&bytes);
         }
@@ -377,7 +377,7 @@ mod tests {
         let mut buffer = vec![Res96::ZERO; BYTES_PER_PAGE as usize];
         store.load_page(0, &mut buffer).unwrap();
 
-        assert_eq!(buffer[0].val(), 42);
+        assert_eq!(buffer[0].value(), 42);
         assert!(store.has_page(0));
         assert!(!store.has_page(1));
     }
@@ -398,7 +398,7 @@ mod tests {
 
         page.set(10, Res96::new(50));
         assert!(page.dirty);
-        assert_eq!(page.get(10).val(), 50);
+        assert_eq!(page.get(10).value(), 50);
     }
 
     #[cfg(feature = "mmap")]
@@ -426,7 +426,7 @@ mod tests {
             store.load_page(0, &mut buffer).unwrap();
 
             for i in 0..BYTES_PER_PAGE as usize {
-                assert_eq!(buffer[i].val(), (i as u32) % 96);
+                assert_eq!(buffer[i].value(), ((i as u32) % 96) as u64);
             }
 
             // Verify has_page
@@ -461,7 +461,7 @@ mod tests {
                 let mut buffer = vec![Res96::ZERO; BYTES_PER_PAGE as usize];
                 store.load_page(5, &mut buffer).unwrap();
 
-                assert_eq!(buffer[0].val(), 42);
+                assert_eq!(buffer[0].value(), 42);
                 assert!(store.has_page(5));
             }
 
@@ -480,7 +480,7 @@ mod tests {
             // Write to multiple pages
             for page_num in [0, 10, 50, 99].iter() {
                 let page_data: Vec<Res96> = (0..BYTES_PER_PAGE)
-                    .map(|_| Res96::new(*page_num as u32 % 96))
+                    .map(|_| Res96::new((*page_num as u32 % 96) as u64))
                     .collect();
                 store.store_page(*page_num, &page_data).unwrap();
             }
@@ -489,7 +489,7 @@ mod tests {
             for page_num in [0, 10, 50, 99].iter() {
                 let mut buffer = vec![Res96::ZERO; BYTES_PER_PAGE as usize];
                 store.load_page(*page_num, &mut buffer).unwrap();
-                assert_eq!(buffer[0].val(), *page_num as u32 % 96);
+                assert_eq!(buffer[0].value(), (*page_num as u32 % 96) as u64);
             }
 
             assert_eq!(store.page_count(), 4);

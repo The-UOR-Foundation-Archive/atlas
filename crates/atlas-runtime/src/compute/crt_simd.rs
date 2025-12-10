@@ -24,7 +24,6 @@
 #[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::*;
 
-use atlas_core::crt::{ResCRT, CRT_MOD_POWER2, CRT_MOD_TRIALITY, MOD32_MASK};
 
 /// LUT for mod-3 addition: input [0,4] → output [0,2]
 /// Cosmos derivation: TRIALITY = 3 encodes exactly 5 possible sums

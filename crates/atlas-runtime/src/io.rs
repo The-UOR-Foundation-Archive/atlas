@@ -19,8 +19,8 @@
 //!
 //! Reconstruction happens ONLY at I/O boundaries, never during computation.
 
-use atlas_core::crt::ResCRT;
-use atlas_core::generated::RESONANCE_COUNT;
+use crate::atlas_core::crt::ResCRT;
+use crate::atlas_core::generated::RESONANCE_COUNT;
 
 /// Convert scalar values [0, 95] to CRT form (input boundary)
 ///
@@ -30,7 +30,7 @@ pub fn to_crt(values: &[u32]) -> Vec<ResCRT> {
     values
         .iter()
         .map(|&v| {
-            debug_assert!(v < RESONANCE_COUNT, "Value {} exceeds RESONANCE_COUNT", v);
+            debug_assert!(v < RESONANCE_COUNT as u32, "Value {} exceeds RESONANCE_COUNT", v);
             ResCRT::from_val(v)
         })
         .collect()
@@ -52,7 +52,7 @@ pub fn to_crt_into(values: &[u32], out: &mut [ResCRT]) {
     debug_assert_eq!(values.len(), out.len());
     for i in 0..values.len() {
         debug_assert!(
-            values[i] < RESONANCE_COUNT,
+            values[i] < RESONANCE_COUNT as u32,
             "Value {} exceeds RESONANCE_COUNT",
             values[i]
         );
@@ -72,7 +72,7 @@ pub fn from_crt_into(values: &[ResCRT], out: &mut [u32]) {
 /// Convert a single Res96 value to CRT
 #[inline]
 pub fn val_to_crt(v: u32) -> ResCRT {
-    ResCRT::from_val(v % RESONANCE_COUNT)
+    ResCRT::from_val(v % RESONANCE_COUNT as u32)
 }
 
 /// Convert a single CRT value to scalar

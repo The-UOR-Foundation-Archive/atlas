@@ -3,9 +3,9 @@
 //! These mutations are guaranteed to preserve the total budget of the boundary.
 //! They implement the ConservationPreserving trait from cosmos-core.
 
-use atlas_core::boundary::{CellCoord, ToroidalBoundary};
-use atlas_core::generated::Res96;
-use atlas_core::typestate::ConservationPreserving;
+use crate::atlas_core::boundary::{CellCoord, ToroidalBoundary};
+use crate::atlas_core::generated::Res96;
+use crate::atlas_core::typestate::ConservationPreserving;
 
 /// Swap operation - preserves total by exchanging values
 ///
@@ -77,8 +77,8 @@ impl ConservationPreserving for TransferOp {
         let new_tgt_budget = (tgt_budget + self.amount as i32).clamp(-47, 47) as i8;
 
         // Convert back to Res96
-        boundary.set(self.source, Res96::from_budget(new_src_budget));
-        boundary.set(self.target, Res96::from_budget(new_tgt_budget));
+        boundary.set(self.source, Res96::from_signed_budget(new_src_budget));
+        boundary.set(self.target, Res96::from_signed_budget(new_tgt_budget));
     }
 
     fn is_conserving(&self) -> bool {
@@ -158,13 +158,13 @@ impl ConservationPreserving for BalancedSetOp {
 
         // Apply to comp1
         let new_comp1_budget = (comp1_budget + comp1_delta) as i8;
-        boundary.set(self.compensator1, Res96::from_budget(new_comp1_budget));
+        boundary.set(self.compensator1, Res96::from_signed_budget(new_comp1_budget));
 
         // Put the rest in comp2
         if remaining != 0 {
             let comp2_budget = old_comp2.budget() as i32;
             let new_comp2_budget = (comp2_budget + remaining).clamp(-47, 47) as i8;
-            boundary.set(self.compensator2, Res96::from_budget(new_comp2_budget));
+            boundary.set(self.compensator2, Res96::from_signed_budget(new_comp2_budget));
         }
     }
 
@@ -239,13 +239,13 @@ impl ConservationPreserving for BalancedMirrorOp {
 
         // Apply to comp1
         let new_comp1_budget = (comp1_budget + comp1_delta) as i8;
-        boundary.set(self.compensator1, Res96::from_budget(new_comp1_budget));
+        boundary.set(self.compensator1, Res96::from_signed_budget(new_comp1_budget));
 
         // Put the rest in comp2
         if remaining != 0 {
             let comp2_budget = old_comp2.budget() as i32;
             let new_comp2_budget = (comp2_budget + remaining).clamp(-47, 47) as i8;
-            boundary.set(self.compensator2, Res96::from_budget(new_comp2_budget));
+            boundary.set(self.compensator2, Res96::from_signed_budget(new_comp2_budget));
         }
     }
 
@@ -275,7 +275,7 @@ mod tests {
     use super::*;
 
     fn make_coord(idx: u32) -> CellCoord {
-        CellCoord::from_index(idx)
+        CellCoord::from_index(idx as usize)
     }
 
     #[test]

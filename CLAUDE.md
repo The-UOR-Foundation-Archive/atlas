@@ -285,12 +285,20 @@ pub struct Config {
 
 ## Documentation Location
 
-**All documentation files must be placed in the `docs/` directory:**
+**Manual documentation files must be placed in the `docs/` directory:**
 
 - `docs/CONTRIBUTING.md` - Contribution guidelines
 - `docs/CHANGELOG.md` - Version history
 - `docs/SECURITY.md` - Security policy
-- Additional documentation as needed
+- Additional manual documentation as needed
+
+**Auto-generated documentation must be placed in the `tasks/` directory:**
+
+- `tasks/generated-docs/` - All auto-generated documentation
+- `tasks/openapi.json` - Auto-generated OpenAPI specs
+- `tasks/analysis/` - Code analysis reports
+- `tasks/plans/` - Implementation plans
+- Any other programmatically generated content
 
 **Exceptions (kept in root):**
 - `README.md` - Project overview (GitHub convention)

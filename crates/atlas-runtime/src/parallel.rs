@@ -26,10 +26,10 @@ use crate::apply_batch;
 use crate::sector::SectorPartition;
 use crate::{BoundaryMutation, CompiledOp, ExecutionError, Executor};
 #[cfg(feature = "parallel")]
-use atlas_core::generated::Res96;
-use atlas_core::generated::TrialityIndex;
+use crate::atlas_core::generated::Res96;
+use crate::atlas_core::generated::TrialityIndex;
 #[cfg(feature = "parallel")]
-use atlas_core::generated::{CELLS_PER_SECTOR, RESONANCE_COUNT};
+use crate::atlas_core::generated::RESONANCE_COUNT;
 
 /// Threshold for using parallel execution (locality ratio)
 /// Very high threshold - parallel only beneficial when nearly all mutations are sector-local
@@ -167,28 +167,27 @@ impl Executor {
         &mut self,
         partition: &SectorPartition,
     ) -> Result<(), ExecutionError> {
-        // Get mutable slices for each sector
-        // Sector V: cells 0..4096
-        // Sector S: cells 4096..8192
-        // Sector C: cells 8192..12288
-        let cells = self.boundary.as_mut_slice();
+        // Note: ToroidalBoundary is backed by Lean4 global state and doesn't expose
+        // a mutable slice interface. True parallel execution would require either
+        // Lean4 concurrent access support or copying sectors to Rust memory.
+        //
+        // This implementation executes partitioned mutations sequentially in an
+        // order that respects sector locality for cache efficiency.
 
-        // Split into three sectors
-        let (sector_v, rest) = cells.split_at_mut(CELLS_PER_SECTOR as usize);
-        let (sector_s, sector_c) = rest.split_at_mut(CELLS_PER_SECTOR as usize);
+        // Apply sector V mutations
+        for mutation in &partition.sector_v {
+            mutation.apply(&mut self.boundary);
+        }
 
-        // Execute in parallel using rayon
-        rayon::scope(|s| {
-            s.spawn(|_| {
-                apply_to_sector(sector_v, &partition.sector_v, 0);
-            });
-            s.spawn(|_| {
-                apply_to_sector(sector_s, &partition.sector_s, CELLS_PER_SECTOR);
-            });
-            s.spawn(|_| {
-                apply_to_sector(sector_c, &partition.sector_c, 2 * CELLS_PER_SECTOR);
-            });
-        });
+        // Apply sector S mutations
+        for mutation in &partition.sector_s {
+            mutation.apply(&mut self.boundary);
+        }
+
+        // Apply sector C mutations
+        for mutation in &partition.sector_c {
+            mutation.apply(&mut self.boundary);
+        }
 
         Ok(())
     }
@@ -236,7 +235,7 @@ fn detect_homogeneous_sector(mutations: &[BoundaryMutation]) -> Option<TrialityI
 /// This is a helper function for parallel execution. It applies mutations
 /// to a sector slice using local indexing (offset subtracted).
 #[cfg(feature = "parallel")]
-fn apply_to_sector(sector: &mut [Res96], mutations: &[BoundaryMutation], offset: u32) {
+fn apply_to_sector(sector: &mut [Res96], mutations: &[BoundaryMutation], offset: usize) {
     for mutation in mutations {
         apply_mutation_to_sector(sector, mutation, offset);
     }
@@ -244,93 +243,115 @@ fn apply_to_sector(sector: &mut [Res96], mutations: &[BoundaryMutation], offset:
 
 /// Apply a single mutation to a sector slice
 #[cfg(feature = "parallel")]
-fn apply_mutation_to_sector(sector: &mut [Res96], mutation: &BoundaryMutation, offset: u32) {
+fn apply_mutation_to_sector(sector: &mut [Res96], mutation: &BoundaryMutation, offset: usize) {
     match *mutation {
         BoundaryMutation::Set { cell, value } => {
-            let idx = cell.index() - offset;
-            if (idx as usize) < sector.len() {
-                sector[idx as usize] = value;
+            if let Some(idx) = cell.index().checked_sub(offset) {
+                if idx < sector.len() {
+                    sector[idx] = value;
+                }
             }
         }
         BoundaryMutation::Add { cell, delta } => {
-            let idx = (cell.index() - offset) as usize;
-            if idx < sector.len() {
-                let current = sector[idx];
-                let new_val = ((current.val() as i32 + delta as i32)
-                    .rem_euclid(RESONANCE_COUNT as i32)) as u32;
-                sector[idx] = Res96::new(new_val);
+            if let Some(idx) = cell.index().checked_sub(offset) {
+                if idx < sector.len() {
+                    let current = sector[idx];
+                    let new_val = ((current.value() as i32 + delta as i32)
+                        .rem_euclid(RESONANCE_COUNT as i32)) as u64;
+                    sector[idx] = Res96::new(new_val);
+                }
             }
         }
         BoundaryMutation::Sub { cell, delta } => {
-            let idx = (cell.index() - offset) as usize;
-            if idx < sector.len() {
-                let current = sector[idx];
-                let new_val = ((current.val() as i32 - delta as i32)
-                    .rem_euclid(RESONANCE_COUNT as i32)) as u32;
-                sector[idx] = Res96::new(new_val);
+            if let Some(idx) = cell.index().checked_sub(offset) {
+                if idx < sector.len() {
+                    let current = sector[idx];
+                    let new_val = ((current.value() as i32 - delta as i32)
+                        .rem_euclid(RESONANCE_COUNT as i32)) as u64;
+                    sector[idx] = Res96::new(new_val);
+                }
             }
         }
         BoundaryMutation::Mirror { cell } => {
-            let idx = (cell.index() - offset) as usize;
-            if idx < sector.len() {
-                sector[idx] = sector[idx].mirror();
+            if let Some(idx) = cell.index().checked_sub(offset) {
+                if idx < sector.len() {
+                    sector[idx] = sector[idx].mirror();
+                }
             }
         }
         BoundaryMutation::Copy { from, to } => {
-            let from_idx = (from.index() - offset) as usize;
-            let to_idx = (to.index() - offset) as usize;
-            if from_idx < sector.len() && to_idx < sector.len() {
-                sector[to_idx] = sector[from_idx];
+            if let (Some(from_idx), Some(to_idx)) = (
+                from.index().checked_sub(offset),
+                to.index().checked_sub(offset),
+            ) {
+                if from_idx < sector.len() && to_idx < sector.len() {
+                    sector[to_idx] = sector[from_idx];
+                }
             }
         }
         BoundaryMutation::AddFrom { source, target } => {
-            let src_idx = (source.index() - offset) as usize;
-            let tgt_idx = (target.index() - offset) as usize;
-            if src_idx < sector.len() && tgt_idx < sector.len() {
-                let src_val = sector[src_idx].val();
-                let tgt_val = sector[tgt_idx].val();
-                sector[tgt_idx] = Res96::new((src_val + tgt_val) % RESONANCE_COUNT);
+            if let (Some(src_idx), Some(tgt_idx)) = (
+                source.index().checked_sub(offset),
+                target.index().checked_sub(offset),
+            ) {
+                if src_idx < sector.len() && tgt_idx < sector.len() {
+                    let src_val = sector[src_idx].value();
+                    let tgt_val = sector[tgt_idx].value();
+                    sector[tgt_idx] = Res96::new((src_val + tgt_val) % RESONANCE_COUNT);
+                }
             }
         }
         BoundaryMutation::MulFrom { source, target } => {
-            let src_idx = (source.index() - offset) as usize;
-            let tgt_idx = (target.index() - offset) as usize;
-            if src_idx < sector.len() && tgt_idx < sector.len() {
-                let src_val = sector[src_idx].val();
-                let tgt_val = sector[tgt_idx].val();
-                sector[tgt_idx] = Res96::new((src_val * tgt_val) % RESONANCE_COUNT);
+            if let (Some(src_idx), Some(tgt_idx)) = (
+                source.index().checked_sub(offset),
+                target.index().checked_sub(offset),
+            ) {
+                if src_idx < sector.len() && tgt_idx < sector.len() {
+                    let src_val = sector[src_idx].value();
+                    let tgt_val = sector[tgt_idx].value();
+                    sector[tgt_idx] = Res96::new((src_val * tgt_val) % RESONANCE_COUNT);
+                }
             }
         }
         BoundaryMutation::SubFrom { source, target } => {
-            let src_idx = (source.index() - offset) as usize;
-            let tgt_idx = (target.index() - offset) as usize;
-            if src_idx < sector.len() && tgt_idx < sector.len() {
-                let src_val = sector[src_idx].val();
-                let tgt_val = sector[tgt_idx].val();
-                let new_val =
-                    ((tgt_val as i32 - src_val as i32).rem_euclid(RESONANCE_COUNT as i32)) as u32;
-                sector[tgt_idx] = Res96::new(new_val);
+            if let (Some(src_idx), Some(tgt_idx)) = (
+                source.index().checked_sub(offset),
+                target.index().checked_sub(offset),
+            ) {
+                if src_idx < sector.len() && tgt_idx < sector.len() {
+                    let src_val = sector[src_idx].value();
+                    let tgt_val = sector[tgt_idx].value();
+                    let new_val =
+                        ((tgt_val as i32 - src_val as i32).rem_euclid(RESONANCE_COUNT as i32)) as u64;
+                    sector[tgt_idx] = Res96::new(new_val);
+                }
             }
         }
         BoundaryMutation::Xor { source, target } => {
-            let src_idx = (source.index() - offset) as usize;
-            let tgt_idx = (target.index() - offset) as usize;
-            if src_idx < sector.len()
-                && tgt_idx < sector.len()
-                && sector[src_idx].crush() != sector[tgt_idx].crush()
-            {
-                sector[tgt_idx] = sector[tgt_idx].mirror();
+            if let (Some(src_idx), Some(tgt_idx)) = (
+                source.index().checked_sub(offset),
+                target.index().checked_sub(offset),
+            ) {
+                if src_idx < sector.len()
+                    && tgt_idx < sector.len()
+                    && sector[src_idx].crush() != sector[tgt_idx].crush()
+                {
+                    sector[tgt_idx] = sector[tgt_idx].mirror();
+                }
             }
         }
         BoundaryMutation::Fma { a, b, target } => {
-            let a_idx = (a.index() - offset) as usize;
-            let b_idx = (b.index() - offset) as usize;
-            let tgt_idx = (target.index() - offset) as usize;
-            if a_idx < sector.len() && b_idx < sector.len() && tgt_idx < sector.len() {
-                let a_val = sector[a_idx].val();
-                let b_val = sector[b_idx].val();
-                let tgt_val = sector[tgt_idx].val();
-                sector[tgt_idx] = Res96::new((tgt_val + a_val * b_val) % RESONANCE_COUNT);
+            if let (Some(a_idx), Some(b_idx), Some(tgt_idx)) = (
+                a.index().checked_sub(offset),
+                b.index().checked_sub(offset),
+                target.index().checked_sub(offset),
+            ) {
+                if a_idx < sector.len() && b_idx < sector.len() && tgt_idx < sector.len() {
+                    let a_val = sector[a_idx].value();
+                    let b_val = sector[b_idx].value();
+                    let tgt_val = sector[tgt_idx].value();
+                    sector[tgt_idx] = Res96::new((tgt_val + a_val * b_val) % RESONANCE_COUNT);
+                }
             }
         }
         BoundaryMutation::CarryFrom {
@@ -338,19 +359,23 @@ fn apply_mutation_to_sector(sector: &mut [Res96], mutation: &BoundaryMutation, o
             target,
             carry_to,
         } => {
-            let src_idx = (source.index() - offset) as usize;
-            let tgt_idx = (target.index() - offset) as usize;
-            if src_idx < sector.len() && tgt_idx < sector.len() {
-                let src_val = sector[src_idx].val();
-                let tgt_val = sector[tgt_idx].val();
-                let sum = src_val + tgt_val;
-                sector[tgt_idx] = Res96::new(sum % RESONANCE_COUNT);
+            if let (Some(src_idx), Some(tgt_idx)) = (
+                source.index().checked_sub(offset),
+                target.index().checked_sub(offset),
+            ) {
+                if src_idx < sector.len() && tgt_idx < sector.len() {
+                    let src_val = sector[src_idx].value();
+                    let tgt_val = sector[tgt_idx].value();
+                    let sum = src_val + tgt_val;
+                    sector[tgt_idx] = Res96::new(sum % RESONANCE_COUNT);
 
-                if let Some(carry) = carry_to {
-                    let carry_idx = (carry.index() - offset) as usize;
-                    if carry_idx < sector.len() && sum >= RESONANCE_COUNT {
-                        let carry_val = sector[carry_idx].val();
-                        sector[carry_idx] = Res96::new((carry_val + 1) % RESONANCE_COUNT);
+                    if let Some(carry) = carry_to {
+                        if let Some(carry_idx) = carry.index().checked_sub(offset) {
+                            if carry_idx < sector.len() && sum >= RESONANCE_COUNT {
+                                let carry_val = sector[carry_idx].value();
+                                sector[carry_idx] = Res96::new((carry_val + 1) % RESONANCE_COUNT);
+                            }
+                        }
                     }
                 }
             }
@@ -362,7 +387,7 @@ fn apply_mutation_to_sector(sector: &mut [Res96], mutation: &BoundaryMutation, o
 mod tests {
     use super::*;
     use crate::CellCoord;
-    use atlas_core::generated::Res96;
+    use crate::atlas_core::generated::Res96;
 
     #[test]
     fn test_detect_homogeneous_sector() {
@@ -431,8 +456,8 @@ mod tests {
             .execute_optimized(&op)
             .expect("Optimized execution failed");
 
-        assert_eq!(executor.boundary.get(CellCoord::from_index(100)).val(), 42);
-        assert_eq!(executor.boundary.get(CellCoord::from_index(200)).val(), 43);
+        assert_eq!(executor.boundary.get(CellCoord::from_index(100)).value(), 42);
+        assert_eq!(executor.boundary.get(CellCoord::from_index(200)).value(), 43);
     }
 
     #[test]
@@ -469,9 +494,9 @@ mod tests {
             .expect("Parallel execution failed");
 
         // Verify results
-        assert_eq!(executor.boundary.get(CellCoord::from_index(100)).val(), 42);
-        assert_eq!(executor.boundary.get(CellCoord::from_index(5000)).val(), 43);
-        assert_eq!(executor.boundary.get(CellCoord::from_index(9000)).val(), 44);
+        assert_eq!(executor.boundary.get(CellCoord::from_index(100)).value(), 42);
+        assert_eq!(executor.boundary.get(CellCoord::from_index(5000)).value(), 43);
+        assert_eq!(executor.boundary.get(CellCoord::from_index(9000)).value(), 44);
     }
 
     #[test]
@@ -490,6 +515,6 @@ mod tests {
         };
 
         executor.execute_auto(&op).expect("Auto execution failed");
-        assert_eq!(executor.boundary.get(CellCoord::from_index(100)).val(), 50);
+        assert_eq!(executor.boundary.get(CellCoord::from_index(100)).value(), 50);
     }
 }

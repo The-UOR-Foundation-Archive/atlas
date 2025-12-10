@@ -5,8 +5,8 @@
 //! pages are currently loaded into the physical boundary.
 
 use crate::page_store::{CachedPage, PageResult, PageStore};
-use atlas_core::generated::{Res96, PAGE_COUNT};
-use atlas_core::r#virtual::{VirtualAddress, VirtualRange};
+use crate::atlas_core::generated::{Res96, PAGE_COUNT};
+use crate::atlas_core::r#virtual::{VirtualAddress, VirtualRange};
 use std::collections::{HashMap, VecDeque};
 
 /// Maximum pages that can be cached (physical boundary size / page size)
@@ -43,7 +43,7 @@ impl<S: PageStore> VirtualBoundary<S> {
     /// Get a value at a virtual address
     pub fn get(&mut self, addr: VirtualAddress) -> PageResult<Res96> {
         let page = addr.page();
-        let offset = addr.offset();
+        let offset = addr.offset() as u32;
 
         self.ensure_loaded(page)?;
         let cached = self.cache.get(&page).unwrap();
@@ -53,7 +53,7 @@ impl<S: PageStore> VirtualBoundary<S> {
     /// Set a value at a virtual address
     pub fn set(&mut self, addr: VirtualAddress, value: Res96) -> PageResult<()> {
         let page = addr.page();
-        let offset = addr.offset();
+        let offset = addr.offset() as u32;
 
         self.ensure_loaded(page)?;
         let cached = self.cache.get_mut(&page).unwrap();
@@ -155,7 +155,7 @@ mod tests {
         // Set and get values
         vb.set(VirtualAddress::new(100), Res96::new(42)).unwrap();
         let val = vb.get(VirtualAddress::new(100)).unwrap();
-        assert_eq!(val.val(), 42);
+        assert_eq!(val.value(), 42);
     }
 
     #[test]
@@ -167,8 +167,8 @@ mod tests {
         vb.set(VirtualAddress::new(255), Res96::new(1)).unwrap();
         vb.set(VirtualAddress::new(256), Res96::new(2)).unwrap();
 
-        assert_eq!(vb.get(VirtualAddress::new(255)).unwrap().val(), 1);
-        assert_eq!(vb.get(VirtualAddress::new(256)).unwrap().val(), 2);
+        assert_eq!(vb.get(VirtualAddress::new(255)).unwrap().value(), 1);
+        assert_eq!(vb.get(VirtualAddress::new(256)).unwrap().value(), 2);
 
         // Should have 2 pages cached
         assert_eq!(vb.cached_pages(), 2);
@@ -189,7 +189,7 @@ mod tests {
         {
             let mut vb = VirtualBoundary::new(&mut store, 1000);
             let val = vb.get(VirtualAddress::new(100)).unwrap();
-            assert_eq!(val.val(), 42);
+            assert_eq!(val.value(), 42);
         }
     }
 }

@@ -22,6 +22,10 @@ open L0
 /-- Central charge: product of the two axioms -/
 def centralCharge : Nat := L0.triality * L0.octonionDim
 
+/-- FFI export: centralCharge as UInt64 for Rust interop -/
+@[export lean_centralCharge]
+def centralChargeFFI (_ : Unit) : UInt64 := 24
+
 theorem centralCharge_val : centralCharge = 24 := by decide
 
 def centralCharge_necessity : NecessityLevel := .derived

@@ -20,7 +20,6 @@ use std::arch::x86_64::*;
 
 use crate::hierarchy::level2_algebra::CRT_COEFF_32_INV_MOD_3;
 
-use super::mod3;
 
 /// CRT reconstruction (scalar)
 ///

@@ -8,10 +8,11 @@ repository.workspace = true
 description = "Zero-copy execution engine for Atlas"
 
 [dependencies]
-atlas-core = { workspace = true }
-atlas-graph = { workspace = true }
+atlas-primitives = { workspace = true }
 rayon = { workspace = true, optional = true }
 memmap2 = { workspace = true, optional = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
 
 [dev-dependencies]
 criterion = { workspace = true }

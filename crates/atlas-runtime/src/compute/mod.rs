@@ -38,8 +38,12 @@ pub mod simd;
 
 // Re-export commonly used functions
 pub use crt::{mod32, mod3_table, mult_via_crt, reconstruct};
-pub use crt_simd::{add_crt_batch, fma_scalar_crt_batch, CRT_LANES};
+pub use crt_simd::CRT_LANES;
+#[cfg(target_arch = "x86_64")]
 pub use packed_simd::{fma_scalar_packed, PACKED_LANES};
+
+#[cfg(target_arch = "x86_64")]
+pub use crt_simd::{add_crt_batch, fma_scalar_crt_batch};
 
 #[cfg(target_arch = "x86_64")]
 pub use simd::{

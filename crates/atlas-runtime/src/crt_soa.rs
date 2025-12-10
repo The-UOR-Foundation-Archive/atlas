@@ -15,7 +15,7 @@
 //! For r3 operations (mod 3): only touch r3 array
 //! ```
 
-use atlas_core::crt::ResCRT;
+use crate::atlas_core::crt::ResCRT;
 
 #[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::*;
@@ -559,7 +559,7 @@ pub fn matmul_soa(c: &mut CRTMatrixSoA, a: &CRTMatrixSoA, b: &CRTMatrixSoA) {
 #[allow(clippy::needless_range_loop)]
 mod tests {
     use super::*;
-    use atlas_core::generated::RESONANCE_COUNT;
+    use crate::atlas_core::generated::RESONANCE_COUNT;
 
     #[test]
     fn test_soa_from_aos_roundtrip() {
@@ -615,10 +615,10 @@ mod tests {
 
         // Create test matrices
         let a_aos: Vec<ResCRT> = (0..m * k)
-            .map(|i| ResCRT::from_val(((i as u32 * 13 + 17) * 31) % RESONANCE_COUNT))
+            .map(|i| ResCRT::from_val(((i as u32 * 13 + 17) * 31) % RESONANCE_COUNT as u32))
             .collect();
         let b_aos: Vec<ResCRT> = (0..k * n)
-            .map(|i| ResCRT::from_val(((i as u32 * 37 + 23) * 17) % RESONANCE_COUNT))
+            .map(|i| ResCRT::from_val(((i as u32 * 37 + 23) * 17) % RESONANCE_COUNT as u32))
             .collect();
 
         let a_soa = CRTMatrixSoA::from_aos(&a_aos, m, k);

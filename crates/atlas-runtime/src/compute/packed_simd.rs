@@ -30,8 +30,6 @@
 #[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::*;
 
-use atlas_core::crt::MOD32_MASK;
-use atlas_core::crt_packed::ResCRTPacked;
 
 /// Number of ResCRTPacked values per AVX2 register
 /// 256 bits / 8 bits per packed = 32 elements
@@ -654,7 +652,7 @@ unsafe fn fma_packed_r3_two(target: &mut [ResCRTPacked], a: &[ResCRTPacked], k_r
 #[inline]
 #[target_feature(enable = "avx2")]
 pub unsafe fn budget_packed_32(packed: __m256i) -> __m256i {
-    use atlas_core::crt_packed::ConservedPacked;
+    use crate::atlas_core::crt_packed::ConservedPacked;
 
     // Extract packed bytes
     let mut bytes = [0u8; 32];
@@ -773,6 +771,7 @@ pub unsafe fn microkernel_4x4_packed(
 }
 
 /// Parameters for the 4×4 blocked micro-kernel
+#[cfg(target_arch = "x86_64")]
 #[derive(Clone, Copy)]
 pub struct MicrokernelParams<'a> {
     k_dim: usize,
@@ -892,6 +891,7 @@ pub unsafe fn microkernel_4x4_blocked(
     store_packed_32(c_row3.as_mut_ptr(), c3);
 }
 
+#[cfg(target_arch = "x86_64")]
 use crate::matmul_packed::PackedCRTMatrix;
 
 // =============================================================================
@@ -905,7 +905,7 @@ use crate::matmul_packed::PackedCRTMatrix;
 #[allow(clippy::needless_range_loop)]
 mod tests {
     use super::*;
-    use atlas_core::generated::RESONANCE_COUNT;
+    use crate::atlas_core::generated::RESONANCE_COUNT;
 
     #[test]
     fn test_packed_lanes() {
@@ -1195,7 +1195,7 @@ mod tests {
             return;
         }
 
-        use atlas_core::crt_packed::ConservedPacked;
+        use crate::atlas_core::crt_packed::ConservedPacked;
 
         // Test all 96 values in groups of 32
         for start in (0..RESONANCE_COUNT).step_by(32) {
@@ -1263,7 +1263,7 @@ mod tests {
             return;
         }
 
-        use atlas_core::crt_packed::ConservedPacked;
+        use crate::atlas_core::crt_packed::ConservedPacked;
 
         // Create data with known budgets
         let mut data = [ResCRTPacked::ZERO; PACKED_LANES];
@@ -1296,7 +1296,7 @@ mod tests {
             return;
         }
 
-        use atlas_core::crt_packed::ConservedPacked;
+        use crate::atlas_core::crt_packed::ConservedPacked;
 
         // Create data with values that have negative budgets (v > 48)
         let mut data = [ResCRTPacked::ZERO; PACKED_LANES];

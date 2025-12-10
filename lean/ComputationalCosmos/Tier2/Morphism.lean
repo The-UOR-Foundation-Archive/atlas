@@ -213,6 +213,13 @@ def configSignature (P : ProgState) : Nat :=
 def computeOrbit (P : ProgState) : AtlasObj :=
   ⟨configSignature P % 513, by omega⟩
 
+/-- FFI export: Compute orbit from default program state for Rust interop.
+    For now, always returns orbit 0 (default state maps to orbit 0).
+    Future versions will accept state parameters. -/
+@[export lean_computeOrbit]
+def computeOrbitFFI (_ : Unit) : UInt64 :=
+  (computeOrbit ProgState.default).idx.toUInt64
+
 /-- Map a program morphism to an Atlas morphism -/
 def computeMorphism {P Q : ProgState} (f : ProgMor P Q) : AtlasMor (computeOrbit P) (computeOrbit Q) :=
   ⟨f.idx⟩

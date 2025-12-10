@@ -38,9 +38,9 @@
 //! ```
 
 use crate::compute::packed_simd::fma_scalar_packed;
-use atlas_core::crt::ResCRT;
-use atlas_core::crt_packed::ResCRTPacked;
-use atlas_core::generated::RESONANCE_COUNT;
+use crate::atlas_core::crt::ResCRT;
+use crate::atlas_core::crt_packed::ResCRTPacked;
+use crate::atlas_core::generated::RESONANCE_COUNT;
 
 /// Cosmos-derived tile size: RESONANCE_COUNT for perfect axiom alignment
 /// 96² × 1 byte = 9.2KB fits comfortably in L1 cache (32KB)

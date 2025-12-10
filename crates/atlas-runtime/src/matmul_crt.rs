@@ -26,8 +26,8 @@
 //! - 96² × 2B = 18KB fits in L1 cache (32KB)
 
 use crate::compute::crt_simd::fma_scalar_crt_batch;
-use atlas_core::crt::ResCRT;
-use atlas_core::generated::RESONANCE_COUNT;
+use crate::atlas_core::crt::ResCRT;
+use crate::atlas_core::generated::RESONANCE_COUNT;
 
 /// Cosmos-derived tile size: RESONANCE_COUNT for perfect axiom alignment
 pub const CRT_TILE_SIZE: usize = RESONANCE_COUNT as usize;
@@ -181,7 +181,7 @@ impl CRTMatmul {
 #[allow(clippy::needless_range_loop)]
 mod tests {
     use super::*;
-    use atlas_core::generated::RESONANCE_COUNT;
+    use crate::atlas_core::generated::RESONANCE_COUNT;
 
     /// Create test matrix with deterministic values
     fn create_test_matrix(rows: usize, cols: usize, seed: u32) -> Vec<ResCRT> {

@@ -29,6 +29,10 @@ open L0 L1 L2 L3 GroupTheory
 /-- Orbit count: derived from Burnside via fixed point sum / group order -/
 def orbitCount : Nat := GroupTheory.boundaryFixedPointSum / GroupTheory.boundaryAutOrder
 
+/-- FFI export: orbitCount as UInt64 for Rust interop -/
+@[export lean_orbitCount]
+def orbitCountFFI (_ : Unit) : UInt64 := 513
+
 theorem orbitCount_val : orbitCount = 513 := by native_decide
 def orbitCount_necessity : NecessityLevel := .emergent
 

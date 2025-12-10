@@ -15,9 +15,9 @@ use crate::frame::{Frame, FrameSequence};
 use crate::matmul_crt::CRTMatmul;
 use crate::page_store::{PageError, PageResult, PageStore};
 use crate::{BoundaryMutation, CompiledOp, Executor, Res96};
-use atlas_core::crt::ResCRT;
-use atlas_core::generated::BYTES_PER_PAGE;
-use atlas_core::r#virtual::VirtualAddress;
+use crate::atlas_core::crt::ResCRT;
+use crate::atlas_core::generated::BYTES_PER_PAGE;
+use crate::atlas_core::r#virtual::VirtualAddress;
 use atlas_graph::tiled::{TileConfig, VirtualOp};
 
 /// Parameters for locating a tile within a matrix
@@ -140,7 +140,7 @@ impl<S: PageStore> PagingExecutor<S> {
         // Group by page for efficiency
         for (page, chunk) in virtual_range.page_chunks() {
             // Calculate physical offset for this chunk
-            let chunk_v_offset = chunk.start.val() - virtual_range.start.val();
+            let chunk_v_offset = chunk.start.value() - virtual_range.start.value();
             let p_start = (physical_range.start + chunk_v_offset as u32) as usize;
             let page_offset = chunk.start.offset() as usize;
             let count = chunk.count as usize;
@@ -338,10 +338,10 @@ impl<S: PageStore> PagingExecutor<S> {
 
                     // Convert Res96 to CRT form (I/O boundary)
                     for i in 0..m_size * k_size {
-                        a_crt[i] = ResCRT::from_val(a_tile[i].val());
+                        a_crt[i] = ResCRT::from_val(a_tile[i].value());
                     }
                     for i in 0..k_size * n_size {
-                        b_crt[i] = ResCRT::from_val(b_tile[i].val());
+                        b_crt[i] = ResCRT::from_val(b_tile[i].value());
                     }
 
                     // Execute CRT matmul (accumulates into c_crt)
@@ -463,8 +463,8 @@ mod tests {
     use crate::page_store::MemoryPageStore;
     use crate::BoundaryMutation;
     use crate::CellCoord;
-    use atlas_core::boundary::CellRange;
-    use atlas_core::r#virtual::VirtualRange;
+    use crate::atlas_core::boundary::CellRange;
+    use crate::atlas_core::r#virtual::VirtualRange;
 
     #[test]
     fn test_paging_executor_basic() {
@@ -489,7 +489,7 @@ mod tests {
         // Verify the value was stored
         let mut buffer = vec![Res96::ZERO; BYTES_PER_PAGE as usize];
         pe.store.load_page(1000 / 256, &mut buffer).unwrap();
-        assert_eq!(buffer[(1000 % 256) as usize].val(), 42);
+        assert_eq!(buffer[(1000 % 256) as usize].value(), 42);
     }
 
     #[test]
@@ -516,7 +516,7 @@ mod tests {
                 .executor
                 .boundary
                 .get(CellCoord::from_index(100 + i))
-                .val();
+                .value();
             assert_eq!(val, 10 + i);
         }
     }
@@ -561,7 +561,7 @@ mod tests {
 
         for i in 0..50 {
             let expected = ((i as u32) + 1) % 96;
-            assert_eq!(buffer[100 + i].val(), expected, "Mismatch at index {}", i);
+            assert_eq!(buffer[100 + i].value(), expected, "Mismatch at index {}", i);
         }
     }
 
@@ -613,10 +613,10 @@ mod tests {
         let mut buffer = vec![Res96::ZERO; BYTES_PER_PAGE as usize];
         pe.store.load_page(0, &mut buffer).unwrap();
 
-        assert_eq!(buffer[8].val(), 19);
-        assert_eq!(buffer[9].val(), 22);
-        assert_eq!(buffer[10].val(), 43);
-        assert_eq!(buffer[11].val(), 50);
+        assert_eq!(buffer[8].value(), 19);
+        assert_eq!(buffer[9].value(), 22);
+        assert_eq!(buffer[10].value(), 43);
+        assert_eq!(buffer[11].value(), 50);
     }
 
     // ============================================================================
@@ -649,7 +649,7 @@ mod tests {
 
             for i in 0..256 {
                 let expected = ((sample_page * 256 + i as u64) % 96) as u32;
-                let actual = pe.executor.boundary.get(CellCoord::from_index(i)).val();
+                let actual = pe.executor.boundary.get(CellCoord::from_index(i)).value();
                 assert_eq!(
                     actual, expected,
                     "Mismatch at page {} index {}",
@@ -719,7 +719,7 @@ mod tests {
 
             let expected = ((sample % 96) + 1) % 96;
             assert_eq!(
-                buffer[offset].val(),
+                buffer[offset].value(),
                 expected as u32,
                 "Mismatch at sample index {}",
                 sample
@@ -802,7 +802,7 @@ mod tests {
             pe.store.load_page(page, &mut buffer).unwrap();
 
             // First element of row should be 1 (A * identity = A)
-            assert_eq!(buffer[offset].val(), 1, "C[{},0] should be 1", sample_row);
+            assert_eq!(buffer[offset].value(), 1, "C[{},0] should be 1", sample_row);
         }
     }
 
@@ -919,7 +919,7 @@ mod tests {
         pe.store.load_page(page, &mut buffer).unwrap();
 
         // Each C[i,j] should be (2 * 3 * 16) mod 96 = 96 mod 96 = 0
-        assert_eq!(buffer[offset].val(), 0, "C[0,0] should be 0 (96 mod 96)");
+        assert_eq!(buffer[offset].value(), 0, "C[0,0] should be 0 (96 mod 96)");
     }
 
     #[test]
@@ -986,7 +986,7 @@ mod tests {
         for i in 0..8 {
             let expected = ((i + 1) % 96) as u32;
             assert_eq!(
-                buffer[c_offset + i].val(),
+                buffer[c_offset + i].value(),
                 expected,
                 "C[0,{}] should equal A[0,{}] = {}",
                 i,

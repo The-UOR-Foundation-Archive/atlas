@@ -28,6 +28,10 @@ namespace ComputationalCosmos.Foundation
 /-- The triality number: order of the outer automorphism group of Spin(8) -/
 def triality : Nat := 3
 
+/-- FFI export: triality as UInt64 for Rust interop -/
+@[export lean_triality]
+def trialityFFI (_ : Unit) : UInt64 := 3
+
 /-- Triality equals 3 by definition -/
 theorem triality_eq : triality = 3 := rfl
 
@@ -40,6 +44,10 @@ theorem triality_pos : triality > 0 := by decide
 
 /-- The octonion dimension: the dimension of the largest normed division algebra -/
 def octonionDim : Nat := 8
+
+/-- FFI export: octonionDim as UInt64 for Rust interop -/
+@[export lean_octonionDim]
+def octonionDimFFI (_ : Unit) : UInt64 := 8
 
 /-- Octonion dimension equals 8 by definition -/
 theorem octonionDim_eq : octonionDim = 8 := rfl

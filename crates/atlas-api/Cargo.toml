@@ -8,13 +8,18 @@ repository.workspace = true
 description = "High-level user API for Atlas"
 
 [dependencies]
-atlas-core = { workspace = true }
-atlas-graph = { workspace = true }
-atlas-compile = { workspace = true }
+atlas-primitives = { workspace = true }
 atlas-runtime = { workspace = true }
-atlas-macros = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+
+# Optional dependencies
+utoipa = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
 
 [features]
 default = ["parallel", "mmap"]
 parallel = ["atlas-runtime/parallel"]
 mmap = ["atlas-runtime/mmap"]
+openapi = ["utoipa", "serde_json"]  # Enable OpenAPI documentation generation

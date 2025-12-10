@@ -4,9 +4,9 @@
 //! boundary. Large virtual operations are decomposed into sequences of frames
 //! that fit within the physical boundary's capacity.
 
-use atlas_core::boundary::CellRange;
-use atlas_core::generated::BYTES_PER_PAGE;
-use atlas_core::r#virtual::VirtualRange;
+use crate::atlas_core::boundary::CellRange;
+use crate::atlas_core::generated::BYTES_PER_PAGE;
+use crate::atlas_core::r#virtual::VirtualRange;
 
 /// A mapping from virtual range to physical cell range
 #[derive(Clone, Debug)]
@@ -45,7 +45,7 @@ impl Frame {
     pub fn add_page(&mut self, virtual_page: u64, physical_start: u32) {
         self.load_pages.push(PageMapping {
             virtual_page,
-            physical_range: CellRange::new(physical_start, BYTES_PER_PAGE),
+            physical_range: CellRange::from_offset_count(physical_start as usize, BYTES_PER_PAGE as usize),
         });
     }
 
@@ -151,19 +151,19 @@ pub fn schedule_1d(
         // Map output tile
         let out_start = output_range.start.add(offset);
         let out_virtual = VirtualRange::new(out_start, chunk_size);
-        let out_physical = CellRange::new(0, chunk_size as u32);
+        let out_physical = CellRange::from_offset_count(0, chunk_size as usize);
         frame.add_output(out_virtual, out_physical);
 
         // Map corresponding input tiles
-        let mut physical_offset = chunk_size as u32;
+        let mut physical_offset = chunk_size as usize;
         for input_range in input_ranges {
             if offset < input_range.count {
                 let in_start = input_range.start.add(offset);
                 let in_size = chunk_size.min(input_range.count - offset);
                 let in_virtual = VirtualRange::new(in_start, in_size);
-                let in_physical = CellRange::new(physical_offset, in_size as u32);
+                let in_physical = CellRange::from_offset_count(physical_offset, in_size as usize);
                 frame.add_input(in_virtual, in_physical);
-                physical_offset += in_size as u32;
+                physical_offset += in_size as usize;
             }
         }
 
@@ -178,7 +178,7 @@ pub fn schedule_1d(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use atlas_core::r#virtual::VirtualAddress;
+    use crate::atlas_core::r#virtual::VirtualAddress;
 
     #[test]
     fn test_frame_basic() {
@@ -202,6 +202,6 @@ mod tests {
         assert_eq!(sequence.len(), 4);
 
         // First frame should process 256 elements
-        assert_eq!(sequence.frames[0].outputs[0].1.count, 256);
+        assert_eq!(sequence.frames[0].outputs[0].1.count(), 256);
     }
 }

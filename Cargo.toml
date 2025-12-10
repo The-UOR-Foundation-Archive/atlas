@@ -1,14 +1,44 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/atlas-core",
-    "crates/atlas-runtime",
-    "crates/atlas-graph",
-    "crates/atlas-compile",
-    "crates/atlas-macros",
-    "crates/atlas-codegen",
-    "crates/atlas-api",
+    "crates/atlas-lean-ffi",      # Raw FFI bindings to Lean4
+    "crates/atlas-primitives",    # Lean4-backed primitives
+    "crates/atlas-runtime",       # SIMD runtime
+    "crates/atlas-api",           # High-level API with OpenAPI
 ]
+
+[package]
+name = "atlas"
+version = "0.1.0"
+edition = "2021"
+authors = ["UOR Foundation <atlas@uor.foundation>"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/UOR-Foundation/atlas"
+description = "Atlas computational framework with Lean4-verified primitives"
+keywords = ["lean4", "verified", "computation", "atlas", "category-theory"]
+categories = ["mathematics", "science"]
+
+[dependencies]
+# Internal crates
+atlas-primitives = { path = "crates/atlas-primitives" }
+atlas-runtime = { path = "crates/atlas-runtime" }
+atlas-api = { path = "crates/atlas-api" }
+
+[build-dependencies]
+bindgen = { workspace = true }
+walkdir = { workspace = true }
+cc = { workspace = true }
+
+[features]
+default = ["parallel", "mmap"]
+parallel = ["atlas-runtime/parallel", "atlas-api/parallel"]
+mmap = ["atlas-runtime/mmap", "atlas-api/mmap"]
+openapi = ["atlas-api/openapi"]
+simd = ["atlas-runtime/simd"]
+
+[lib]
+name = "atlas"
+path = "src/lib.rs"
 
 [workspace.package]
 version = "0.1.0"
@@ -19,11 +49,9 @@ repository = "https://github.com/UOR-Foundation/atlas"
 
 [workspace.dependencies]
 # Internal crates
-atlas-core = { path = "crates/atlas-core" }
+atlas-lean-ffi = { path = "crates/atlas-lean-ffi" }
+atlas-primitives = { path = "crates/atlas-primitives" }
 atlas-runtime = { path = "crates/atlas-runtime" }
-atlas-graph = { path = "crates/atlas-graph" }
-atlas-compile = { path = "crates/atlas-compile" }
-atlas-macros = { path = "crates/atlas-macros" }
 atlas-api = { path = "crates/atlas-api" }
 
 # Error handling
@@ -40,18 +68,13 @@ rayon = "1.10"
 # Memory mapping
 memmap2 = "0.9"
 
-# Code generation
-quote = "1.0"
-proc-macro2 = "1.0"
-syn = { version = "2.0", features = ["full"] }
-prettyplease = "0.2"
-
-# CLI
-clap = { version = "4.5", features = ["derive"] }
-
-# Codegen-specific
-regex = "1.10"
+# Build dependencies
+bindgen = "0.70"
 walkdir = "2.4"
+cc = "1.0"
+
+# OpenAPI documentation
+utoipa = { version = "5.3", features = ["yaml"] }
 
 # Testing and benchmarking
 criterion = "0.5"

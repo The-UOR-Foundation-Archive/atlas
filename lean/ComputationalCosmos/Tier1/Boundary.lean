@@ -206,4 +206,38 @@ theorem correction_276 : 276 = 24 * 23 / 2 := by native_decide
 /-- 16 = 1 + 3 + 12 (layer decomposition) -/
 theorem layer_decomp : 16 = 1 + 3 + 12 := by native_decide
 
+/-!
+## Boundary State Management (FFI)
+
+Global mutable state for boundary operations via FFI.
+State: 12,288 resonance values (0-95) stored as UInt8.
+-/
+
+/-- Initialize boundary state array -/
+builtin_initialize boundaryState : IO.Ref (Array UInt8) ←
+  IO.mkRef (Array.mkArray 12288 0)
+
+/-- FFI: Get resonance at (page, byte) -/
+@[export lean_boundaryGet]
+def boundaryGetFFI (page : UInt64) (byte : UInt64) : IO UInt64 := unsafe do
+  let state ← boundaryState.get
+  let idx := page.toNat * 256 + byte.toNat
+  -- Use ! for runtime bounds checking
+  if idx < state.size then
+    return state[idx]!.toUInt64
+  else
+    return 0
+
+/-- FFI: Set resonance at (page, byte) -/
+@[export lean_boundarySet]
+def boundarySetFFI (page : UInt64) (byte : UInt64) (value : UInt64) : IO Unit := unsafe do
+  let state ← boundaryState.get
+  let idx := page.toNat * 256 + byte.toNat
+  -- Use ! for runtime bounds checking
+  if idx < state.size then
+    let value' := (value % 96).toUInt8
+    let state' := state.set! idx value'
+    boundaryState.set state'
+
+
 end ComputationalCosmos.Tier1

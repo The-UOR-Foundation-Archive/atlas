@@ -9,8 +9,8 @@
 //! This module uses allocation-free sector pattern analysis via the `SectorPattern`
 //! enum, avoiding the HashSet allocations that would occur with per-mutation analysis.
 
-use atlas_core::boundary::CellCoord;
-use atlas_core::generated::{TrialityIndex, CELLS_PER_SECTOR};
+use crate::atlas_core::boundary::CellCoord;
+use crate::atlas_core::generated::{TrialityIndex, CELLS_PER_SECTOR};
 
 use crate::BoundaryMutation;
 use std::collections::HashSet;
@@ -48,7 +48,7 @@ impl SectorPattern {
 
 /// Get the sector for a cell index - const compatible
 #[inline]
-pub const fn index_sector(idx: u32) -> TrialityIndex {
+pub const fn index_sector(idx: usize) -> TrialityIndex {
     if idx < CELLS_PER_SECTOR {
         TrialityIndex::V
     } else if idx < 2 * CELLS_PER_SECTOR {
@@ -58,9 +58,9 @@ pub const fn index_sector(idx: u32) -> TrialityIndex {
     }
 }
 
-/// Get the sector for a cell coordinate - const compatible
+/// Get the sector for a cell coordinate
 #[inline]
-pub const fn cell_sector(coord: CellCoord) -> TrialityIndex {
+pub fn cell_sector(coord: CellCoord) -> TrialityIndex {
     index_sector(coord.index())
 }
 
@@ -334,10 +334,10 @@ impl SectorPartition {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use atlas_core::generated::Res96;
+    use crate::atlas_core::generated::Res96;
 
     fn cell(idx: u32) -> CellCoord {
-        CellCoord::from_index(idx)
+        CellCoord::from_index(idx as usize)
     }
 
     #[test]

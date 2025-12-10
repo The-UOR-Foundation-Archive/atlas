@@ -1,0 +1,17 @@
+[package]
+name = "atlas-primitives"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Lean4-backed primitives for Atlas computational framework"
+
+[dependencies]
+atlas-lean-ffi = { workspace = true }
+thiserror.workspace = true
+serde = { workspace = true }
+
+[lib]
+name = "atlas_primitives"
+path = "src/lib.rs"

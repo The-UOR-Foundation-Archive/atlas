@@ -1,0 +1,23 @@
+[package]
+name = "atlas-lean-ffi"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Raw FFI bindings to Lean4-compiled ComputationalCosmos library"
+
+[dependencies]
+thiserror.workspace = true
+
+[build-dependencies]
+bindgen.workspace = true
+walkdir.workspace = true
+
+[lib]
+name = "atlas_lean_ffi"
+path = "src/lib.rs"
+
+# This crate is internal-only, not meant for direct use
+[package.metadata.docs.rs]
+all-features = true
