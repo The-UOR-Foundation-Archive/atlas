@@ -30,18 +30,20 @@
 #[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::*;
 
-
 /// Number of ResCRTPacked values per AVX2 register
 /// 256 bits / 8 bits per packed = 32 elements
 pub const PACKED_LANES: usize = 32;
 
 /// Mask for extracting r32 from packed byte: bits 0-4 = 0x1F
+#[cfg(target_arch = "x86_64")]
 const R32_MASK: u8 = 0x1F;
 
 /// Mask for extracting r3 from packed byte: bits 5-6 = 0x60 (after shift: 0x03)
+#[cfg(target_arch = "x86_64")]
 const R3_MASK: u8 = 0x03;
 
 /// Bit shift for r3 component
+#[cfg(target_arch = "x86_64")]
 const R3_SHIFT: i32 = 5;
 
 /// LUT for mod-3 addition: input [0,4] → output [0,2]
@@ -905,7 +907,7 @@ use crate::matmul_packed::PackedCRTMatrix;
 #[allow(clippy::needless_range_loop)]
 mod tests {
     use super::*;
-    use crate::atlas_core::generated::RESONANCE_COUNT;
+    use crate::atlas_core::crt_packed::ResCRTPacked;
 
     #[test]
     fn test_packed_lanes() {

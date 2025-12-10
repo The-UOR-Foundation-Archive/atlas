@@ -37,10 +37,10 @@
 //! C.r3[i,j]  = Σₖ MULT3[A.r3[i,k]][B.r3[k,j]]  mod 3
 //! ```
 
-use crate::compute::packed_simd::fma_scalar_packed;
 use crate::atlas_core::crt::ResCRT;
 use crate::atlas_core::crt_packed::ResCRTPacked;
 use crate::atlas_core::generated::RESONANCE_COUNT;
+use crate::compute::packed_simd::fma_scalar_packed;
 
 /// Cosmos-derived tile size: RESONANCE_COUNT for perfect axiom alignment
 /// 96² × 1 byte = 9.2KB fits comfortably in L1 cache (32KB)

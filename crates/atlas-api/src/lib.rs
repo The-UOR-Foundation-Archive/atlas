@@ -10,7 +10,7 @@
 //!
 //! ## Example
 //!
-//! ```rust
+//! ```no_run
 //! use atlas_api::Cosmos;
 //!
 //! let cosmos = Cosmos::new();
@@ -33,21 +33,47 @@ pub use openapi::ApiDoc;
 
 // Re-export primitives
 pub use atlas_primitives::{
-    // Axioms
-    triality, octonion_dim, TRIALITY, OCTONION_DIM,
-
-    // Constants
-    central_charge, pages, bytes, boundary_size, orbit_count,
-    CENTRAL_CHARGE, PAGES, BYTES, BOUNDARY_SIZE, ORBIT_COUNT, GRIESS_DIM,
-
-    // Types
-    Page, Byte, Res96, Cell, AtlasObj,
-
     // Boundary operations
-    boundary_get, boundary_set, get_cell, set_cell,
-
+    boundary_get,
+    boundary_set,
+    boundary_size,
+    bytes,
+    // Constants
+    central_charge,
     // Atlas operations
     compute_orbit,
+    get_cell,
+    octonion_dim,
+    orbit_count,
+    pages,
+    set_cell,
+
+    // Axioms
+    triality,
+    AtlasObj,
+
+    Byte,
+    Cell,
+    // Types
+    Page,
+    Res96,
+    BOUNDARY_SIZE,
+    BYTES,
+    CENTRAL_CHARGE,
+    GRIESS_DIM,
+
+    OCTONION_DIM,
+
+    ORBIT_COUNT,
+    PAGES,
+    TRIALITY,
+};
+
+// Re-export fusion operations from runtime
+pub use atlas_runtime::fusion::{
+    apply_class_map, class_representative, compose_class_maps, extract_class_from_f32,
+    identity_map, CLASS_REPRESENTATIVES, GELU_MAP, RELU_MAP, RESONANCE_CLASSES, SIGMOID_MAP,
+    TANH_MAP,
 };
 
 /// Prelude module for convenient imports

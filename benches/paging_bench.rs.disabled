@@ -12,12 +12,14 @@
 //! - **Paging overhead**: Additional cost vs direct execution
 //! - **Scaling**: How performance changes with operation size
 
-use atlas_core::boundary::{CellCoord, CellRange};
-use atlas_core::generated::{Res96, BOUNDARY_SIZE, BYTES_PER_PAGE};
-use atlas_core::r#virtual::{VirtualAddress, VirtualRange};
+use atlas_primitives::{Res96, BOUNDARY_SIZE, BYTES};
+use atlas_runtime::atlas_core::boundary::CellRange;
+use atlas_runtime::atlas_core::r#virtual::{VirtualAddress, VirtualRange};
 use atlas_runtime::page_store::{MemoryPageStore, PageStore};
 use atlas_runtime::paging_executor::PagingExecutor;
-use atlas_runtime::{BoundaryMutation, CompiledOp, Executor};
+use atlas_runtime::{BoundaryMutation, CellCoord, CompiledOp, Executor};
+
+const BYTES_PER_PAGE: u64 = BYTES;
 use criterion::{
     black_box, criterion_group, criterion_main, BatchSize, BenchmarkId, Criterion, Throughput,
 };
@@ -28,7 +30,7 @@ fn create_populated_store(num_pages: u64) -> MemoryPageStore {
     for page in 0..num_pages {
         let mut buffer = vec![Res96::ZERO; BYTES_PER_PAGE as usize];
         for (i, cell) in buffer.iter_mut().enumerate() {
-            *cell = Res96::new(((page * BYTES_PER_PAGE as u64 + i as u64) % 96) as u32);
+            *cell = Res96::new((page * BYTES_PER_PAGE + i as u64) % 96);
         }
         store.store_page(page, &buffer).unwrap();
     }
@@ -60,7 +62,7 @@ fn benchmark_page_io(c: &mut Criterion) {
         group.bench_function(BenchmarkId::new("memory_store", num_pages), |b| {
             let mut store = MemoryPageStore::with_capacity(num_pages as usize);
             let buffer: Vec<Res96> = (0..BYTES_PER_PAGE as usize)
-                .map(|i| Res96::new((i % 96) as u32))
+                .map(|i| Res96::new(i % 96))
                 .collect();
             b.iter(|| {
                 for page in 0..num_pages {
@@ -117,7 +119,7 @@ fn benchmark_paging_executor(c: &mut Criterion) {
                 let mut executor = Executor::new();
                 for i in 0..cells_to_write {
                     let cell = CellCoord::from_index(i as u32);
-                    executor.boundary.set(cell, Res96::new((i % 96) as u32));
+                    executor.boundary.set(cell, Res96::new(i % 96));
                 }
                 black_box(&executor.boundary);
             });
@@ -139,7 +141,7 @@ fn benchmark_paging_overhead(c: &mut Criterion) {
     let mutations: Vec<BoundaryMutation> = (0..mutation_count)
         .map(|i| BoundaryMutation::Set {
             cell: CellCoord::from_index((i as u32 * 137) % BOUNDARY_SIZE),
-            value: Res96::new((i % 96) as u32),
+            value: Res96::new(i % 96),
         })
         .collect();
 
@@ -251,7 +253,10 @@ fn benchmark_hashmap_ops(c: &mut Criterion) {
         group.bench_function(BenchmarkId::new("lookup_seq", num_pages), |b| {
             let mut map: HashMap<u64, Vec<Res96>> = HashMap::with_capacity(num_pages);
             for i in 0..num_pages as u64 {
-                map.insert(i, vec![Res96::new((i % 96) as u32); BYTES_PER_PAGE as usize]);
+                map.insert(
+                    i,
+                    vec![Res96::new(i % 96); BYTES_PER_PAGE as usize],
+                );
             }
             b.iter(|| {
                 let mut sum = 0u32;
@@ -268,7 +273,10 @@ fn benchmark_hashmap_ops(c: &mut Criterion) {
         group.bench_function(BenchmarkId::new("lookup_rand", num_pages), |b| {
             let mut map: HashMap<u64, Vec<Res96>> = HashMap::with_capacity(num_pages);
             for i in 0..num_pages as u64 {
-                map.insert(i, vec![Res96::new((i % 96) as u32); BYTES_PER_PAGE as usize]);
+                map.insert(
+                    i,
+                    vec![Res96::new(i % 96); BYTES_PER_PAGE as usize],
+                );
             }
             let indices: Vec<u64> = (0..num_pages as u64)
                 .map(|i| (i * 137) % num_pages as u64)

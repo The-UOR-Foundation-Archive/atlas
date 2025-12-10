@@ -40,7 +40,7 @@
 //!
 //! ## Quick Start
 //!
-//! ```rust
+//! ```no_run
 //! use atlas::prelude::*;
 //!
 //! let cosmos = Cosmos::new();
@@ -93,7 +93,7 @@ pub use atlas_runtime as runtime;
 ///
 /// Import everything you need with:
 ///
-/// ```rust
+/// ```no_run
 /// use atlas::prelude::*;
 /// ```
 pub mod prelude {

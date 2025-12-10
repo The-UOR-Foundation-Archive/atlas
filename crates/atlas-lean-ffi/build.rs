@@ -4,7 +4,8 @@ use std::process::Command;
 use walkdir::WalkDir;
 
 fn main() {
-    println!("cargo:rerun-if-changed=lean/");
+    println!("cargo:rerun-if-changed=../../lean/");
+    println!("cargo:rerun-if-changed=build.rs");
 
     // Step 1: Check Lean4 installation
     let lean_version = Command::new("lean")
@@ -21,8 +22,18 @@ fn main() {
         String::from_utf8_lossy(&lean_version.stdout).trim()
     );
 
-    // Step 2: Build Lean4 library
-    let lean_dir = PathBuf::from("lean");
+    // Step 2: Build Lean4 library (from workspace root)
+    let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
+    let workspace_root = manifest_dir
+        .parent()
+        .and_then(|p| p.parent())
+        .expect("Failed to find workspace root");
+
+    let lean_dir = workspace_root.join("lean");
+    if !lean_dir.exists() {
+        panic!("Lean source directory not found at {}", lean_dir.display());
+    }
+
     let lake_build = Command::new("lake")
         .arg("build")
         .current_dir(&lean_dir)
@@ -33,8 +44,7 @@ fn main() {
         panic!("lake build failed - check Lean4 source for errors");
     }
 
-    // Step 3: Get Lean runtime paths first (needed for compilation)
-    // Step 4: Link Lean runtime
+    // Step 3: Get Lean runtime paths
     let lean_lib = Command::new("lean")
         .arg("--print-libdir")
         .output()
@@ -43,13 +53,14 @@ fn main() {
     let lean_libdir = String::from_utf8_lossy(&lean_lib.stdout).trim().to_string();
 
     println!("cargo:rustc-link-search=native={}", lean_libdir);
-    println!("cargo:rustc-link-lib=dylib=lean");
+    // Link against Lean shared libraries
+    // libleanshared.so: Main Lean runtime
     println!("cargo:rustc-link-lib=dylib=leanshared");
 
     // Get Lean include directory
     let lean_include = PathBuf::from(&lean_libdir)
-        .parent() // lib/lean -> lib
-        .and_then(|p| p.parent()) // lib -> toolchain root
+        .parent()
+        .and_then(|p| p.parent())
         .expect("Failed to get Lean root directory")
         .join("include");
 
@@ -93,6 +104,16 @@ fn main() {
     build.compile("computationalcosmos");
 
     println!("cargo:warning=Successfully compiled Lean4 C files");
+
+    // Step 4.5: Compile Lean runtime wrappers
+    let manifest_dir_wrappers = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
+    let mut wrapper_build = cc::Build::new();
+    wrapper_build.include(&lean_include);
+    wrapper_build.file(manifest_dir_wrappers.join("csrc/lean_wrappers.c"));
+    wrapper_build.warnings(false);
+    wrapper_build.compile("leanwrappers");
+
+    println!("cargo:warning=Successfully compiled Lean wrapper functions");
 
     // Step 5: Generate FFI bindings with bindgen
     let bindings = bindgen::Builder::default()

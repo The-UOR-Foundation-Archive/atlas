@@ -20,7 +20,6 @@ use std::arch::x86_64::*;
 
 use crate::hierarchy::level2_algebra::CRT_COEFF_32_INV_MOD_3;
 
-
 /// CRT reconstruction (scalar)
 ///
 /// Given r32 = x mod 32 and r3 = x mod 3, returns x mod 96.

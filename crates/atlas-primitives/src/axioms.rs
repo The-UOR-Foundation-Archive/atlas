@@ -16,7 +16,7 @@
 //! These values are exported from Lean4:
 //! - `lean/ComputationalCosmos/Foundation/Axioms.lean`
 
-use atlas_lean_ffi::raw;
+use atlas_lean_ffi::{io, raw};
 
 /// Get triality value from Lean4 (should always be 3)
 ///
@@ -24,7 +24,7 @@ use atlas_lean_ffi::raw;
 #[inline]
 #[must_use]
 pub fn triality() -> u64 {
-    unsafe { raw::lean_triality(std::ptr::null_mut()) }
+    unsafe { raw::lean_triality(io::lean_unit()) }
 }
 
 /// Get octonion dimension from Lean4 (should always be 8)
@@ -34,7 +34,7 @@ pub fn triality() -> u64 {
 #[inline]
 #[must_use]
 pub fn octonion_dim() -> u64 {
-    unsafe { raw::lean_octonionDim(std::ptr::null_mut()) }
+    unsafe { raw::lean_octonionDim(io::lean_unit()) }
 }
 
 /// Compile-time constant for triality (known to be 3)
@@ -46,15 +46,27 @@ pub const OCTONION_DIM: u64 = 8;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Once;
+
+    static INIT: Once = Once::new();
+
+    /// Ensure Lean runtime is initialized before tests
+    fn ensure_lean_initialized() {
+        INIT.call_once(|| {
+            atlas_lean_ffi::init::initialize();
+        });
+    }
 
     #[test]
     fn test_axioms_match_constants() {
+        ensure_lean_initialized();
         assert_eq!(triality(), TRIALITY);
         assert_eq!(octonion_dim(), OCTONION_DIM);
     }
 
     #[test]
     fn test_axiom_values() {
+        ensure_lean_initialized();
         assert_eq!(triality(), 3);
         assert_eq!(octonion_dim(), 8);
     }

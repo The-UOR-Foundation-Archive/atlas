@@ -11,13 +11,13 @@
 //! For operations implementing the `VirtualOp` trait (like `TiledMatmul`),
 //! use `execute_tiled()` which automatically handles scheduling and frame execution.
 
+use crate::atlas_core::crt::ResCRT;
+use crate::atlas_core::generated::BYTES_PER_PAGE;
+use crate::atlas_core::r#virtual::VirtualAddress;
 use crate::frame::{Frame, FrameSequence};
 use crate::matmul_crt::CRTMatmul;
 use crate::page_store::{PageError, PageResult, PageStore};
 use crate::{BoundaryMutation, CompiledOp, Executor, Res96};
-use crate::atlas_core::crt::ResCRT;
-use crate::atlas_core::generated::BYTES_PER_PAGE;
-use crate::atlas_core::r#virtual::VirtualAddress;
 use atlas_graph::tiled::{TileConfig, VirtualOp};
 
 /// Parameters for locating a tile within a matrix
@@ -460,11 +460,11 @@ fn convert_tiled_mutation(tiled: &atlas_graph::tiled::BoundaryMutation) -> Bound
 #[allow(clippy::needless_range_loop)]
 mod tests {
     use super::*;
+    use crate::atlas_core::boundary::CellRange;
+    use crate::atlas_core::r#virtual::VirtualRange;
     use crate::page_store::MemoryPageStore;
     use crate::BoundaryMutation;
     use crate::CellCoord;
-    use crate::atlas_core::boundary::CellRange;
-    use crate::atlas_core::r#virtual::VirtualRange;
 
     #[test]
     fn test_paging_executor_basic() {

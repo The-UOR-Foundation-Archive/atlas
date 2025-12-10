@@ -25,9 +25,9 @@
 //! - 96 = 3 × 32 = TRIALITY × CACHE_LINE_ELEMENTS
 //! - 96² × 2B = 18KB fits in L1 cache (32KB)
 
-use crate::compute::crt_simd::fma_scalar_crt_batch;
 use crate::atlas_core::crt::ResCRT;
 use crate::atlas_core::generated::RESONANCE_COUNT;
+use crate::compute::crt_simd::fma_scalar_crt_batch;
 
 /// Cosmos-derived tile size: RESONANCE_COUNT for perfect axiom alignment
 pub const CRT_TILE_SIZE: usize = RESONANCE_COUNT as usize;

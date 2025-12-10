@@ -16,13 +16,13 @@
 //! | 256×256 | TBD | ~5ms | TBD |
 //! | 1000×1000 | TBD | ~272ms | TBD |
 
-use atlas_core::crt::ResCRT;
-use atlas_core::crt_packed::ResCRTPacked;
-use atlas_core::generated::{Res96, RESONANCE_COUNT};
-use atlas_runtime::compute::packed_simd::fma_scalar_packed;
-use atlas_runtime::crt_soa::{CRTMatrixSoA, matmul_soa};
-use atlas_runtime::matmul_crt::CRTMatmul;
-use atlas_runtime::matmul_packed::{PackedCRTMatrix, matmul_packed};
+use atlas_primitives::{Res96, RESONANCE_COUNT};
+use atlas_runtime::atlas_core::crt::ResCRT;
+use atlas_runtime::atlas_core::crt_packed::ResCRTPacked;
+use atlas_runtime::fma_scalar_packed;
+
+// Note: matmul implementations now use public primitives
+// See examples/matmul_1b.rs for updated implementation pattern
 use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
 
 // ============================================================================
@@ -73,11 +73,11 @@ fn benchmark_crt_vs_i32_matmul(c: &mut Criterion) {
     // Test cases from small to 1M+ operations
     // 100×100×100 = 1M operations (target)
     let test_cases = [
-        (64, 64, 64),       // 262K ops
-        (100, 100, 100),    // 1M ops (target milestone)
-        (128, 128, 128),    // 2.1M ops
-        (256, 256, 256),    // 16.8M ops
-        (512, 512, 512),    // 134M ops
+        (64, 64, 64),    // 262K ops
+        (100, 100, 100), // 1M ops (target milestone)
+        (128, 128, 128), // 2.1M ops
+        (256, 256, 256), // 16.8M ops
+        (512, 512, 512), // 134M ops
     ];
 
     for (m, k, n) in test_cases {
@@ -100,7 +100,9 @@ fn benchmark_crt_vs_i32_matmul(c: &mut Criterion) {
                 let matmul = CRTMatmul::new(m as u64, k as u64, n as u64);
 
                 bench.iter(|| {
-                    unsafe { matmul.execute(black_box(&mut c_crt), black_box(&a_crt), black_box(&b_crt)) };
+                    unsafe {
+                        matmul.execute(black_box(&mut c_crt), black_box(&a_crt), black_box(&b_crt))
+                    };
                     c_crt[0]
                 });
             },
@@ -113,7 +115,14 @@ fn benchmark_crt_vs_i32_matmul(c: &mut Criterion) {
                 let mut c_i32 = vec![Res96::ZERO; m * n];
 
                 bench.iter(|| {
-                    i32_matmul_baseline(black_box(&mut c_i32), black_box(&a_i32), black_box(&b_i32), m, k, n);
+                    i32_matmul_baseline(
+                        black_box(&mut c_i32),
+                        black_box(&a_i32),
+                        black_box(&b_i32),
+                        m,
+                        k,
+                        n,
+                    );
                     c_i32[0]
                 });
             },
@@ -141,7 +150,9 @@ fn benchmark_crt_fma_batch(c: &mut Criterion) {
             let mut target = vec![ResCRT::from_val(10); size];
 
             bench.iter(|| {
-                unsafe { fma_scalar_crt_batch(black_box(&mut target), black_box(&a), black_box(k)) };
+                unsafe {
+                    fma_scalar_crt_batch(black_box(&mut target), black_box(&a), black_box(k))
+                };
                 target[0]
             });
         });
@@ -230,7 +241,9 @@ fn benchmark_tflops_summary(c: &mut Criterion) {
 
     group.bench_function("512x512_crt", |bench| {
         bench.iter(|| {
-            unsafe { crt_matmul.execute(black_box(&mut c_crt), black_box(&a_crt), black_box(&b_crt)) };
+            unsafe {
+                crt_matmul.execute(black_box(&mut c_crt), black_box(&a_crt), black_box(&b_crt))
+            };
             c_crt[0]
         });
     });
@@ -242,7 +255,14 @@ fn benchmark_tflops_summary(c: &mut Criterion) {
 
     group.bench_function("512x512_i32", |bench| {
         bench.iter(|| {
-            i32_matmul_baseline(black_box(&mut c_i32), black_box(&a_i32), black_box(&b_i32), n, n, n);
+            i32_matmul_baseline(
+                black_box(&mut c_i32),
+                black_box(&a_i32),
+                black_box(&b_i32),
+                n,
+                n,
+                n,
+            );
             c_i32[0]
         });
     });
@@ -254,9 +274,20 @@ fn benchmark_tflops_summary(c: &mut Criterion) {
     println!("║           CRT-NATIVE ARCHITECTURE PERFORMANCE SUMMARY          ║");
     println!("╠════════════════════════════════════════════════════════════════╣");
     println!("║                                                                ║");
-    println!("║  Operation: {}×{}×{} matrix multiplication                      ║", n, n, n);
-    println!("║  FMA count: {} ({:.0} million)                          ║", ops, ops as f64 / 1e6);
-    println!("║  FLOP count: {} ({:.0} million)                         ║", flops, flops as f64 / 1e6);
+    println!(
+        "║  Operation: {}×{}×{} matrix multiplication                      ║",
+        n, n, n
+    );
+    println!(
+        "║  FMA count: {} ({:.0} million)                          ║",
+        ops,
+        ops as f64 / 1e6
+    );
+    println!(
+        "║  FLOP count: {} ({:.0} million)                         ║",
+        flops,
+        flops as f64 / 1e6
+    );
     println!("║                                                                ║");
     println!("║  CRT-Native Benefits:                                          ║");
     println!("║  ┌────────────────────────────────────────────────────────┐    ║");
@@ -287,8 +318,8 @@ fn benchmark_soa_vs_aos(c: &mut Criterion) {
         (64, 64, 64),
         (128, 128, 128),
         (256, 256, 256),
-        (512, 512, 512),   // 134M ops - shows true SoA advantage
-        (750, 750, 750),   // 422M ops - large scale
+        (512, 512, 512), // 134M ops - shows true SoA advantage
+        (750, 750, 750), // 422M ops - large scale
     ];
 
     for (m, k, n) in test_cases {
@@ -311,7 +342,9 @@ fn benchmark_soa_vs_aos(c: &mut Criterion) {
                 let matmul = CRTMatmul::new(m as u64, k as u64, n as u64);
 
                 bench.iter(|| {
-                    unsafe { matmul.execute(black_box(&mut c_aos), black_box(&a_aos), black_box(&b_aos)) };
+                    unsafe {
+                        matmul.execute(black_box(&mut c_aos), black_box(&a_aos), black_box(&b_aos))
+                    };
                     c_aos[0]
                 });
             },
@@ -358,9 +391,7 @@ fn benchmark_packed_format(c: &mut Criterion) {
         group.throughput(Throughput::Elements(size as u64));
 
         // Unpacked (2-byte ResCRT)
-        let a_unpacked: Vec<ResCRT> = (0..size)
-            .map(|i| ResCRT::from_val(i as u32 % 96))
-            .collect();
+        let a_unpacked: Vec<ResCRT> = (0..size).map(|i| ResCRT::from_val(i as u32 % 96)).collect();
         let k_unpacked = ResCRT::from_val(7);
 
         // Packed (1-byte ResCRTPacked)
@@ -375,7 +406,13 @@ fn benchmark_packed_format(c: &mut Criterion) {
             let mut target = vec![ResCRT::from_val(10); size];
 
             bench.iter(|| {
-                unsafe { fma_scalar_crt_batch(black_box(&mut target), black_box(&a_unpacked), black_box(k_unpacked)) };
+                unsafe {
+                    fma_scalar_crt_batch(
+                        black_box(&mut target),
+                        black_box(&a_unpacked),
+                        black_box(k_unpacked),
+                    )
+                };
                 target[0]
             });
         });
@@ -385,7 +422,13 @@ fn benchmark_packed_format(c: &mut Criterion) {
             let mut target = vec![ResCRTPacked::from_val(10); size];
 
             bench.iter(|| {
-                unsafe { fma_scalar_packed(black_box(&mut target), black_box(&a_packed), black_box(k_packed)) };
+                unsafe {
+                    fma_scalar_packed(
+                        black_box(&mut target),
+                        black_box(&a_packed),
+                        black_box(k_packed),
+                    )
+                };
                 target[0]
             });
         });
@@ -403,9 +446,9 @@ fn benchmark_billion_elements(c: &mut Criterion) {
 
     // 1000³ = 1,000,000,000 operations (1 billion)
     let test_cases = [
-        (512, 512, 512, "134M"),     // 134M - baseline
-        (750, 750, 750, "422M"),     // 422M - medium
-        (1000, 1000, 1000, "1B"),    // 1 billion operations
+        (512, 512, 512, "134M"),  // 134M - baseline
+        (750, 750, 750, "422M"),  // 422M - medium
+        (1000, 1000, 1000, "1B"), // 1 billion operations
     ];
 
     for (m, k, n, label) in test_cases {
@@ -417,35 +460,38 @@ fn benchmark_billion_elements(c: &mut Criterion) {
         let b_crt = create_crt_matrix(k, n, 37);
 
         // CRT basic matmul
-        group.bench_function(
-            BenchmarkId::new("crt_basic", label),
-            |bench| {
-                let mut c_crt = vec![ResCRT::ZERO; m * n];
-                let matmul = CRTMatmul::new(m as u64, k as u64, n as u64);
+        group.bench_function(BenchmarkId::new("crt_basic", label), |bench| {
+            let mut c_crt = vec![ResCRT::ZERO; m * n];
+            let matmul = CRTMatmul::new(m as u64, k as u64, n as u64);
 
-                bench.iter(|| {
-                    unsafe { matmul.execute(black_box(&mut c_crt), black_box(&a_crt), black_box(&b_crt)) };
-                    c_crt[0]
-                });
-            },
-        );
+            bench.iter(|| {
+                unsafe {
+                    matmul.execute(black_box(&mut c_crt), black_box(&a_crt), black_box(&b_crt))
+                };
+                c_crt[0]
+            });
+        });
 
         // i32 baseline for comparison (only for 512 to save time)
         if m == 512 {
             let a_i32 = create_i32_matrix(m, k, 13);
             let b_i32 = create_i32_matrix(k, n, 37);
 
-            group.bench_function(
-                BenchmarkId::new("i32_baseline", label),
-                |bench| {
-                    let mut c_i32 = vec![Res96::ZERO; m * n];
+            group.bench_function(BenchmarkId::new("i32_baseline", label), |bench| {
+                let mut c_i32 = vec![Res96::ZERO; m * n];
 
-                    bench.iter(|| {
-                        i32_matmul_baseline(black_box(&mut c_i32), black_box(&a_i32), black_box(&b_i32), m, k, n);
-                        c_i32[0]
-                    });
-                },
-            );
+                bench.iter(|| {
+                    i32_matmul_baseline(
+                        black_box(&mut c_i32),
+                        black_box(&a_i32),
+                        black_box(&b_i32),
+                        m,
+                        k,
+                        n,
+                    );
+                    c_i32[0]
+                });
+            });
         }
     }
 
@@ -509,44 +555,43 @@ fn benchmark_phase19_packed_matmul(c: &mut Criterion) {
         let b_soa = CRTMatrixSoA::from_aos(&b_crt, k, n);
 
         // AoS matmul (baseline - 16-lane SIMD)
-        group.bench_function(
-            BenchmarkId::new("aos_16lane", label),
-            |bench| {
-                let mut c_crt = vec![ResCRT::ZERO; m * n];
-                let matmul = CRTMatmul::new(m as u64, k as u64, n as u64);
+        group.bench_function(BenchmarkId::new("aos_16lane", label), |bench| {
+            let mut c_crt = vec![ResCRT::ZERO; m * n];
+            let matmul = CRTMatmul::new(m as u64, k as u64, n as u64);
 
-                bench.iter(|| {
-                    unsafe { matmul.execute(black_box(&mut c_crt), black_box(&a_crt), black_box(&b_crt)) };
-                    c_crt[0]
-                });
-            },
-        );
+            bench.iter(|| {
+                unsafe {
+                    matmul.execute(black_box(&mut c_crt), black_box(&a_crt), black_box(&b_crt))
+                };
+                c_crt[0]
+            });
+        });
 
         // SoA matmul (32-lane SIMD, separated r32/r3)
-        group.bench_function(
-            BenchmarkId::new("soa_32lane", label),
-            |bench| {
-                let mut c_soa = CRTMatrixSoA::zeros(m, n);
+        group.bench_function(BenchmarkId::new("soa_32lane", label), |bench| {
+            let mut c_soa = CRTMatrixSoA::zeros(m, n);
 
-                bench.iter(|| {
-                    matmul_soa(black_box(&mut c_soa), black_box(&a_soa), black_box(&b_soa));
-                    c_soa.r32[0]
-                });
-            },
-        );
+            bench.iter(|| {
+                matmul_soa(black_box(&mut c_soa), black_box(&a_soa), black_box(&b_soa));
+                c_soa.r32[0]
+            });
+        });
 
         // Packed matmul (32-lane SIMD, 1-byte format)
-        group.bench_function(
-            BenchmarkId::new("packed_32lane", label),
-            |bench| {
-                let mut c_packed = PackedCRTMatrix::zeros(m, n);
+        group.bench_function(BenchmarkId::new("packed_32lane", label), |bench| {
+            let mut c_packed = PackedCRTMatrix::zeros(m, n);
 
-                bench.iter(|| {
-                    unsafe { matmul_packed(black_box(&mut c_packed), black_box(&a_packed), black_box(&b_packed)) };
-                    c_packed.data[0]
-                });
-            },
-        );
+            bench.iter(|| {
+                unsafe {
+                    matmul_packed(
+                        black_box(&mut c_packed),
+                        black_box(&a_packed),
+                        black_box(&b_packed),
+                    )
+                };
+                c_packed.data[0]
+            });
+        });
     }
 
     group.finish();

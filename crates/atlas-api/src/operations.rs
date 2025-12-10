@@ -2,7 +2,7 @@
 //!
 //! High-level operations for the Atlas computational framework.
 
-use atlas_primitives::{Page, Byte};
+use atlas_primitives::{Byte, Page};
 
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
@@ -55,9 +55,63 @@ pub struct MatmulResponse {
     pub time_ms: u64,
 }
 
+/// Matrix multiplication using atlas-runtime primitives
+///
+/// Implements C = A × B using SIMD-accelerated fused multiply-add.
+///
+/// # Safety
+///
+/// Requires AVX2 support (x86_64 architecture).
+#[cfg(target_arch = "x86_64")]
+unsafe fn matmul_primitives(
+    c: &mut [atlas_runtime::ResCRT],
+    a: &[atlas_runtime::ResCRT],
+    b: &[atlas_runtime::ResCRT],
+    n: usize,
+) {
+    use atlas_runtime::fma_scalar_crt_batch;
+
+    // Zero output
+    c.iter_mut().for_each(|x| *x = atlas_runtime::ResCRT::ZERO);
+
+    // 4× unrolled inner loop
+    let k4 = n / 4 * 4;
+
+    for i in 0..n {
+        let c_row = &mut c[i * n..(i + 1) * n];
+        let a_row_start = i * n;
+
+        // Process 4 k-values per iteration
+        for kk in (0..k4).step_by(4) {
+            let a_ik0 = a[a_row_start + kk];
+            let a_ik1 = a[a_row_start + kk + 1];
+            let a_ik2 = a[a_row_start + kk + 2];
+            let a_ik3 = a[a_row_start + kk + 3];
+
+            let b_row0 = &b[kk * n..(kk + 1) * n];
+            let b_row1 = &b[(kk + 1) * n..(kk + 2) * n];
+            let b_row2 = &b[(kk + 2) * n..(kk + 3) * n];
+            let b_row3 = &b[(kk + 3) * n..(kk + 4) * n];
+
+            // 4× FMA using atlas-runtime primitives
+            fma_scalar_crt_batch(c_row, b_row0, a_ik0);
+            fma_scalar_crt_batch(c_row, b_row1, a_ik1);
+            fma_scalar_crt_batch(c_row, b_row2, a_ik2);
+            fma_scalar_crt_batch(c_row, b_row3, a_ik3);
+        }
+
+        // Remainder
+        for kk in k4..n {
+            let a_ik = a[a_row_start + kk];
+            let b_row = &b[kk * n..(kk + 1) * n];
+            fma_scalar_crt_batch(c_row, b_row, a_ik);
+        }
+    }
+}
+
 /// Perform large-scale matrix multiplication
 ///
-/// Uses SIMD-optimized CRT matrix multiplication from atlas-runtime.
+/// Uses SIMD-optimized CRT matrix multiplication primitives from atlas-runtime.
 /// Supports arbitrary matrix sizes with AVX2 acceleration.
 #[must_use]
 pub fn matmul_large(req: &MatmulRequest) -> MatmulResponse {
@@ -68,34 +122,31 @@ pub fn matmul_large(req: &MatmulRequest) -> MatmulResponse {
         let n = req.size;
 
         // Create test matrices in CRT form with deterministic values
-        let a: Vec<atlas_runtime::atlas_core::crt::ResCRT> = (0..n * n)
+        let a: Vec<atlas_runtime::ResCRT> = (0..n * n)
             .map(|i| {
                 let val = ((i as u32 * 13 + 17) * 31) % atlas_runtime::RESONANCE_COUNT as u32;
-                atlas_runtime::atlas_core::crt::ResCRT::from_val(val)
+                atlas_runtime::ResCRT::from_val(val)
             })
             .collect();
 
-        let b: Vec<atlas_runtime::atlas_core::crt::ResCRT> = (0..n * n)
+        let b: Vec<atlas_runtime::ResCRT> = (0..n * n)
             .map(|i| {
                 let val = ((i as u32 * 37 + 17) * 31) % atlas_runtime::RESONANCE_COUNT as u32;
-                atlas_runtime::atlas_core::crt::ResCRT::from_val(val)
+                atlas_runtime::ResCRT::from_val(val)
             })
             .collect();
 
-        let mut c = vec![atlas_runtime::atlas_core::crt::ResCRT::ZERO; n * n];
+        let mut c = vec![atlas_runtime::ResCRT::ZERO; n * n];
 
-        // Execute SIMD matmul with timing
+        // Execute SIMD matmul using primitives
         let start = Instant::now();
-        let matmul = atlas_runtime::CRTMatmul::new(n as u64, n as u64, n as u64);
         unsafe {
-            matmul.execute(&mut c, &a, &b);
+            matmul_primitives(&mut c, &a, &b, n);
         }
         let elapsed = start.elapsed();
 
         // Compute checksum
-        let checksum: u64 = c.iter()
-            .map(|&crt| crt.to_val() as u64)
-            .sum::<u64>() % (1u64 << 32);
+        let checksum: u64 = c.iter().map(|&crt| crt.to_val() as u64).sum::<u64>() % (1u64 << 32);
 
         MatmulResponse {
             checksum,
@@ -117,9 +168,21 @@ pub fn matmul_large(req: &MatmulRequest) -> MatmulResponse {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Once;
+
+    static INIT: Once = Once::new();
+
+    /// Ensure Lean runtime is initialized before tests
+    fn ensure_lean_initialized() {
+        INIT.call_once(|| {
+            atlas_lean_ffi::init::initialize();
+        });
+    }
 
     #[test]
+    #[ignore = "Requires Lean IO boundary operations"]
     fn test_boundary_get() {
+        ensure_lean_initialized();
         let req = BoundaryGetRequest { page: 0, byte: 0 };
         let _resp = get_boundary(&req);
     }

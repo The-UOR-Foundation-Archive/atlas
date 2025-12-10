@@ -198,6 +198,7 @@ unsafe fn fma_soa_batch_avx2(
 
 /// LUT for mod-3 addition: input [0,4] → output [0,2]
 /// Cosmos derivation: TRIALITY = 3 encodes exactly 5 possible sums
+#[cfg(target_arch = "x86_64")]
 const MOD3_ADD_LUT: [u8; 16] = [0, 1, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
 /// Native u8 multiplication for r32 component
@@ -359,6 +360,7 @@ unsafe fn fma_soa_r3_one_native(
 
 /// LUT for k.r3=2 multiplication: (a_r3 == 0) ? 0 : (3 - a_r3)
 /// Maps: 0→0, 1→2, 2→1
+#[cfg(target_arch = "x86_64")]
 const MULT3_BY2_LUT: [u8; 16] = [0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
 /// Native FMA for k.r3 = 2: prod_r3 = (a_r3 == 0) ? 0 : (3 - a_r3)

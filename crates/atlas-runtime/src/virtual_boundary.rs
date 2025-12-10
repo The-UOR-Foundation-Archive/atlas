@@ -4,9 +4,9 @@
 //! the physical 12,288-cell boundary. It uses an LRU cache to manage which
 //! pages are currently loaded into the physical boundary.
 
-use crate::page_store::{CachedPage, PageResult, PageStore};
 use crate::atlas_core::generated::{Res96, PAGE_COUNT};
 use crate::atlas_core::r#virtual::{VirtualAddress, VirtualRange};
+use crate::page_store::{CachedPage, PageResult, PageStore};
 use std::collections::{HashMap, VecDeque};
 
 /// Maximum pages that can be cached (physical boundary size / page size)

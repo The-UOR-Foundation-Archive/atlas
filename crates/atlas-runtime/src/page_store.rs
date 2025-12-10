@@ -169,8 +169,8 @@ impl<S: PageStore> PageStore for ReadOnlyPageStore<'_, S> {
 // MmapPageStore - Memory-mapped file storage
 // ============================================================================
 
-/// Size of each page in bytes (256 cells × 4 bytes per cell)
-pub const PAGE_SIZE_BYTES: usize = BYTES_PER_PAGE as usize * 4;
+/// Size of each page in bytes (256 cells × 8 bytes per cell as u64)
+pub const PAGE_SIZE_BYTES: usize = BYTES_PER_PAGE as usize * 8;
 
 /// Memory-mapped file page store
 ///
@@ -277,11 +277,11 @@ impl PageStore for MmapPageStore {
         let offset = self.page_offset(page);
         let page_bytes = &self.mmap[offset..offset + PAGE_SIZE_BYTES];
 
-        // Convert bytes to Res96 values (little-endian u32)
+        // Convert bytes to Res96 values (little-endian u64)
         let len = buffer.len().min(BYTES_PER_PAGE as usize);
-        for (i, chunk) in page_bytes.chunks_exact(4).take(len).enumerate() {
-            let val = u32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]);
-            buffer[i] = Res96::new((val % 96) as u64); // Ensure valid range
+        for (i, chunk) in page_bytes.chunks_exact(8).take(len).enumerate() {
+            let val = u64::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3], chunk[4], chunk[5], chunk[6], chunk[7]]);
+            buffer[i] = Res96::new(val % 96); // Ensure valid range
         }
 
         Ok(())
@@ -298,18 +298,18 @@ impl PageStore for MmapPageStore {
         let offset = self.page_offset(page);
         let page_bytes = &mut self.mmap[offset..offset + PAGE_SIZE_BYTES];
 
-        // Convert Res96 values to bytes (little-endian u32)
+        // Convert Res96 values to bytes (little-endian u64)
         let len = buffer.len().min(BYTES_PER_PAGE as usize);
         for (i, &res) in buffer.iter().take(len).enumerate() {
             let bytes = res.value().to_le_bytes();
-            let byte_offset = i * 4;
-            page_bytes[byte_offset..byte_offset + 4].copy_from_slice(&bytes);
+            let byte_offset = i * 8;
+            page_bytes[byte_offset..byte_offset + 8].copy_from_slice(&bytes);
         }
 
         // Zero out remaining bytes if buffer is shorter than page size
         for i in len..BYTES_PER_PAGE as usize {
-            let byte_offset = i * 4;
-            page_bytes[byte_offset..byte_offset + 4].copy_from_slice(&[0, 0, 0, 0]);
+            let byte_offset = i * 8;
+            page_bytes[byte_offset..byte_offset + 8].copy_from_slice(&[0, 0, 0, 0, 0, 0, 0, 0]);
         }
 
         self.allocated_pages.insert(page);

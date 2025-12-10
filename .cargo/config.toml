@@ -1,0 +1,5 @@
+[build]
+# Set runtime library path for Lean4 shared libraries
+rustflags = [
+    "-C", "link-arg=-Wl,-rpath,/home/vscode/.elan/toolchains/leanprover--lean4---v4.25.2/lib/lean",
+]

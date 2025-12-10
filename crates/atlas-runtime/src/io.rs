@@ -30,7 +30,11 @@ pub fn to_crt(values: &[u32]) -> Vec<ResCRT> {
     values
         .iter()
         .map(|&v| {
-            debug_assert!(v < RESONANCE_COUNT as u32, "Value {} exceeds RESONANCE_COUNT", v);
+            debug_assert!(
+                v < RESONANCE_COUNT as u32,
+                "Value {} exceeds RESONANCE_COUNT",
+                v
+            );
             ResCRT::from_val(v)
         })
         .collect()

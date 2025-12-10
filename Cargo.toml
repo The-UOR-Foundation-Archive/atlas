@@ -24,10 +24,8 @@ atlas-primitives = { path = "crates/atlas-primitives" }
 atlas-runtime = { path = "crates/atlas-runtime" }
 atlas-api = { path = "crates/atlas-api" }
 
-[build-dependencies]
-bindgen = { workspace = true }
-walkdir = { workspace = true }
-cc = { workspace = true }
+[dev-dependencies]
+criterion = { workspace = true }
 
 [features]
 default = ["parallel", "mmap"]

@@ -12,10 +12,12 @@
 //! Note: The physical boundary has 12,288 cells, so mutations at 1M scale
 //! involve repeated writes to the same cells (useful for measuring raw throughput).
 
-use atlas_core::boundary::{CellCoord, ToroidalBoundary};
-use atlas_core::generated::{Res96, TrialityIndex, CELLS_PER_SECTOR, BOUNDARY_SIZE};
+use atlas_primitives::{Res96, BOUNDARY_SIZE};
 use atlas_runtime::sector::SectorPartition;
-use atlas_runtime::{BoundaryMutation, CompiledOp, Executor};
+use atlas_runtime::{BoundaryMutation, CellCoord, CompiledOp, Executor, ToroidalBoundary};
+
+// Backward compatibility types
+use atlas_runtime::atlas_core::generated::{TrialityIndex, CELLS_PER_SECTOR};
 use criterion::{
     black_box, criterion_group, criterion_main, BatchSize, BenchmarkId, Criterion, Throughput,
 };
@@ -30,10 +32,10 @@ fn create_sector_local_mutations(sector: TrialityIndex, count: usize) -> Vec<Bou
 
     (0..count)
         .map(|i| {
-            let cell = CellCoord::from_index(base + (i as u32 % CELLS_PER_SECTOR));
+            let cell = CellCoord::from_index(base + (i % CELLS_PER_SECTOR));
             BoundaryMutation::Set {
                 cell,
-                value: Res96::new((i % 96) as u32),
+                value: Res96::new(i % 96),
             }
         })
         .collect()
@@ -43,10 +45,10 @@ fn create_sector_local_mutations(sector: TrialityIndex, count: usize) -> Vec<Bou
 fn create_distributed_mutations(count: usize) -> Vec<BoundaryMutation> {
     (0..count)
         .map(|i| {
-            let cell = CellCoord::from_index((i as u32 * 137) % BOUNDARY_SIZE);
+            let cell = CellCoord::from_index((i * 137) % BOUNDARY_SIZE as usize);
             BoundaryMutation::Set {
                 cell,
-                value: Res96::new((i % 96) as u32),
+                value: Res96::new(i % 96),
             }
         })
         .collect()
@@ -317,7 +319,7 @@ fn benchmark_simd(c: &mut Criterion) {
 
         // Mirror operation
         group.bench_function(BenchmarkId::new("mirror_batch", count), |b| {
-            let mut cells: Vec<Res96> = (0..count).map(|i| Res96::new((i % 96) as u32)).collect();
+            let mut cells: Vec<Res96> = (0..count).map(|i| Res96::new(i % 96)).collect();
             b.iter(|| {
                 simd::mirror_batch(black_box(&mut cells));
             });
@@ -333,7 +335,7 @@ fn benchmark_simd(c: &mut Criterion) {
 
         // Add constant operation
         group.bench_function(BenchmarkId::new("add_const_batch", count), |b| {
-            let mut cells: Vec<Res96> = (0..count).map(|i| Res96::new((i % 96) as u32)).collect();
+            let mut cells: Vec<Res96> = (0..count).map(|i| Res96::new(i % 96)).collect();
             b.iter(|| {
                 simd::add_const_batch(black_box(&mut cells), 10);
             });
@@ -341,8 +343,10 @@ fn benchmark_simd(c: &mut Criterion) {
 
         // Element-wise add operation
         group.bench_function(BenchmarkId::new("add_batch", count), |b| {
-            let mut dst: Vec<Res96> = (0..count).map(|i| Res96::new((i % 96) as u32)).collect();
-            let src: Vec<Res96> = (0..count).map(|i| Res96::new(((i * 2) % 96) as u32)).collect();
+            let mut dst: Vec<Res96> = (0..count).map(|i| Res96::new(i % 96)).collect();
+            let src: Vec<Res96> = (0..count)
+                .map(|i| Res96::new((i * 2) % 96))
+                .collect();
             b.iter(|| {
                 simd::add_batch(black_box(&mut dst), black_box(&src));
             });
@@ -364,7 +368,7 @@ fn benchmark_throughput_ceiling(c: &mut Criterion) {
             let mut data = vec![Res96::new(0); count];
             b.iter(|| {
                 for i in 0..count {
-                    data[i] = Res96::new((i % 96) as u32);
+                    data[i] = Res96::new(i % 96);
                 }
                 black_box(&data);
             });
@@ -372,7 +376,7 @@ fn benchmark_throughput_ceiling(c: &mut Criterion) {
 
         // Raw memory copy
         group.bench_function(BenchmarkId::new("raw_copy", count), |b| {
-            let src: Vec<Res96> = (0..count).map(|i| Res96::new((i % 96) as u32)).collect();
+            let src: Vec<Res96> = (0..count).map(|i| Res96::new(i % 96)).collect();
             let mut dst = vec![Res96::new(0); count];
             b.iter(|| {
                 dst.copy_from_slice(&src);

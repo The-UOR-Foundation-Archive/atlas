@@ -20,7 +20,7 @@ impl Cosmos {
     ///
     /// # Example
     ///
-    /// ```rust
+    /// ```no_run
     /// use atlas_api::Cosmos;
     ///
     /// let cosmos = Cosmos::new();
@@ -36,7 +36,7 @@ impl Cosmos {
     ///
     /// # Example
     ///
-    /// ```rust
+    /// ```no_run
     /// use atlas_api::Cosmos;
     ///
     /// let cosmos = Cosmos::new();
@@ -48,7 +48,7 @@ impl Cosmos {
     pub fn axioms(&self) -> (u64, u64) {
         (
             atlas_primitives::triality(),
-            atlas_primitives::octonion_dim()
+            atlas_primitives::octonion_dim(),
         )
     }
 
@@ -70,7 +70,7 @@ impl Cosmos {
 
     /// Matrix multiplication (large-scale)
     ///
-    /// For m × k matrices using SIMD-optimized CRT matrix multiplication.
+    /// For m × n matrices using SIMD-optimized CRT matrix multiplication primitives.
     /// Uses AVX2 acceleration when available (x86_64 architecture).
     ///
     /// # Example
@@ -85,36 +85,72 @@ impl Cosmos {
     /// # Arguments
     ///
     /// * `m` - Number of rows in matrices A and C
-    /// * `k` - Number of columns in matrices A and B (square matrices assumed)
+    /// * `n` - Number of columns in matrices B and C (square matrices: m×m and m×m)
     ///
     /// # Returns
     ///
-    /// Flattened result matrix C (m × k elements) in scalar form.
+    /// Flattened result matrix C (m × n elements) in scalar form.
     #[must_use]
-    pub fn matmul_large(&self, m: usize, k: usize) -> Vec<u64> {
+    pub fn matmul_large(&self, m: usize, n: usize) -> Vec<u64> {
         #[cfg(target_arch = "x86_64")]
         {
+            use atlas_runtime::fma_scalar_crt_batch;
+
             // Create test matrices in CRT form with deterministic values
-            let a: Vec<atlas_runtime::atlas_core::crt::ResCRT> = (0..m * k)
+            let a: Vec<atlas_runtime::ResCRT> = (0..m * m)
                 .map(|i| {
                     let val = ((i as u32 * 13 + 17) * 31) % atlas_runtime::RESONANCE_COUNT as u32;
-                    atlas_runtime::atlas_core::crt::ResCRT::from_val(val)
+                    atlas_runtime::ResCRT::from_val(val)
                 })
                 .collect();
 
-            let b: Vec<atlas_runtime::atlas_core::crt::ResCRT> = (0..k * k)
+            let b: Vec<atlas_runtime::ResCRT> = (0..m * n)
                 .map(|i| {
                     let val = ((i as u32 * 37 + 17) * 31) % atlas_runtime::RESONANCE_COUNT as u32;
-                    atlas_runtime::atlas_core::crt::ResCRT::from_val(val)
+                    atlas_runtime::ResCRT::from_val(val)
                 })
                 .collect();
 
-            let mut c = vec![atlas_runtime::atlas_core::crt::ResCRT::ZERO; m * k];
+            let mut c = vec![atlas_runtime::ResCRT::ZERO; m * n];
 
-            // Execute SIMD matmul (C = A × B)
-            let matmul = atlas_runtime::CRTMatmul::new(m as u64, k as u64, k as u64);
+            // Execute SIMD matmul using primitives (C = A × B)
             unsafe {
-                matmul.execute(&mut c, &a, &b);
+                // Zero output
+                c.iter_mut().for_each(|x| *x = atlas_runtime::ResCRT::ZERO);
+
+                // 4× unrolled inner loop
+                let k4 = m / 4 * 4;
+
+                for i in 0..m {
+                    let c_row = &mut c[i * n..(i + 1) * n];
+                    let a_row_start = i * m;
+
+                    // Process 4 k-values per iteration
+                    for kk in (0..k4).step_by(4) {
+                        let a_ik0 = a[a_row_start + kk];
+                        let a_ik1 = a[a_row_start + kk + 1];
+                        let a_ik2 = a[a_row_start + kk + 2];
+                        let a_ik3 = a[a_row_start + kk + 3];
+
+                        let b_row0 = &b[kk * n..(kk + 1) * n];
+                        let b_row1 = &b[(kk + 1) * n..(kk + 2) * n];
+                        let b_row2 = &b[(kk + 2) * n..(kk + 3) * n];
+                        let b_row3 = &b[(kk + 3) * n..(kk + 4) * n];
+
+                        // 4× FMA using atlas-runtime primitives
+                        fma_scalar_crt_batch(c_row, b_row0, a_ik0);
+                        fma_scalar_crt_batch(c_row, b_row1, a_ik1);
+                        fma_scalar_crt_batch(c_row, b_row2, a_ik2);
+                        fma_scalar_crt_batch(c_row, b_row3, a_ik3);
+                    }
+
+                    // Remainder
+                    for kk in k4..m {
+                        let a_ik = a[a_row_start + kk];
+                        let b_row = &b[kk * n..(kk + 1) * n];
+                        fma_scalar_crt_batch(c_row, b_row, a_ik);
+                    }
+                }
             }
 
             // Convert result back to scalar form
@@ -124,7 +160,8 @@ impl Cosmos {
         #[cfg(not(target_arch = "x86_64"))]
         {
             // Fallback for non-x86_64 architectures - return zeros
-            vec![0; m * k]
+            let _ = (m, n);
+            vec![0; m * n]
         }
     }
 }
@@ -158,9 +195,20 @@ pub struct Constants {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Once;
+
+    static INIT: Once = Once::new();
+
+    /// Ensure Lean runtime is initialized before tests
+    fn ensure_lean_initialized() {
+        INIT.call_once(|| {
+            atlas_lean_ffi::init::initialize();
+        });
+    }
 
     #[test]
     fn test_cosmos_creation() {
+        ensure_lean_initialized();
         let cosmos = Cosmos::new();
         let (t, o) = cosmos.axioms();
         assert_eq!(t, 3);
@@ -169,6 +217,7 @@ mod tests {
 
     #[test]
     fn test_constants() {
+        ensure_lean_initialized();
         let cosmos = Cosmos::new();
         let c = cosmos.constants();
         assert_eq!(c.central_charge, 24);

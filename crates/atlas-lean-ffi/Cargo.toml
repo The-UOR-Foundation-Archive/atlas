@@ -13,6 +13,7 @@ thiserror.workspace = true
 [build-dependencies]
 bindgen.workspace = true
 walkdir.workspace = true
+cc.workspace = true
 
 [lib]
 name = "atlas_lean_ffi"

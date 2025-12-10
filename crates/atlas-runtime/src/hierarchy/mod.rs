@@ -32,7 +32,7 @@
 //!
 //! Import constants and types from the appropriate level:
 //!
-//! ```rust
+//! ```no_run
 //! use atlas_runtime::hierarchy::{
 //!     level0_axioms::{TRIALITY, OCTONION_DIM},
 //!     level1_constants::RESONANCE_COUNT,

@@ -16,7 +16,7 @@
 //!
 //! - `lean/ComputationalCosmos/DerivedConstants/Level{0..4}.lean`
 
-use atlas_lean_ffi::raw;
+use atlas_lean_ffi::{io, raw};
 
 // ============================================================================
 // LEVEL 1: Central Charge
@@ -26,7 +26,7 @@ use atlas_lean_ffi::raw;
 #[inline]
 #[must_use]
 pub fn central_charge() -> u64 {
-    unsafe { raw::lean_centralCharge(std::ptr::null_mut()) }
+    unsafe { raw::lean_centralCharge(io::lean_unit()) }
 }
 
 /// Compile-time constant: Central charge = 24
@@ -40,21 +40,21 @@ pub const CENTRAL_CHARGE: u64 = 24;
 #[inline]
 #[must_use]
 pub fn pages() -> u64 {
-    unsafe { raw::lean_pages(std::ptr::null_mut()) }
+    unsafe { raw::lean_pages(io::lean_unit()) }
 }
 
 /// Bytes = 2^octonion_dim = 2^8 = 256
 #[inline]
 #[must_use]
 pub fn bytes() -> u64 {
-    unsafe { raw::lean_bytes(std::ptr::null_mut()) }
+    unsafe { raw::lean_bytes(io::lean_unit()) }
 }
 
 /// Resonance states = 96
 #[inline]
 #[must_use]
 pub fn resonance() -> u64 {
-    unsafe { raw::lean_resonance(std::ptr::null_mut()) }
+    unsafe { raw::lean_resonance(io::lean_unit()) }
 }
 
 /// Compile-time constant: Pages = 48
@@ -72,21 +72,21 @@ pub const RESONANCE: u64 = 96;
 #[inline]
 #[must_use]
 pub fn conservation_period() -> u64 {
-    unsafe { raw::lean_conservationPeriod(std::ptr::null_mut()) }
+    unsafe { raw::lean_conservationPeriod(io::lean_unit()) }
 }
 
 /// Boundary automorphism order = 2048
 #[inline]
 #[must_use]
 pub fn boundary_aut_order() -> u64 {
-    unsafe { raw::lean_boundaryAutOrder(std::ptr::null_mut()) }
+    unsafe { raw::lean_boundaryAutOrder(io::lean_unit()) }
 }
 
 /// Boundary size = pages × bytes = 48 × 256 = 12,288
 #[inline]
 #[must_use]
 pub fn boundary_size() -> u64 {
-    unsafe { raw::lean_boundarySize(std::ptr::null_mut()) }
+    unsafe { raw::lean_boundarySize(io::lean_unit()) }
 }
 
 /// Compile-time constant: Conservation period = LCM(48, 256) = 768
@@ -104,7 +104,7 @@ pub const BOUNDARY_SIZE: usize = 12_288;
 #[inline]
 #[must_use]
 pub fn orbit_count() -> u64 {
-    unsafe { raw::lean_orbitCount(std::ptr::null_mut()) }
+    unsafe { raw::lean_orbitCount(io::lean_unit()) }
 }
 
 /// Compile-time constants
@@ -117,15 +117,30 @@ pub const GRIESS_DIM: usize = 196_884;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Once;
+
+    static INIT: Once = Once::new();
+
+    /// Ensure Lean runtime is initialized before tests
+    fn ensure_lean_initialized() {
+        INIT.call_once(|| {
+            atlas_lean_ffi::init::initialize();
+        });
+    }
 
     #[test]
     fn test_level1_derivation() {
+        ensure_lean_initialized();
         assert_eq!(central_charge(), 24);
-        assert_eq!(central_charge(), crate::axioms::triality() * crate::axioms::octonion_dim());
+        assert_eq!(
+            central_charge(),
+            crate::axioms::triality() * crate::axioms::octonion_dim()
+        );
     }
 
     #[test]
     fn test_level2_derivation() {
+        ensure_lean_initialized();
         assert_eq!(pages(), 48);
         assert_eq!(pages(), 2 * central_charge());
 
@@ -135,12 +150,14 @@ mod tests {
 
     #[test]
     fn test_level3_derivation() {
+        ensure_lean_initialized();
         assert_eq!(boundary_size(), 12_288);
         assert_eq!(boundary_size(), pages() * bytes());
     }
 
     #[test]
     fn test_level4_values() {
+        ensure_lean_initialized();
         assert_eq!(orbit_count(), 513);
     }
 }

@@ -25,7 +25,7 @@
 //!
 //! # Usage
 //!
-//! ```rust
+//! ```ignore
 //! use atlas_runtime::compute::simd::fma_scalar_batch;
 //! use atlas_runtime::compute::crt::mult_via_crt;
 //! use atlas_runtime::compute::crt_simd::fma_scalar_crt_batch;

@@ -39,7 +39,7 @@ pub mod boundary {
 }
 
 pub mod generated {
-    pub use atlas_primitives::{Res96, RESONANCE, BYTES, PAGES};
+    pub use atlas_primitives::{Res96, BYTES, PAGES, RESONANCE};
 
     /// Resonance count = 96
     pub const RESONANCE_COUNT: u64 = RESONANCE;
@@ -124,26 +124,84 @@ pub mod crt {
 }
 
 pub mod crt_packed {
-    /// Packed CRT representation for SIMD
+    use super::crt::ResCRT;
+    use super::generated::RESONANCE_COUNT;
+
+    /// Packed CRT representation for SIMD (1 byte)
+    ///
+    /// Memory layout: [r32: bits 0-4][r3: bits 5-6][unused: bit 7]
+    /// - r32 ∈ [0, 31]: 5 bits
+    /// - r3 ∈ [0, 2]: 2 bits
+    /// - Total: 7 bits used, 1 bit unused
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-    #[repr(C, align(2))]
-    pub struct ResCRTPacked(pub u16);
+    #[repr(C)]
+    pub struct ResCRTPacked(pub u8);
 
     impl ResCRTPacked {
+        /// Zero constant for array initialization
+        pub const ZERO: Self = Self(0);
+
+        /// Create a new packed CRT value from r32 and r3 components
         pub const fn new(r32: u8, r3: u8) -> Self {
-            Self((r32 as u16) | ((r3 as u16) << 8))
+            // Pack: r32 in bits 0-4, r3 in bits 5-6
+            Self((r32 & 0x1F) | ((r3 & 0x03) << 5))
         }
 
+        /// Create zero value
         pub const fn zero() -> Self {
             Self(0)
         }
 
+        /// Extract r32 component (bits 0-4)
         pub const fn r32(self) -> u8 {
-            (self.0 & 0xFF) as u8
+            self.0 & 0x1F
         }
 
+        /// Extract r3 component (bits 5-6)
         pub const fn r3(self) -> u8 {
-            ((self.0 >> 8) & 0xFF) as u8
+            (self.0 >> 5) & 0x03
+        }
+
+        /// Create from raw byte
+        pub const fn from_raw(byte: u8) -> Self {
+            Self(byte)
+        }
+
+        /// Convert to raw byte
+        pub const fn to_raw(self) -> u8 {
+            self.0
+        }
+
+        /// Create from resonance value (0..96)
+        pub const fn from_val(val: u32) -> Self {
+            let v = (val % RESONANCE_COUNT as u32) as u8;
+            let r32 = v % 32;
+            let r3 = v / 32;
+            Self::new(r32, r3)
+        }
+
+        /// Convert to resonance value (0..96)
+        pub const fn to_val(self) -> u32 {
+            let r32 = self.r32() as u32;
+            let r3 = self.r3() as u32;
+            // Chinese Remainder Theorem reconstruction
+            // Find k such that r32 + k*32 ≡ r3 (mod 3)
+            // k = ((r3 - r32 % 3) * 2) % 3 (since 32^-1 ≡ 2 (mod 3))
+            let k = ((r3 + 3 - r32 % 3) * 2) % 3;
+            r32 + k * 32
+        }
+
+        /// Convert from ResCRT (2-byte) to ResCRTPacked (1-byte)
+        pub const fn from_crt(crt: ResCRT) -> Self {
+            Self::new(crt.r32, crt.r3)
+        }
+
+        /// Convert to ResCRT (2-byte)
+        pub const fn to_crt(self) -> ResCRT {
+            ResCRT {
+                r32: self.r32(),
+                r3: self.r3(),
+            }
         }
     }
 }

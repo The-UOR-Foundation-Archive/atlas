@@ -18,6 +18,9 @@ anyhow = { workspace = true }
 utoipa = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 
+[dev-dependencies]
+atlas-lean-ffi = { workspace = true }
+
 [features]
 default = ["parallel", "mmap"]
 parallel = ["atlas-runtime/parallel"]

@@ -45,7 +45,10 @@ impl Frame {
     pub fn add_page(&mut self, virtual_page: u64, physical_start: u32) {
         self.load_pages.push(PageMapping {
             virtual_page,
-            physical_range: CellRange::from_offset_count(physical_start as usize, BYTES_PER_PAGE as usize),
+            physical_range: CellRange::from_offset_count(
+                physical_start as usize,
+                BYTES_PER_PAGE as usize,
+            ),
         });
     }
 

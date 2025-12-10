@@ -22,15 +22,15 @@
 
 #![warn(missing_docs, rust_2018_idioms)]
 
+pub mod atlas;
 pub mod axioms;
+pub mod boundary;
 pub mod constants;
 pub mod types;
-pub mod boundary;
-pub mod atlas;
 
 // Re-export everything for convenience
+pub use atlas::*;
 pub use axioms::*;
+pub use boundary::*;
 pub use constants::*;
 pub use types::*;
-pub use boundary::*;
-pub use atlas::*;

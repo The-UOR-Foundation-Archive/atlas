@@ -24,7 +24,6 @@
 #[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::*;
 
-
 /// LUT for mod-3 addition: input [0,4] → output [0,2]
 /// Cosmos derivation: TRIALITY = 3 encodes exactly 5 possible sums
 #[cfg(target_arch = "x86_64")]
@@ -889,6 +888,7 @@ unsafe fn horizontal_sum_i32(v: __m256i) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::atlas_core::crt::ResCRT;
 
     #[test]
     fn test_crt_lanes() {
