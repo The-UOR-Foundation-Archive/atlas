@@ -101,16 +101,16 @@ pub mod crt {
         /// Add two CRT values
         pub const fn add(self, other: Self) -> Self {
             Self {
-                r32: ((self.r32 + other.r32) % 32),
-                r3: ((self.r3 + other.r3) % 3),
+                r32: (((self.r32 as u16 + other.r32 as u16) % 32) as u8),
+                r3: (((self.r3 as u16 + other.r3 as u16) % 3) as u8),
             }
         }
 
         /// Multiply two CRT values
         pub const fn mul(self, other: Self) -> Self {
             Self {
-                r32: ((self.r32 * other.r32) % 32),
-                r3: ((self.r3 * other.r3) % 3),
+                r32: (((self.r32 as u16 * other.r32 as u16) % 32) as u8),
+                r3: (((self.r3 as u16 * other.r3 as u16) % 3) as u8),
             }
         }
     }
@@ -176,7 +176,7 @@ pub mod crt_packed {
         pub const fn from_val(val: u32) -> Self {
             let v = (val % RESONANCE_COUNT as u32) as u8;
             let r32 = v % 32;
-            let r3 = v / 32;
+            let r3 = v % 3; // Use modulo for CRT, not division
             Self::new(r32, r3)
         }
 
@@ -232,6 +232,11 @@ pub mod r#virtual {
         pub const fn add(self, offset: u64) -> Self {
             Self(self.0 + offset)
         }
+
+        /// Get the raw u64 value of the address
+        pub const fn value(self) -> u64 {
+            self.0
+        }
     }
 
     /// Virtual address range
@@ -261,6 +266,33 @@ pub mod r#virtual {
             let start_page = self.start.page();
             let end_page = self.end.page();
             start_page..=end_page
+        }
+
+        /// Split the range into per-page chunks
+        ///
+        /// Returns an iterator of (page_number, chunk_range) pairs, where each
+        /// chunk represents the portion of this range that falls on that page.
+        pub fn page_chunks(self) -> impl Iterator<Item = (u64, VirtualRange)> {
+            let start_page = self.start.page();
+            let end_page = self.end.page();
+
+            (start_page..=end_page).filter_map(move |page| {
+                let page_base = page * 256;
+                let page_end = page_base + 255;
+
+                let chunk_start = self.start.as_u64().max(page_base);
+                let chunk_end = self.end.as_u64().min(page_end);
+
+                if chunk_end >= chunk_start {
+                    let count = chunk_end - chunk_start + 1;
+                    Some((
+                        page,
+                        VirtualRange::new(VirtualAddress::new(chunk_start), count),
+                    ))
+                } else {
+                    None
+                }
+            })
         }
     }
 }

@@ -137,6 +137,77 @@ Atlas provides:
 - **Virtual addressing**: Paged execution for large tensors
 - **Parallel execution**: Sector-based (triality) partitioning
 
+### Multi-Platform Backend Support
+
+**Atlas v1.0 introduces platform-agnostic execution** through the `ComputeBackend` trait, enabling zero-cost abstraction across CPU, GPU, and WebAssembly.
+
+#### Available Backends
+
+1. **ScalarBackend** (always available)
+   - 100% portable reference implementation
+   - Works on all platforms (no SIMD required)
+   - Ideal for testing, validation, and non-SIMD platforms
+   ```rust
+   use atlas_runtime::{Executor, ScalarBackend};
+   let executor = Executor::new();  // Uses ScalarBackend by default
+   ```
+
+2. **InlineAvx2Backend** (x86_64 only, requires AVX2)
+   - High-performance SIMD backend (16× CRT lanes, 32× packed lanes)
+   - Provides 10-20× speedup vs ScalarBackend for large arrays
+   - Requires AVX2 CPU feature (Intel Haswell+ / AMD Excavator+)
+   ```rust
+   #[cfg(target_arch = "x86_64")]
+   use atlas_runtime::InlineAvx2Backend;
+
+   let executor = Executor::with_backend(InlineAvx2Backend);
+   ```
+
+3. **Future Backends** (Phase 4+)
+   - `hologram-backend-cpu`: AVX-512, NEON (ARM), runtime detection
+   - `hologram-backend-cuda`: NVIDIA GPU acceleration
+   - `hologram-backend-wasm`: WebAssembly SIMD128
+
+#### Choosing a Backend
+
+**For most users:**
+```rust
+// Default (portable, works everywhere)
+use atlas_runtime::Executor;
+let executor = Executor::new();
+```
+
+**For x86_64 production (maximum performance):**
+```rust
+#[cfg(target_arch = "x86_64")]
+use atlas_runtime::{Executor, InlineAvx2Backend};
+
+#[cfg(target_arch = "x86_64")]
+let executor = Executor::with_backend(InlineAvx2Backend);
+
+#[cfg(not(target_arch = "x86_64"))]
+let executor = Executor::new();  // Fallback to ScalarBackend
+```
+
+**Performance comparison:**
+```bash
+# Run the backend benchmark
+cargo run --release --example benchmark_backends
+
+# Expected results (x86_64 with AVX2):
+# - ScalarBackend: baseline
+# - InlineAvx2Backend: 10-20× faster for large arrays
+```
+
+#### Learn More
+
+- **Architecture Overview**: [docs/BACKEND_ARCHITECTURE.md](docs/BACKEND_ARCHITECTURE.md)
+- **Custom Backends**: [docs/CUSTOM_BACKEND.md](docs/CUSTOM_BACKEND.md)
+- **Examples**:
+  - [examples/custom_backend.rs](examples/custom_backend.rs) - Implement your own backend
+  - [examples/benchmark_backends.rs](examples/benchmark_backends.rs) - Compare performance
+- **Migration Guide**: See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) for v0.x → v1.0 migration
+
 ### Code Generation
 
 The `atlas-codegen` tool extracts verified constants and types from Lean4:

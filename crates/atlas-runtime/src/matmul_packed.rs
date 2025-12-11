@@ -40,7 +40,7 @@
 use crate::atlas_core::crt::ResCRT;
 use crate::atlas_core::crt_packed::ResCRTPacked;
 use crate::atlas_core::generated::RESONANCE_COUNT;
-use crate::compute::packed_simd::fma_scalar_packed;
+use crate::backend::ComputeBackend;
 
 /// Cosmos-derived tile size: RESONANCE_COUNT for perfect axiom alignment
 /// 96² × 1 byte = 9.2KB fits comfortably in L1 cache (32KB)
@@ -116,15 +116,14 @@ impl PackedCRTMatrix {
 
 /// Pure Cosmos Packed Matmul: C = A × B with 4× loop unrolling
 ///
-/// Uses 32-lane AVX2 SIMD for 2× throughput over AoS.
 /// All operations stay in packed CRT form. No reconstruction during compute.
-/// No fallbacks - this IS the cosmos implementation.
-///
-/// # Safety
-/// Requires AVX2 support (cosmos substrate requirement)
-#[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "avx2")]
-pub unsafe fn matmul_packed(c: &mut PackedCRTMatrix, a: &PackedCRTMatrix, b: &PackedCRTMatrix) {
+/// Generic over `ComputeBackend` for platform-agnostic execution.
+pub fn matmul_packed<B: ComputeBackend>(
+    backend: &B,
+    c: &mut PackedCRTMatrix,
+    a: &PackedCRTMatrix,
+    b: &PackedCRTMatrix,
+) {
     let m = c.rows;
     let k_dim = a.cols;
     let n = c.cols;
@@ -156,18 +155,17 @@ pub unsafe fn matmul_packed(c: &mut PackedCRTMatrix, a: &PackedCRTMatrix, b: &Pa
             let b_row3 = b.row(kk + 3);
 
             // 4× FMA in sequence (amortizes branch prediction cost)
-            // Pure cosmos - no runtime checks
-            fma_scalar_packed(c_row, b_row0, a_ik0);
-            fma_scalar_packed(c_row, b_row1, a_ik1);
-            fma_scalar_packed(c_row, b_row2, a_ik2);
-            fma_scalar_packed(c_row, b_row3, a_ik3);
+            backend.fma_scalar_packed(c_row, b_row0, a_ik0);
+            backend.fma_scalar_packed(c_row, b_row1, a_ik1);
+            backend.fma_scalar_packed(c_row, b_row2, a_ik2);
+            backend.fma_scalar_packed(c_row, b_row3, a_ik3);
         }
 
         // Remainder
         for kk in k4..k_dim {
             let a_ik = a.data[a_row_start + kk];
             let b_row = b.row(kk);
-            fma_scalar_packed(c_row, b_row, a_ik);
+            backend.fma_scalar_packed(c_row, b_row, a_ik);
         }
     }
 }
@@ -211,14 +209,15 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_arch = "x86_64")]
     fn test_packed_matmul_small() {
+        use crate::backend::ScalarBackend;
+
         let (m, k, n) = (4, 4, 4);
         let a = create_test_matrix_packed(m, k, 13);
         let b = create_test_matrix_packed(k, n, 37);
         let mut c = PackedCRTMatrix::zeros(m, n);
 
-        unsafe { matmul_packed(&mut c, &a, &b) };
+        matmul_packed(&ScalarBackend, &mut c, &a, &b);
 
         let expected = reference_matmul_packed(m, k, n, &a, &b);
 
@@ -235,15 +234,16 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_arch = "x86_64")]
     fn test_packed_matmul_arbitrary() {
+        use crate::backend::ScalarBackend;
+
         // Test arbitrary non-aligned shape (73×91×67)
         let (m, k, n) = (73, 91, 67);
         let a = create_test_matrix_packed(m, k, 7);
         let b = create_test_matrix_packed(k, n, 11);
         let mut c = PackedCRTMatrix::zeros(m, n);
 
-        unsafe { matmul_packed(&mut c, &a, &b) };
+        matmul_packed(&ScalarBackend, &mut c, &a, &b);
 
         let expected = reference_matmul_packed(m, k, n, &a, &b);
 
@@ -260,14 +260,15 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_arch = "x86_64")]
     fn test_packed_matmul_medium() {
+        use crate::backend::ScalarBackend;
+
         let (m, k, n) = (64, 64, 64);
         let a = create_test_matrix_packed(m, k, 13);
         let b = create_test_matrix_packed(k, n, 37);
         let mut c = PackedCRTMatrix::zeros(m, n);
 
-        unsafe { matmul_packed(&mut c, &a, &b) };
+        matmul_packed(&ScalarBackend, &mut c, &a, &b);
 
         let expected = reference_matmul_packed(m, k, n, &a, &b);
 
@@ -284,8 +285,9 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_arch = "x86_64")]
     fn test_packed_vs_aos_equivalence() {
+        use crate::backend::ScalarBackend;
+
         // Verify packed matmul produces same results as AoS matmul
         let (m, k, n) = (32, 32, 32);
 
@@ -303,12 +305,12 @@ mod tests {
 
         // Run packed matmul
         let mut c_packed = PackedCRTMatrix::zeros(m, n);
-        unsafe { matmul_packed(&mut c_packed, &a_packed, &b_packed) };
+        matmul_packed(&ScalarBackend, &mut c_packed, &a_packed, &b_packed);
 
         // Run AoS matmul for reference
         let mut c_aos = vec![ResCRT::ZERO; m * n];
         let matmul = crate::matmul_crt::CRTMatmul::new(m as u64, k as u64, n as u64);
-        unsafe { matmul.execute(&mut c_aos, &a_aos, &b_aos) };
+        matmul.execute(&ScalarBackend, &mut c_aos, &a_aos, &b_aos);
 
         // Compare results
         for i in 0..m * n {
@@ -324,8 +326,9 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_arch = "x86_64")]
     fn test_packed_remainder_handling() {
+        use crate::backend::ScalarBackend;
+
         // Test sizes that exercise remainder handling
         for n in [33, 65, 97, 1000] {
             let (m, k) = (n, n);
@@ -333,7 +336,7 @@ mod tests {
             let b = create_test_matrix_packed(k, n, 37);
             let mut c = PackedCRTMatrix::zeros(m, n);
 
-            unsafe { matmul_packed(&mut c, &a, &b) };
+            matmul_packed(&ScalarBackend, &mut c, &a, &b);
 
             let expected = reference_matmul_packed(m, k, n, &a, &b);
 

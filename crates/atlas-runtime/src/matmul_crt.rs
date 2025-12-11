@@ -27,7 +27,7 @@
 
 use crate::atlas_core::crt::ResCRT;
 use crate::atlas_core::generated::RESONANCE_COUNT;
-use crate::compute::crt_simd::fma_scalar_crt_batch;
+use crate::backend::ComputeBackend;
 
 /// Cosmos-derived tile size: RESONANCE_COUNT for perfect axiom alignment
 pub const CRT_TILE_SIZE: usize = RESONANCE_COUNT as usize;
@@ -63,12 +63,15 @@ impl CRTMatmul {
     /// Uses 4× unrolled inner loop to reduce loop overhead by 75%.
     /// Cosmos justification: RESONANCE_COUNT = 96 = 4 × 24 = natural 4× grouping
     ///
-    /// # Safety
-    /// Requires AVX2 support (cosmos substrate requirement)
-    #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "avx2")]
+    /// Generic over `ComputeBackend` for platform-agnostic execution.
     #[inline]
-    pub unsafe fn execute(&self, c: &mut [ResCRT], a: &[ResCRT], b: &[ResCRT]) {
+    pub fn execute<B: ComputeBackend>(
+        &self,
+        backend: &B,
+        c: &mut [ResCRT],
+        a: &[ResCRT],
+        b: &[ResCRT],
+    ) {
         let m = self.m as usize;
         let k_dim = self.k as usize;
         let n = self.n as usize;
@@ -100,27 +103,32 @@ impl CRTMatmul {
                 let b_row3 = &b[(kk + 3) * n..(kk + 4) * n];
 
                 // 4× FMA in sequence (amortizes branch prediction cost)
-                fma_scalar_crt_batch(c_row, b_row0, a_ik0);
-                fma_scalar_crt_batch(c_row, b_row1, a_ik1);
-                fma_scalar_crt_batch(c_row, b_row2, a_ik2);
-                fma_scalar_crt_batch(c_row, b_row3, a_ik3);
+                backend.fma_scalar_crt_batch(c_row, b_row0, a_ik0);
+                backend.fma_scalar_crt_batch(c_row, b_row1, a_ik1);
+                backend.fma_scalar_crt_batch(c_row, b_row2, a_ik2);
+                backend.fma_scalar_crt_batch(c_row, b_row3, a_ik3);
             }
 
             // Remainder
             for kk in k4..k_dim {
                 let a_ik = a[a_row_start + kk];
                 let b_row = &b[kk * n..(kk + 1) * n];
-                fma_scalar_crt_batch(c_row, b_row, a_ik);
+                backend.fma_scalar_crt_batch(c_row, b_row, a_ik);
             }
         }
     }
 
     /// Execute with parallel row processing
     ///
-    /// # Safety
-    /// Requires AVX2 support (cosmos substrate requirement)
-    #[cfg(all(target_arch = "x86_64", feature = "parallel"))]
-    pub unsafe fn execute_parallel(&self, c: &mut [ResCRT], a: &[ResCRT], b: &[ResCRT]) {
+    /// Generic over `ComputeBackend` for platform-agnostic execution.
+    #[cfg(feature = "parallel")]
+    pub fn execute_parallel<B: ComputeBackend + Sync>(
+        &self,
+        backend: &B,
+        c: &mut [ResCRT],
+        a: &[ResCRT],
+        b: &[ResCRT],
+    ) {
         use rayon::prelude::*;
 
         let m = self.m as usize;
@@ -154,21 +162,17 @@ impl CRTMatmul {
                 let b_row3 = &b[(kk + 3) * n..(kk + 4) * n];
 
                 // 4× FMA in sequence (amortizes branch prediction cost)
-                // SAFETY: Caller guarantees AVX2 support
-                unsafe {
-                    fma_scalar_crt_batch(c_row, b_row0, a_ik0);
-                    fma_scalar_crt_batch(c_row, b_row1, a_ik1);
-                    fma_scalar_crt_batch(c_row, b_row2, a_ik2);
-                    fma_scalar_crt_batch(c_row, b_row3, a_ik3);
-                }
+                backend.fma_scalar_crt_batch(c_row, b_row0, a_ik0);
+                backend.fma_scalar_crt_batch(c_row, b_row1, a_ik1);
+                backend.fma_scalar_crt_batch(c_row, b_row2, a_ik2);
+                backend.fma_scalar_crt_batch(c_row, b_row3, a_ik3);
             }
 
             // Remainder
             for kk in k4..k_dim {
                 let a_ik = a[a_row_start + kk];
                 let b_row = &b[kk * n..(kk + 1) * n];
-                // SAFETY: Caller guarantees AVX2 support
-                unsafe { fma_scalar_crt_batch(c_row, b_row, a_ik) };
+                backend.fma_scalar_crt_batch(c_row, b_row, a_ik);
             }
         });
     }
@@ -186,7 +190,7 @@ mod tests {
     /// Create test matrix with deterministic values
     fn create_test_matrix(rows: usize, cols: usize, seed: u32) -> Vec<ResCRT> {
         (0..rows * cols)
-            .map(|i| ResCRT::from_val(((i as u32 * seed + 17) * 31) % RESONANCE_COUNT))
+            .map(|i| ResCRT::from_val(((i as u32 * seed + 17) * 31) % (RESONANCE_COUNT as u32)))
             .collect()
     }
 
@@ -210,15 +214,16 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_arch = "x86_64")]
     fn test_crt_matmul_small() {
+        use crate::backend::ScalarBackend;
+
         let (m, k, n) = (4, 4, 4);
         let a = create_test_matrix(m, k, 13);
         let b = create_test_matrix(k, n, 37);
         let mut c = vec![ResCRT::ZERO; m * n];
 
         let matmul = CRTMatmul::new(m as u64, k as u64, n as u64);
-        unsafe { matmul.execute(&mut c, &a, &b) };
+        matmul.execute(&ScalarBackend, &mut c, &a, &b);
 
         let expected = reference_matmul(m, k, n, &a, &b);
 
@@ -235,15 +240,16 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_arch = "x86_64")]
     fn test_crt_matmul_rectangular() {
+        use crate::backend::ScalarBackend;
+
         let (m, k, n) = (10, 15, 8);
         let a = create_test_matrix(m, k, 7);
         let b = create_test_matrix(k, n, 11);
         let mut c = vec![ResCRT::ZERO; m * n];
 
         let matmul = CRTMatmul::new(m as u64, k as u64, n as u64);
-        unsafe { matmul.execute(&mut c, &a, &b) };
+        matmul.execute(&ScalarBackend, &mut c, &a, &b);
 
         let expected = reference_matmul(m, k, n, &a, &b);
 
@@ -260,15 +266,16 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_arch = "x86_64")]
     fn test_crt_matmul_medium() {
+        use crate::backend::ScalarBackend;
+
         let (m, k, n) = (64, 64, 64);
         let a = create_test_matrix(m, k, 13);
         let b = create_test_matrix(k, n, 37);
         let mut c = vec![ResCRT::ZERO; m * n];
 
         let matmul = CRTMatmul::new(m as u64, k as u64, n as u64);
-        unsafe { matmul.execute(&mut c, &a, &b) };
+        matmul.execute(&ScalarBackend, &mut c, &a, &b);
 
         let expected = reference_matmul(m, k, n, &a, &b);
 
@@ -285,15 +292,17 @@ mod tests {
     }
 
     #[test]
-    #[cfg(all(target_arch = "x86_64", feature = "parallel"))]
+    #[cfg(feature = "parallel")]
     fn test_crt_matmul_parallel() {
+        use crate::backend::ScalarBackend;
+
         let (m, k, n) = (64, 64, 64);
         let a = create_test_matrix(m, k, 13);
         let b = create_test_matrix(k, n, 37);
         let mut c = vec![ResCRT::ZERO; m * n];
 
         let matmul = CRTMatmul::new(m as u64, k as u64, n as u64);
-        unsafe { matmul.execute_parallel(&mut c, &a, &b) };
+        matmul.execute_parallel(&ScalarBackend, &mut c, &a, &b);
 
         let expected = reference_matmul(m, k, n, &a, &b);
 
@@ -310,8 +319,9 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_arch = "x86_64")]
     fn test_matmul_identity() {
+        use crate::backend::ScalarBackend;
+
         // Test A × I = A
         let n = 8;
         let a = create_test_matrix(n, n, 13);
@@ -319,12 +329,12 @@ mod tests {
         // Create identity matrix
         let mut identity = vec![ResCRT::ZERO; n * n];
         for i in 0..n {
-            identity[i * n + i] = ResCRT::ONE;
+            identity[i * n + i] = ResCRT::from_val(1);
         }
 
         let mut c = vec![ResCRT::ZERO; n * n];
         let matmul = CRTMatmul::new(n as u64, n as u64, n as u64);
-        unsafe { matmul.execute(&mut c, &a, &identity) };
+        matmul.execute(&ScalarBackend, &mut c, &a, &identity);
 
         for i in 0..n * n {
             assert_eq!(c[i].to_val(), a[i].to_val(), "A × I != A at index {}", i);
@@ -332,19 +342,20 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_arch = "x86_64")]
     fn test_matmul_zero() {
+        use crate::backend::ScalarBackend;
+
         // Test A × 0 = 0
         let (m, k, n) = (8, 8, 8);
         let a = create_test_matrix(m, k, 13);
         let zero = vec![ResCRT::ZERO; k * n];
-        let mut c = vec![ResCRT::ONE; m * n]; // Start non-zero to ensure zeroing
+        let mut c = vec![ResCRT::from_val(1); m * n]; // Start non-zero to ensure zeroing
 
         let matmul = CRTMatmul::new(m as u64, k as u64, n as u64);
-        unsafe { matmul.execute(&mut c, &a, &zero) };
+        matmul.execute(&ScalarBackend, &mut c, &a, &zero);
 
         for i in 0..m * n {
-            assert!(c[i].is_zero(), "A × 0 != 0 at index {}", i);
+            assert_eq!(c[i].to_val(), 0, "A × 0 != 0 at index {}", i);
         }
     }
 }

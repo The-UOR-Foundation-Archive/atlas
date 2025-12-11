@@ -9,6 +9,7 @@ description = "Zero-copy execution engine for Atlas"
 
 [dependencies]
 atlas-primitives = { workspace = true }
+atlas-memory = { workspace = true }
 rayon = { workspace = true, optional = true }
 memmap2 = { workspace = true, optional = true }
 thiserror = { workspace = true }
@@ -16,6 +17,7 @@ anyhow = { workspace = true }
 
 [dev-dependencies]
 criterion = { workspace = true }
+atlas-lean-ffi = { workspace = true }
 
 [features]
 # Parallel enabled by default for tile-level parallelism in matmul (Phase 9).

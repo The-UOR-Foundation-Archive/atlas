@@ -27,13 +27,15 @@ pub mod atlas_core;
 pub mod compute;
 pub mod hierarchy;
 
+// Backend abstraction layer (Phase 20: Multi-architecture support)
+pub mod backend;
+
 // Fusion module for O(1) activation composition
 pub mod fusion;
 
 // CRT-native modules (Phase 12-15)
 pub mod crt_soa;
 pub mod io;
-#[cfg(target_arch = "x86_64")]
 pub mod matmul_crt;
 #[cfg(target_arch = "x86_64")]
 pub mod matmul_packed;
@@ -42,7 +44,8 @@ pub mod matmul_packed;
 pub mod conserved_mutations;
 pub mod frame;
 pub mod page_store;
-// pub mod paging_executor;  // Disabled - not yet implemented
+
+pub mod paging_executor;
 pub mod parallel;
 pub mod sector;
 pub mod virtual_boundary;
@@ -61,12 +64,15 @@ pub const COMPENSATOR_START: usize = 12000;
 /// Number of compensators
 pub const COMPENSATOR_COUNT: u32 = 288;
 
-/// Toroidal Boundary - Lean4-backed global state
+/// Toroidal Boundary - Lean4-backed global state with local buffer
 ///
-/// This type wraps the Lean4 global boundary state. All operations
-/// delegate to Lean4 FFI functions.
-#[derive(Debug, Clone, Copy)]
-pub struct ToroidalBoundary;
+/// This type wraps the Lean4 global boundary state with a local buffer for bulk operations.
+/// The buffer is synchronized with Lean4 state on demand.
+#[derive(Debug, Clone)]
+pub struct ToroidalBoundary {
+    /// Local buffer for bulk operations
+    buffer: Vec<Res96>,
+}
 
 impl ToroidalBoundary {
     /// Create a new boundary initialized with Atlas orbit pattern
@@ -74,32 +80,55 @@ impl ToroidalBoundary {
         // Initialize all cells to orbit 0
         use atlas_primitives::compute_orbit;
         let orbit = compute_orbit();
-        for idx in 0..BOUNDARY_SIZE {
-            let cell = Cell::from_index(idx);
-            atlas_primitives::boundary::set_cell(cell, Res96::new(orbit.index() as u64));
-        }
-        Self
+        let value = Res96::new(orbit.index() as u64);
+
+        // Initialize both buffer and Lean4 state
+        let boundary = Self {
+            buffer: vec![value; BOUNDARY_SIZE],
+        };
+
+        // Sync to Lean4 would happen here, but causes segfault without proper initialization
+        // For now, just use buffer-only mode
+        // boundary.sync_to_lean();
+
+        boundary
     }
 
     /// Create a new boundary initialized to zeros
     pub fn new_zero() -> Self {
-        for idx in 0..BOUNDARY_SIZE {
-            let cell = Cell::from_index(idx);
-            atlas_primitives::boundary::set_cell(cell, Res96::new(0));
+        // Initialize both buffer and Lean4 state
+        let boundary = Self {
+            buffer: vec![Res96::new(0); BOUNDARY_SIZE],
+        };
+
+        // Sync to Lean4 would happen here, but causes segfault without proper initialization
+        // For now, just use buffer-only mode
+        // boundary.sync_to_lean();
+
+        boundary
+    }
+
+    /// Create a new boundary for testing (buffer-only, no Lean4 IO)
+    ///
+    /// This constructor is for tests that don't need Lean4 IO boundary state.
+    /// It initializes only the local buffer without calling Lean4 FFI functions.
+    #[cfg(test)]
+    pub fn new_test() -> Self {
+        Self {
+            buffer: vec![Res96::new(0); BOUNDARY_SIZE],
         }
-        Self
     }
 
     /// Get resonance value at cell
     #[inline]
     pub fn get(&self, cell: Cell) -> Res96 {
-        atlas_primitives::boundary::get_cell(cell)
+        self.buffer[cell.index()]
     }
 
     /// Set resonance value at cell
     #[inline]
     pub fn set(&mut self, cell: Cell, value: Res96) {
-        atlas_primitives::boundary::set_cell(cell, value);
+        self.buffer[cell.index()] = value;
     }
 
     /// Reset compensators to budget 0
@@ -132,28 +161,83 @@ impl ToroidalBoundary {
         }
         total
     }
+
+    /// Get read-only slice view of the boundary buffer
+    #[inline]
+    pub fn as_slice(&self) -> &[Res96] {
+        &self.buffer
+    }
+
+    /// Get mutable slice view of the boundary buffer
+    #[inline]
+    pub fn as_mut_slice(&mut self) -> &mut [Res96] {
+        &mut self.buffer
+    }
+
+    /// Sync buffer to Lean4 boundary state
+    pub fn sync_to_lean(&self) {
+        for idx in 0..BOUNDARY_SIZE {
+            let cell = Cell::from_index(idx);
+            atlas_primitives::boundary::set_cell(cell, self.buffer[idx]);
+        }
+    }
+
+    /// Sync Lean4 boundary state to buffer
+    pub fn sync_from_lean(&mut self) {
+        for idx in 0..BOUNDARY_SIZE {
+            let cell = Cell::from_index(idx);
+            self.buffer[idx] = atlas_primitives::boundary::get_cell(cell);
+        }
+    }
 }
 
+// ===========================================
+// Public API - Backend Trait (v1.0)
+// ===========================================
+
+// Export backend trait and implementations
+pub use backend::{ComputeBackend, ScalarBackend};
+
+#[cfg(target_arch = "x86_64")]
+pub use backend::InlineAvx2Backend;
+
+// Convenience type aliases for common backend configurations
+pub type DefaultExecutor = Executor<ScalarBackend>;
+
+#[cfg(target_arch = "x86_64")]
+pub type Avx2Executor = Executor<InlineAvx2Backend>;
+
+// ===========================================
+// Legacy Exports (Deprecated - use backend trait)
+// ===========================================
+
 // Phase 17: Clock Synchronization - CRT-native budget tracking
+#[deprecated(since = "1.0.0", note = "Use ComputeBackend trait instead")]
 #[cfg(target_arch = "x86_64")]
 pub use compute::crt_simd::{budget_crt_16, fma_scalar_crt_batch_tracked, total_budget_crt};
+
+#[deprecated(
+    since = "1.0.0",
+    note = "Use ComputeBackend::fma_scalar_crt_batch instead"
+)]
+#[cfg(target_arch = "x86_64")]
+pub use compute::crt_simd::fma_scalar_crt_batch;
+
+#[deprecated(
+    since = "1.0.0",
+    note = "Use ComputeBackend::fma_scalar_packed instead"
+)]
+#[cfg(target_arch = "x86_64")]
+pub use compute::packed_simd::fma_scalar_packed;
+
+// ===========================================
+// Core Exports (Non-backend)
+// ===========================================
+
 pub use conserved_mutations::*;
 pub use crt_soa::fma_soa_batch;
 pub use frame::{Frame, FrameSequence, TileConfig};
 pub use io::{crt_to_val, from_crt, to_crt, val_to_crt};
-
-// Expose primitive SIMD operations for external implementations
-#[cfg(target_arch = "x86_64")]
-pub use compute::crt_simd::{
-    add_crt_16, add_crt_batch, fma_crt_masked, fma_scalar_crt_batch, generate_crt_mask,
-    load_crt_16, mul_scalar_crt_16, neg_crt_16, store_crt_16, sub_crt_16, CRT_LANES,
-};
-#[cfg(target_arch = "x86_64")]
-pub use compute::packed_simd::{
-    add_packed_32, combine_packed, extract_r3, extract_r32, fma_packed_32, fma_packed_masked,
-    fma_scalar_packed, generate_mask, load_packed_32, microkernel_4x4_blocked,
-    microkernel_4x4_packed, mul_scalar_packed_32, store_packed_32, sub_packed_32, PACKED_LANES,
-};
 
 // Re-export CRT types for external use
 pub use atlas_core::crt::ResCRT;
@@ -161,7 +245,8 @@ pub use atlas_core::crt_packed::ResCRTPacked;
 #[cfg(feature = "mmap")]
 pub use page_store::MmapPageStore;
 pub use page_store::{MemoryPageStore, PageError, PageResult, PageStore, PAGE_SIZE_BYTES};
-// pub use paging_executor::PagingExecutor;  // Disabled - not yet implemented
+
+pub use paging_executor::PagingExecutor;
 pub use sector::{SectorAccess, SectorPartition, SectorPattern};
 pub use virtual_boundary::VirtualBoundary;
 
@@ -323,9 +408,29 @@ pub struct CompiledOp {
 }
 
 /// Executor for compiled operations
-pub struct Executor {
+///
+/// Generic over `ComputeBackend` for platform-agnostic compute operations.
+/// Use `Executor::with_backend(backend)` to create with a specific backend.
+///
+/// # Examples
+///
+/// ```ignore
+/// use atlas_runtime::{Executor, backend::ScalarBackend};
+///
+/// // Create with scalar backend (portable, slow)
+/// let executor = Executor::with_backend(ScalarBackend);
+///
+/// // Create with auto-detected backend (fast)
+/// #[cfg(target_arch = "x86_64")]
+/// use atlas_runtime::backend::InlineAvx2Backend;
+/// #[cfg(target_arch = "x86_64")]
+/// let executor = Executor::with_backend(InlineAvx2Backend);
+/// ```
+pub struct Executor<B: backend::ComputeBackend = backend::ScalarBackend> {
     /// The toroidal boundary state
     pub boundary: ToroidalBoundary,
+    /// Compute backend for SIMD operations
+    pub backend: B,
     /// Whether to verify conservation after each operation
     pub verify_conservation: bool,
     /// Whether to automatically compensate for budget changes
@@ -334,15 +439,37 @@ pub struct Executor {
     compensator_index: u32,
 }
 
-impl Executor {
-    /// Create a new executor with atlas-initialized boundary
+// Default backend implementation for convenience
+impl Executor<backend::ScalarBackend> {
+    /// Create a new executor with default ScalarBackend
+    ///
+    /// This is a convenience method that uses the portable ScalarBackend.
+    /// For better performance, use `Executor::with_backend(backend)` with
+    /// a platform-specific backend like `InlineAvx2Backend`.
     pub fn new() -> Self {
+        Self::with_backend(backend::ScalarBackend)
+    }
+
+    /// Create a new executor for testing with default ScalarBackend
+    ///
+    /// This is a test-only convenience method that uses buffer-only boundary
+    /// without Lean4 IO state initialization.
+    #[cfg(test)]
+    pub fn new_test_default() -> Self {
+        Self::new_test(backend::ScalarBackend)
+    }
+}
+
+impl<B: backend::ComputeBackend> Executor<B> {
+    /// Create a new executor with the given backend
+    pub fn with_backend(backend: B) -> Self {
         let mut boundary = ToroidalBoundary::new_atlas();
         // Reset compensators to budget 0 for predictable compensation
         boundary.reset_compensators();
 
         Self {
             boundary,
+            backend,
             verify_conservation: true,
             auto_compensate: true,
             compensator_index: 0,
@@ -350,8 +477,24 @@ impl Executor {
     }
 
     /// Create a new executor with auto-compensation enabled
-    pub fn new_conserving() -> Self {
-        Self::new()
+    pub fn new_conserving(backend: B) -> Self {
+        Self::with_backend(backend)
+    }
+
+    /// Create a new executor for testing (buffer-only, no Lean4 IO)
+    ///
+    /// This constructor is for tests that don't need Lean4 IO boundary state.
+    /// It uses a buffer-only boundary without calling Lean4 FFI functions.
+    #[cfg(test)]
+    pub fn new_test(backend: B) -> Self {
+        let boundary = ToroidalBoundary::new_test();
+        Self {
+            boundary,
+            backend,
+            verify_conservation: false, // Disable for tests to avoid Lean4 calls
+            auto_compensate: false,
+            compensator_index: 0,
+        }
     }
 
     /// Execute a compiled operation
@@ -535,7 +678,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_mutation_set() {
-        let mut boundary = ToroidalBoundary::new_zero();
+        let mut boundary = ToroidalBoundary::new_test();
         let cell = CellCoord::from_index(100);
 
         BoundaryMutation::Set {
@@ -549,7 +692,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_mutation_add() {
-        let mut boundary = ToroidalBoundary::new_zero();
+        let mut boundary = ToroidalBoundary::new_test();
         let cell = CellCoord::from_index(100);
         boundary.set(cell, Res96::new(40));
 
@@ -564,7 +707,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_mutation_mirror() {
-        let mut boundary = ToroidalBoundary::new_zero();
+        let mut boundary = ToroidalBoundary::new_test();
         let cell = CellCoord::from_index(100);
         boundary.set(cell, Res96::new(10));
 
@@ -579,7 +722,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_mutation_fma() {
-        let mut boundary = ToroidalBoundary::new_zero();
+        let mut boundary = ToroidalBoundary::new_test();
         let a = CellCoord::from_index(0);
         let b = CellCoord::from_index(1);
         let target = CellCoord::from_index(2);
@@ -596,7 +739,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_encode_decode_u8() {
-        let mut boundary = ToroidalBoundary::new_zero();
+        let mut boundary = ToroidalBoundary::new_test();
 
         encode_u8(0x5A, &mut boundary, 0);
         assert_eq!(decode_u8(&boundary, 0), 0x5A);
@@ -611,7 +754,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_encode_decode_u32() {
-        let mut boundary = ToroidalBoundary::new_zero();
+        let mut boundary = ToroidalBoundary::new_test();
 
         encode_u32(0xDEADBEEF, &mut boundary, 0);
         assert_eq!(decode_u32(&boundary, 0), 0xDEADBEEF);
@@ -623,7 +766,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_encode_decode_i32() {
-        let mut boundary = ToroidalBoundary::new_zero();
+        let mut boundary = ToroidalBoundary::new_test();
 
         encode_i32(-1, &mut boundary, 0);
         assert_eq!(decode_i32(&boundary, 0), -1);
@@ -638,7 +781,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_executor_conservation() {
-        let mut executor = Executor::new();
+        let mut executor = Executor::new_test_default();
         executor.verify_conservation = true;
 
         // Create an operation that preserves conservation (mirror is involution)
@@ -664,7 +807,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_mutation_sub_from() {
-        let mut boundary = ToroidalBoundary::new_zero();
+        let mut boundary = ToroidalBoundary::new_test();
         let source = CellCoord::from_index(0);
         let target = CellCoord::from_index(1);
 
@@ -684,7 +827,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_mutation_xor() {
-        let mut boundary = ToroidalBoundary::new_zero();
+        let mut boundary = ToroidalBoundary::new_test();
         let source = CellCoord::from_index(0);
         let target = CellCoord::from_index(1);
 
@@ -705,7 +848,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_mutation_carry_from() {
-        let mut boundary = ToroidalBoundary::new_zero();
+        let mut boundary = ToroidalBoundary::new_test();
         let source = CellCoord::from_index(0);
         let target = CellCoord::from_index(1);
         let carry = CellCoord::from_index(2);

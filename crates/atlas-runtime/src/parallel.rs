@@ -439,7 +439,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_execute_optimized() {
-        let mut executor = Executor::new();
+        let mut executor = Executor::new_test_default();
 
         // Single-sector operation (fast path)
         let op = CompiledOp {
@@ -476,7 +476,7 @@ mod tests {
     #[cfg(feature = "parallel")]
     #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_parallel_execution() {
-        let mut executor = Executor::new();
+        let mut executor = Executor::new_test_default();
 
         // Create mutations local to each sector
         let op = CompiledOp {
@@ -524,7 +524,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_execute_auto() {
-        let mut executor = Executor::new();
+        let mut executor = Executor::new_test_default();
 
         // Create a small operation (will use sequential)
         let op = CompiledOp {

@@ -280,7 +280,9 @@ impl PageStore for MmapPageStore {
         // Convert bytes to Res96 values (little-endian u64)
         let len = buffer.len().min(BYTES_PER_PAGE as usize);
         for (i, chunk) in page_bytes.chunks_exact(8).take(len).enumerate() {
-            let val = u64::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3], chunk[4], chunk[5], chunk[6], chunk[7]]);
+            let val = u64::from_le_bytes([
+                chunk[0], chunk[1], chunk[2], chunk[3], chunk[4], chunk[5], chunk[6], chunk[7],
+            ]);
             buffer[i] = Res96::new(val % 96); // Ensure valid range
         }
 

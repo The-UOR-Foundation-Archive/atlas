@@ -467,7 +467,16 @@ fn fma_soa_batch_scalar(
 ///
 /// Uses 32-lane SIMD operations (vs 16-lane for AoS) for 2× parallelism.
 /// 4× unrolled k-loop reduces branch overhead by 75%.
-pub fn matmul_soa(c: &mut CRTMatrixSoA, a: &CRTMatrixSoA, b: &CRTMatrixSoA) {
+///
+/// Generic over `ComputeBackend` for API consistency. Note that SoA operations
+/// use their own optimized path with runtime platform detection via `fma_soa_batch`,
+/// which operates on raw u8 slices rather than ResCRT types.
+pub fn matmul_soa<B: crate::backend::ComputeBackend>(
+    _backend: &B,
+    c: &mut CRTMatrixSoA,
+    a: &CRTMatrixSoA,
+    b: &CRTMatrixSoA,
+) {
     let m = a.rows;
     let k = a.cols;
     let n = b.cols;
@@ -613,6 +622,8 @@ mod tests {
 
     #[test]
     fn test_matmul_soa() {
+        use crate::backend::ScalarBackend;
+
         let (m, k, n) = (8, 8, 8);
 
         // Create test matrices
@@ -627,7 +638,7 @@ mod tests {
         let b_soa = CRTMatrixSoA::from_aos(&b_aos, k, n);
         let mut c_soa = CRTMatrixSoA::zeros(m, n);
 
-        matmul_soa(&mut c_soa, &a_soa, &b_soa);
+        matmul_soa(&ScalarBackend, &mut c_soa, &a_soa, &b_soa);
 
         // Reference calculation
         let mut expected = vec![0u32; m * n];

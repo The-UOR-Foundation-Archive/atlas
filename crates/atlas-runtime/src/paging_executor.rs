@@ -13,12 +13,13 @@
 
 use crate::atlas_core::crt::ResCRT;
 use crate::atlas_core::generated::BYTES_PER_PAGE;
-use crate::atlas_core::r#virtual::VirtualAddress;
-use crate::frame::{Frame, FrameSequence};
-use crate::matmul_crt::CRTMatmul;
+use crate::backend::scalar::ScalarBackend;
 use crate::page_store::{PageError, PageResult, PageStore};
 use crate::{BoundaryMutation, CompiledOp, Executor, Res96};
-use atlas_graph::tiled::{TileConfig, VirtualOp};
+use atlas_memory::tiled::{TileConfig, VirtualOp};
+use atlas_memory::{CellRange, Frame, FrameSequence, VirtualAddress, VirtualRange};
+
+use crate::matmul_crt::CRTMatmul;
 
 /// Parameters for locating a tile within a matrix
 #[derive(Clone, Copy)]
@@ -48,6 +49,20 @@ impl<S: PageStore> PagingExecutor<S> {
     pub fn new(store: S) -> Self {
         Self {
             executor: Executor::new(),
+            store,
+            // Pre-allocate page buffer - reused for all page operations
+            page_buffer: vec![Res96::ZERO; BYTES_PER_PAGE as usize],
+        }
+    }
+
+    /// Create a new paging executor for testing (buffer-only, no Lean4 IO)
+    ///
+    /// This constructor is for tests that don't need Lean4 IO boundary state.
+    /// It uses a buffer-only executor without calling Lean4 FFI functions.
+    #[cfg(test)]
+    pub fn new_test(store: S) -> Self {
+        Self {
+            executor: Executor::new_test_default(),
             store,
             // Pre-allocate page buffer - reused for all page operations
             page_buffer: vec![Res96::ZERO; BYTES_PER_PAGE as usize],
@@ -90,11 +105,11 @@ impl<S: PageStore> PagingExecutor<S> {
     /// Uses reusable page buffer and slice copy for zero-allocation operation.
     fn load_range(
         &mut self,
-        virtual_range: atlas_core::r#virtual::VirtualRange,
-        physical_range: atlas_core::boundary::CellRange,
+        virtual_range: VirtualRange,
+        physical_range: CellRange,
     ) -> PageResult<()> {
         let mut v_offset = 0u64;
-        let mut p_offset = 0u32;
+        let mut p_offset = 0usize;
 
         while v_offset < virtual_range.count && p_offset < physical_range.count {
             let v_addr = virtual_range.start.add(v_offset);
@@ -104,7 +119,7 @@ impl<S: PageStore> PagingExecutor<S> {
             // Calculate how many cells to copy from this page
             let remaining_in_page = BYTES_PER_PAGE as usize - page_offset;
             let remaining_virtual = (virtual_range.count - v_offset) as usize;
-            let remaining_physical = (physical_range.count - p_offset) as usize;
+            let remaining_physical = physical_range.count - p_offset;
             let count = remaining_in_page
                 .min(remaining_virtual)
                 .min(remaining_physical);
@@ -116,14 +131,14 @@ impl<S: PageStore> PagingExecutor<S> {
             }
 
             // Bulk copy to physical boundary using slice operations
-            let p_start = (physical_range.start + p_offset) as usize;
+            let p_start = physical_range.start + p_offset;
             let p_end = p_start + count;
             let boundary_slice = self.executor.boundary.as_mut_slice();
             boundary_slice[p_start..p_end]
                 .copy_from_slice(&self.page_buffer[page_offset..page_offset + count]);
 
             v_offset += count as u64;
-            p_offset += count as u32;
+            p_offset += count;
         }
 
         Ok(())
@@ -134,14 +149,14 @@ impl<S: PageStore> PagingExecutor<S> {
     /// Uses reusable page buffer and slice copy for zero-allocation operation.
     fn store_range(
         &mut self,
-        virtual_range: atlas_core::r#virtual::VirtualRange,
-        physical_range: atlas_core::boundary::CellRange,
+        virtual_range: VirtualRange,
+        physical_range: CellRange,
     ) -> PageResult<()> {
         // Group by page for efficiency
         for (page, chunk) in virtual_range.page_chunks() {
             // Calculate physical offset for this chunk
             let chunk_v_offset = chunk.start.value() - virtual_range.start.value();
-            let p_start = (physical_range.start + chunk_v_offset as u32) as usize;
+            let p_start = physical_range.start + chunk_v_offset as usize;
             let page_offset = chunk.start.offset() as usize;
             let count = chunk.count as usize;
 
@@ -173,8 +188,13 @@ impl<S: PageStore> PagingExecutor<S> {
         // Load inputs from virtual addresses to physical cells
         for (i, (vaddr, count)) in input_maps.iter().enumerate() {
             if i < op.inputs.len() {
-                let physical_range = op.inputs[i].1;
-                let virtual_range = atlas_core::r#virtual::VirtualRange::new(*vaddr, *count as u64);
+                let runtime_range = op.inputs[i].1;
+                // Convert atlas_core CellRange to atlas_memory CellRange
+                let physical_range = CellRange::from_offset_count(
+                    runtime_range.start.index(),
+                    runtime_range.count(),
+                );
+                let virtual_range = VirtualRange::new(*vaddr, *count as u64);
                 self.load_range(virtual_range, physical_range)?;
             }
         }
@@ -187,8 +207,13 @@ impl<S: PageStore> PagingExecutor<S> {
         // Store outputs from physical cells to virtual addresses
         for (i, (vaddr, count)) in output_maps.iter().enumerate() {
             if i < op.outputs.len() {
-                let physical_range = op.outputs[i].1;
-                let virtual_range = atlas_core::r#virtual::VirtualRange::new(*vaddr, *count as u64);
+                let runtime_range = op.outputs[i].1;
+                // Convert atlas_core CellRange to atlas_memory CellRange
+                let physical_range = CellRange::from_offset_count(
+                    runtime_range.start.index(),
+                    runtime_range.count(),
+                );
+                let virtual_range = VirtualRange::new(*vaddr, *count as u64);
                 self.store_range(virtual_range, physical_range)?;
             }
         }
@@ -208,7 +233,7 @@ impl<S: PageStore> PagingExecutor<S> {
     /// # Example
     ///
     /// ```ignore
-    /// use atlas_graph::tiled::TiledMatmul;
+    /// use atlas_memory::tiled::TiledMatmul;
     ///
     /// let mm = TiledMatmul::new(1000, 1000, 1000);
     /// let store = MemoryPageStore::new();
@@ -338,23 +363,22 @@ impl<S: PageStore> PagingExecutor<S> {
 
                     // Convert Res96 to CRT form (I/O boundary)
                     for i in 0..m_size * k_size {
-                        a_crt[i] = ResCRT::from_val(a_tile[i].value());
+                        a_crt[i] = ResCRT::from_val(a_tile[i].value() as u32);
                     }
                     for i in 0..k_size * n_size {
-                        b_crt[i] = ResCRT::from_val(b_tile[i].value());
+                        b_crt[i] = ResCRT::from_val(b_tile[i].value() as u32);
                     }
 
                     // Execute CRT matmul (accumulates into c_crt)
                     let crt_matmul = CRTMatmul::new(m_size as u64, k_size as u64, n_size as u64);
                     let mut tile_result = vec![ResCRT::ZERO; m_size * n_size];
-                    // SAFETY: Cosmos substrate requires AVX2
-                    unsafe {
-                        crt_matmul.execute(
-                            &mut tile_result,
-                            &a_crt[..m_size * k_size],
-                            &b_crt[..k_size * n_size],
-                        );
-                    }
+                    let backend = ScalarBackend;
+                    crt_matmul.execute(
+                        &backend,
+                        &mut tile_result,
+                        &a_crt[..m_size * k_size],
+                        &b_crt[..k_size * n_size],
+                    );
 
                     // Accumulate into c_crt
                     for i in 0..m_size * n_size {
@@ -364,7 +388,7 @@ impl<S: PageStore> PagingExecutor<S> {
 
                 // Convert CRT back to Res96 for storage (I/O boundary)
                 for i in 0..m_size * n_size {
-                    c_tile[i] = Res96::new(c_crt[i].to_val());
+                    c_tile[i] = Res96::new(c_crt[i].to_val() as u64);
                 }
 
                 // Store C tile to virtual memory
@@ -401,11 +425,10 @@ impl<S: PageStore> PagingExecutor<S> {
         } = *params;
         for i in 0..rows {
             let row_start = (row_offset + i as u64) * matrix_cols as u64 + col_offset;
-            let v_range =
-                atlas_core::r#virtual::VirtualRange::new(base_addr.add(row_start), cols as u64);
+            let v_range = VirtualRange::new(base_addr.add(row_start), cols as u64);
 
             // Load row into temporary physical location
-            let p_range = atlas_core::boundary::CellRange::new(0, cols as u32);
+            let p_range = CellRange::new(0, cols as u32);
             self.load_range(v_range, p_range)?;
 
             // Copy from boundary to tile
@@ -433,9 +456,8 @@ impl<S: PageStore> PagingExecutor<S> {
             boundary_slice[..cols].copy_from_slice(&tile[i * cols..(i + 1) * cols]);
 
             // Store to virtual memory
-            let v_range =
-                atlas_core::r#virtual::VirtualRange::new(base_addr.add(row_start), cols as u64);
-            let p_range = atlas_core::boundary::CellRange::new(0, cols as u32);
+            let v_range = VirtualRange::new(base_addr.add(row_start), cols as u64);
+            let p_range = CellRange::new(0, cols as u32);
             self.store_range(v_range, p_range)?;
         }
         Ok(())
@@ -443,8 +465,8 @@ impl<S: PageStore> PagingExecutor<S> {
 }
 
 /// Convert a tiled::BoundaryMutation to a runtime BoundaryMutation
-fn convert_tiled_mutation(tiled: &atlas_graph::tiled::BoundaryMutation) -> BoundaryMutation {
-    use atlas_graph::tiled::BoundaryMutation as TM;
+fn convert_tiled_mutation(tiled: &atlas_memory::tiled::BoundaryMutation) -> BoundaryMutation {
+    use atlas_memory::tiled::BoundaryMutation as TM;
 
     match *tiled {
         TM::Set { cell, value } => BoundaryMutation::Set { cell, value },
@@ -460,16 +482,15 @@ fn convert_tiled_mutation(tiled: &atlas_graph::tiled::BoundaryMutation) -> Bound
 #[allow(clippy::needless_range_loop)]
 mod tests {
     use super::*;
-    use crate::atlas_core::boundary::CellRange;
-    use crate::atlas_core::r#virtual::VirtualRange;
     use crate::page_store::MemoryPageStore;
     use crate::BoundaryMutation;
     use crate::CellCoord;
+    use atlas_memory::{CellRange, VirtualRange};
 
     #[test]
     fn test_paging_executor_basic() {
         let store = MemoryPageStore::new();
-        let mut pe = PagingExecutor::new(store);
+        let mut pe = PagingExecutor::new_test(store);
 
         // Create a simple operation that sets some cells
         let op = CompiledOp {
@@ -479,7 +500,7 @@ mod tests {
                 value: Res96::new(42),
             }],
             inputs: vec![],
-            outputs: vec![("out".to_string(), CellRange::new(0, 1))],
+            outputs: vec![("out".to_string(), crate::CellRange::from_offset_count(0, 1))],
         };
 
         // Execute and store to virtual address 1000
@@ -499,11 +520,11 @@ mod tests {
         // Pre-populate a page
         let mut page_data = vec![Res96::ZERO; BYTES_PER_PAGE as usize];
         for i in 0..256 {
-            page_data[i] = Res96::new(i as u32);
+            page_data[i] = Res96::new(i as u64);
         }
         store.store_page(0, &page_data).unwrap();
 
-        let mut pe = PagingExecutor::new(store);
+        let mut pe = PagingExecutor::new_test(store);
 
         // Load from virtual range to physical
         let v_range = VirtualRange::new(VirtualAddress::new(10), 10);
@@ -517,14 +538,14 @@ mod tests {
                 .boundary
                 .get(CellCoord::from_index(100 + i))
                 .value();
-            assert_eq!(val, 10 + i);
+            assert_eq!(val, (10 + i) as u64);
         }
     }
 
     #[test]
     fn test_execute_tiled_elementwise() {
-        use atlas_graph::tiled::{TileConfig, TiledElementwise};
-        use atlas_graph::ResonanceCoupling;
+        use atlas_memory::tiled::{TileConfig, TiledElementwise};
+        use atlas_memory::ResonanceCoupling;
 
         let mut store = MemoryPageStore::new();
 
@@ -532,14 +553,14 @@ mod tests {
         // A at virtual 0-49, B at virtual 50-99, Out at 100-149 (fits in single page)
         let mut page0 = vec![Res96::ZERO; BYTES_PER_PAGE as usize];
         for i in 0..50 {
-            page0[i] = Res96::new((i as u32) % 96);
+            page0[i] = Res96::new(((i as u32) % 96) as u64);
         }
         for i in 50..100 {
             page0[i] = Res96::new(1); // B = all ones
         }
         store.store_page(0, &page0).unwrap();
 
-        let mut pe = PagingExecutor::new(store);
+        let mut pe = PagingExecutor::new_test(store);
 
         // Create elementwise add: out = a + b
         let ew = TiledElementwise::binary(50, ResonanceCoupling::Add).with_addresses(
@@ -560,14 +581,14 @@ mod tests {
         pe.store.load_page(0, &mut buffer).unwrap();
 
         for i in 0..50 {
-            let expected = ((i as u32) + 1) % 96;
+            let expected = (((i as u32) + 1) % 96) as u64;
             assert_eq!(buffer[100 + i].value(), expected, "Mismatch at index {}", i);
         }
     }
 
     #[test]
     fn test_execute_tiled_small_matmul() {
-        use atlas_graph::tiled::{TileConfig, TiledMatmul};
+        use atlas_memory::tiled::{TileConfig, TiledMatmul};
 
         let mut store = MemoryPageStore::new();
 
@@ -589,7 +610,7 @@ mod tests {
 
         store.store_page(0, &page0).unwrap();
 
-        let mut pe = PagingExecutor::new(store);
+        let mut pe = PagingExecutor::new_test(store);
 
         // Create 2x2 matmul with 2x2 tiles
         let mm = TiledMatmul::with_tile_size(2, 2, 2, 2).with_addresses(
@@ -634,21 +655,21 @@ mod tests {
         // Initialize with pattern: value[i] = i mod 96
         for page in 0..PAGE_COUNT {
             let data: Vec<Res96> = (0..256)
-                .map(|i| Res96::new(((page * 256 + i) % 96) as u32))
+                .map(|i| Res96::new(((page * 256 + i) % 96) as u64))
                 .collect();
             store.store_page(page, &data).unwrap();
         }
 
-        let mut pe = PagingExecutor::new(store);
+        let mut pe = PagingExecutor::new_test(store);
 
         // Verify pattern by sampling pages
         for sample_page in [0, 100, 1000, PAGE_COUNT - 1] {
             let v_range = VirtualRange::new(VirtualAddress::new(sample_page * 256), 256);
-            let p_range = CellRange::new(0, 256);
+            let p_range = atlas_memory::CellRange::new(0, 256);
             pe.load_range(v_range, p_range).unwrap();
 
             for i in 0..256 {
-                let expected = ((sample_page * 256 + i as u64) % 96) as u32;
+                let expected = (sample_page * 256 + i as u64) % 96;
                 let actual = pe.executor.boundary.get(CellCoord::from_index(i)).value();
                 assert_eq!(
                     actual, expected,
@@ -663,8 +684,8 @@ mod tests {
 
     #[test]
     fn test_large_elementwise_operation() {
-        use atlas_graph::tiled::{TileConfig, TiledElementwise};
-        use atlas_graph::ResonanceCoupling;
+        use atlas_memory::tiled::{TileConfig, TiledElementwise};
+        use atlas_memory::ResonanceCoupling;
 
         // 10,000 element elementwise add
         const SIZE: u64 = 10_000;
@@ -682,7 +703,7 @@ mod tests {
                 .map(|i| {
                     let idx = base + i;
                     if idx < SIZE {
-                        Res96::new((idx % 96) as u32) // A values
+                        Res96::new((idx % 96) as u64) // A values
                     } else if idx < SIZE * 2 {
                         Res96::new(1) // B = all 1s
                     } else {
@@ -693,7 +714,7 @@ mod tests {
             store.store_page(page, &data).unwrap();
         }
 
-        let mut pe = PagingExecutor::new(store);
+        let mut pe = PagingExecutor::new_test(store);
 
         let ew = TiledElementwise::binary(SIZE, ResonanceCoupling::Add).with_addresses(
             VirtualAddress::new(0),
@@ -720,7 +741,7 @@ mod tests {
             let expected = ((sample % 96) + 1) % 96;
             assert_eq!(
                 buffer[offset].value(),
-                expected as u32,
+                expected,
                 "Mismatch at sample index {}",
                 sample
             );
@@ -729,7 +750,7 @@ mod tests {
 
     #[test]
     fn test_100x100_matmul() {
-        use atlas_graph::tiled::{TileConfig, TiledMatmul};
+        use atlas_memory::tiled::{TileConfig, TiledMatmul};
 
         // 100x100 * 100x100 = 100x100
         // A: 10,000 cells, B: 10,000 cells, C: 10,000 cells = 30,000 cells total
@@ -775,7 +796,7 @@ mod tests {
             store.store_page(page, &data).unwrap();
         }
 
-        let mut pe = PagingExecutor::new(store);
+        let mut pe = PagingExecutor::new_test(store);
 
         let mm = TiledMatmul::with_tile_size(M, K, N, 32).with_addresses(
             VirtualAddress::new(0),
@@ -808,8 +829,8 @@ mod tests {
 
     #[test]
     fn test_arbitrary_shapes() {
-        use atlas_graph::tiled::{TileConfig, TiledElementwise, TiledMatmul};
-        use atlas_graph::ResonanceCoupling;
+        use atlas_memory::tiled::{TileConfig, TiledElementwise, TiledMatmul};
+        use atlas_memory::ResonanceCoupling;
 
         // Test non-square dimensions: 50x30 * 30x40 = 50x40
         let m = 50u64;
@@ -829,7 +850,7 @@ mod tests {
             store.store_page(page, &data).unwrap();
         }
 
-        let mut pe = PagingExecutor::new(store);
+        let mut pe = PagingExecutor::new_test(store);
 
         let mm = TiledMatmul::with_tile_size(m, k, n, 16);
 
@@ -851,7 +872,7 @@ mod tests {
             store2.store_page(page, &data).unwrap();
         }
 
-        let mut pe2 = PagingExecutor::new(store2);
+        let mut pe2 = PagingExecutor::new_test(store2);
         let ew = TiledElementwise::binary(size, ResonanceCoupling::Add);
 
         let config2 = TileConfig {
@@ -897,7 +918,7 @@ mod tests {
             store.store_page(page, &data).unwrap();
         }
 
-        let mut pe = PagingExecutor::new(store);
+        let mut pe = PagingExecutor::new_test(store);
 
         // Execute fused matmul
         pe.execute_fused_matmul(
@@ -946,7 +967,7 @@ mod tests {
                     let idx = base + offset;
                     if idx < a_size {
                         // A[i,j] = (i*K + j + 1) mod 96
-                        Res96::new(((idx + 1) % 96) as u32)
+                        Res96::new(((idx + 1) % 96) as u64)
                     } else if idx < a_size + b_size {
                         // B = identity matrix
                         let b_idx = idx - a_size;
@@ -965,7 +986,7 @@ mod tests {
             store.store_page(page, &data).unwrap();
         }
 
-        let mut pe = PagingExecutor::new(store);
+        let mut pe = PagingExecutor::new_test(store);
 
         pe.execute_fused_matmul(
             VirtualAddress::new(0),
@@ -984,7 +1005,7 @@ mod tests {
         // First few values of C should match first few values of A
         let c_offset = (a_size + b_size) as usize;
         for i in 0..8 {
-            let expected = ((i + 1) % 96) as u32;
+            let expected = ((i + 1) % 96) as u64;
             assert_eq!(
                 buffer[c_offset + i].value(),
                 expected,

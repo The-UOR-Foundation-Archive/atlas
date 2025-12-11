@@ -54,25 +54,29 @@ impl AtlasObj {
 ///
 /// Currently computes orbit for the default program state (all zero resonance).
 /// Returns orbit 0, as proven in Lean4: default state → orbit 0.
+///
+/// # Safety
+///
+/// This function ensures the Lean runtime is initialized before calling into FFI.
 #[must_use]
 pub fn compute_orbit() -> AtlasObj {
+    ensure_lean_initialized();
     let idx = unsafe { raw::lean_computeOrbit(io::lean_unit()) };
     AtlasObj::new(idx as usize).expect("Lean4 returned invalid orbit index")
+}
+
+/// Ensure Lean runtime is initialized before calling FFI functions
+fn ensure_lean_initialized() {
+    use std::sync::Once;
+    static INIT: Once = Once::new();
+    INIT.call_once(|| {
+        atlas_lean_ffi::init::initialize();
+    });
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Once;
-
-    static INIT: Once = Once::new();
-
-    /// Ensure Lean runtime is initialized before tests
-    fn ensure_lean_initialized() {
-        INIT.call_once(|| {
-            atlas_lean_ffi::init::initialize();
-        });
-    }
 
     #[test]
     fn test_atlas_obj_creation() {
@@ -83,8 +87,7 @@ mod tests {
 
     #[test]
     fn test_compute_orbit() {
-        ensure_lean_initialized();
-        // This delegates to Lean4
+        // compute_orbit() handles Lean initialization internally
         // Default state maps to orbit 0 (proven in Lean4)
         let orbit = compute_orbit();
         assert_eq!(orbit.index(), 0);

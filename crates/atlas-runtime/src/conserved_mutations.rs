@@ -293,7 +293,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary operations"]
     fn test_swap_op_conserves() {
-        let mut boundary = ToroidalBoundary::new_atlas();
+        let mut boundary = ToroidalBoundary::new_test();
         let initial_budget = boundary.total_budget();
 
         let op = SwapOp::new(make_coord(100), make_coord(200));
@@ -306,7 +306,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary operations"]
     fn test_transfer_op_conserves() {
-        let mut boundary = ToroidalBoundary::new_atlas();
+        let mut boundary = ToroidalBoundary::new_test();
         let initial_budget = boundary.total_budget();
 
         let op = TransferOp::new(make_coord(100), make_coord(200), 5);
@@ -319,7 +319,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary operations"]
     fn test_balanced_set_op_conserves() {
-        let mut boundary = ToroidalBoundary::new_atlas();
+        let mut boundary = ToroidalBoundary::new_test();
         let initial_budget = boundary.total_budget();
 
         // Use two compensators to handle large budget deltas
@@ -338,7 +338,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary operations"]
     fn test_balanced_mirror_op_conserves() {
-        let mut boundary = ToroidalBoundary::new_atlas();
+        let mut boundary = ToroidalBoundary::new_test();
         let initial_budget = boundary.total_budget();
 
         // Use two compensators to handle the large budget delta from mirroring
@@ -352,7 +352,7 @@ mod tests {
     #[test]
     #[ignore = "Requires Lean IO boundary operations"]
     fn test_multiple_operations_conserve() {
-        let mut boundary = ToroidalBoundary::new_atlas();
+        let mut boundary = ToroidalBoundary::new_test();
         let initial_budget = boundary.total_budget();
 
         // Apply multiple operations - use distinct cell ranges to avoid interference
