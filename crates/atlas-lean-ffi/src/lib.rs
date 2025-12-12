@@ -2,12 +2,25 @@
 //!
 //! This crate provides low-level unsafe bindings to the Lean4-compiled
 //! C library. For safe wrappers, use `atlas-primitives`.
+//!
+//! # Feature Flags
+//!
+//! - `lean-ffi`: Enable actual Lean4 FFI bindings. Without this feature,
+//!   the crate provides no functionality (empty modules).
+//!
+//! # Usage
+//!
+//! Consumer crates should NOT depend on this crate directly. Instead, use
+//! `atlas-primitives` which provides safe wrappers and automatic fallback
+//! to compile-time constants when `lean-ffi` is disabled.
 
 #![allow(non_upper_case_globals)]
 #![allow(non_camel_case_types)]
 #![allow(non_snake_case)]
 #![allow(dead_code)]
 
+// Only export FFI bindings when lean-ffi feature is enabled
+#[cfg(feature = "lean-ffi")]
 pub mod raw {
     //! Raw extern "C" declarations for Lean4 exported functions.
     //!
@@ -55,6 +68,7 @@ pub mod raw {
     }
 }
 
+#[cfg(feature = "lean-ffi")]
 pub mod init {
     //! Lean runtime initialization
 
@@ -86,6 +100,7 @@ pub mod init {
     }
 }
 
+#[cfg(feature = "lean-ffi")]
 pub mod io {
     //! IO helpers for Lean4 IO monad operations
     use super::raw::*;
@@ -160,7 +175,8 @@ pub mod io {
     }
 }
 
-#[cfg(test)]
+// Tests only run when lean-ffi is enabled
+#[cfg(all(test, feature = "lean-ffi"))]
 mod tests {
     use super::init;
     use super::raw::*;
@@ -208,5 +224,22 @@ mod tests {
             let orbits = lean_orbitCount(unit);
             assert_eq!(orbits, 513);
         }
+    }
+}
+
+// Provide a simple test that always runs (even without lean-ffi)
+#[cfg(test)]
+mod basic_tests {
+    #[test]
+    fn test_crate_compiles() {
+        // This test just verifies the crate compiles without lean-ffi
+        assert!(true);
+    }
+
+    #[test]
+    #[cfg(feature = "lean-ffi")]
+    fn test_lean_ffi_feature_enabled() {
+        // This test only runs when lean-ffi is enabled
+        assert!(true);
     }
 }

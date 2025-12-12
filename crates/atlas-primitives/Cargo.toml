@@ -14,7 +14,7 @@ serde = { workspace = true }
 
 [features]
 default = []  # No Lean4 by default - opt-in with lean-ffi feature for backends that need it
-lean-ffi = ["atlas-lean-ffi"]
+lean-ffi = ["atlas-lean-ffi", "atlas-lean-ffi/lean-ffi"]
 
 [lib]
 name = "atlas_primitives"

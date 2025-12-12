@@ -168,21 +168,10 @@ pub fn matmul_large(req: &MatmulRequest) -> MatmulResponse {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Once;
-
-    static INIT: Once = Once::new();
-
-    /// Ensure Lean runtime is initialized before tests
-    fn ensure_lean_initialized() {
-        INIT.call_once(|| {
-            atlas_lean_ffi::init::initialize();
-        });
-    }
 
     #[test]
     #[ignore = "Requires Lean IO boundary operations"]
     fn test_boundary_get() {
-        ensure_lean_initialized();
         let req = BoundaryGetRequest { page: 0, byte: 0 };
         let _resp = get_boundary(&req);
     }

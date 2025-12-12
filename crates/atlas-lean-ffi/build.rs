@@ -4,7 +4,6 @@ use std::process::Command;
 use walkdir::WalkDir;
 
 fn main() {
-    println!("cargo:rerun-if-changed=../../lean/");
     println!("cargo:rerun-if-changed=build.rs");
 
     // Skip Lean build for WASM and other unsupported targets
@@ -29,23 +28,71 @@ fn main() {
     }
 }
 
-fn build_lean_ffi() {
-    // Step 1: Check Lean4 installation
-    let lean_version = Command::new("lean")
-        .arg("--version")
-        .output()
-        .expect("Failed to execute 'lean --version'. Is Lean4 installed?");
-
-    if !lean_version.status.success() {
-        panic!("Lean4 is not installed or not in PATH");
+/// Check if pre-generated C files exist in the IR directory
+fn c_files_exist(lean_ir_path: &PathBuf) -> bool {
+    if !lean_ir_path.exists() {
+        return false;
     }
 
-    println!(
-        "cargo:warning=Lean4 version: {}",
-        String::from_utf8_lossy(&lean_version.stdout).trim()
-    );
+    // Check if there's at least one .c file
+    WalkDir::new(lean_ir_path)
+        .into_iter()
+        .filter_map(|e| e.ok())
+        .any(|e| e.path().extension().is_some_and(|ext| ext == "c"))
+}
 
-    // Step 2: Build Lean4 library (from workspace root)
+/// Check if Lean source files are newer than generated C files
+fn lean_sources_changed(lean_dir: &PathBuf, lean_ir_path: &PathBuf) -> bool {
+    // Get the modification time of the newest C file
+    let mut newest_c_time: Option<std::time::SystemTime> = None;
+    for entry in WalkDir::new(lean_ir_path)
+        .into_iter()
+        .filter_map(|e| e.ok())
+        .filter(|e| e.path().extension().is_some_and(|ext| ext == "c"))
+    {
+        if let Ok(metadata) = entry.metadata() {
+            if let Ok(modified) = metadata.modified() {
+                newest_c_time = Some(match newest_c_time {
+                    Some(current) => current.max(modified),
+                    None => modified,
+                });
+            }
+        }
+    }
+
+    let Some(c_time) = newest_c_time else {
+        // No C files found, need to regenerate
+        return true;
+    };
+
+    // Check if any .lean file is newer than the C files
+    for entry in WalkDir::new(lean_dir)
+        .into_iter()
+        .filter_map(|e| e.ok())
+        .filter(|e| e.path().extension().is_some_and(|ext| ext == "lean"))
+    {
+        // Skip .lake directory
+        if entry.path().to_string_lossy().contains(".lake") {
+            continue;
+        }
+
+        if let Ok(metadata) = entry.metadata() {
+            if let Ok(modified) = metadata.modified() {
+                if modified > c_time {
+                    println!(
+                        "cargo:warning=Lean source file changed: {}",
+                        entry.path().display()
+                    );
+                    return true;
+                }
+            }
+        }
+    }
+
+    false
+}
+
+fn build_lean_ffi() {
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let workspace_root = manifest_dir
         .parent()
@@ -53,31 +100,81 @@ fn build_lean_ffi() {
         .expect("Failed to find workspace root");
 
     let lean_dir = workspace_root.join("lean");
+    let lean_ir_path = lean_dir.join(".lake/build/ir");
+
+    // Only trigger rerun if lean sources change (not always)
+    for entry in WalkDir::new(&lean_dir)
+        .max_depth(5)
+        .into_iter()
+        .filter_map(|e| e.ok())
+        .filter(|e| e.path().extension().is_some_and(|ext| ext == "lean"))
+    {
+        // Skip .lake directory
+        if !entry.path().to_string_lossy().contains(".lake") {
+            println!("cargo:rerun-if-changed={}", entry.path().display());
+        }
+    }
+
+    // Check if we need to regenerate C files
+    let need_rebuild =
+        !c_files_exist(&lean_ir_path) || lean_sources_changed(&lean_dir, &lean_ir_path);
+
+    if need_rebuild {
+        println!("cargo:warning=Lean4 C files need regeneration, running lake build...");
+        run_lake_build(&lean_dir);
+    } else {
+        println!("cargo:warning=Using pre-generated Lean4 C files (no changes detected)");
+    }
+
+    // Now compile the C files (this always happens)
+    compile_lean_c_files(&lean_ir_path);
+}
+
+fn run_lake_build(lean_dir: &PathBuf) {
+    // Check Lean4 installation
+    let lean_version = Command::new("lean")
+        .arg("--version")
+        .output()
+        .expect("Failed to execute 'lean --version'. Is Lean4 installed? If you have pre-generated C files, this error may indicate Lean source changes require regeneration.");
+
+    if !lean_version.status.success() {
+        panic!(
+            "Lean4 is not installed or not in PATH. \
+            If you have pre-generated C files and haven't changed Lean sources, \
+            this is unexpected. Check if .lake/build/ir/*.c files exist."
+        );
+    }
+
+    println!(
+        "cargo:warning=Lean4 version: {}",
+        String::from_utf8_lossy(&lean_version.stdout).trim()
+    );
+
     if !lean_dir.exists() {
         panic!("Lean source directory not found at {}", lean_dir.display());
     }
 
     let lake_build = Command::new("lake")
         .arg("build")
-        .current_dir(&lean_dir)
+        .current_dir(lean_dir)
         .status()
         .expect("Failed to run 'lake build'");
 
     if !lake_build.success() {
         panic!("lake build failed - check Lean4 source for errors");
     }
+}
 
-    // Step 3: Get Lean runtime paths
+fn compile_lean_c_files(lean_ir_path: &PathBuf) {
+    // Get Lean runtime paths
     let lean_lib = Command::new("lean")
         .arg("--print-libdir")
         .output()
-        .expect("Failed to get Lean lib directory");
+        .expect("Failed to get Lean lib directory. Lean4 installation required for linking.");
 
     let lean_libdir = String::from_utf8_lossy(&lean_lib.stdout).trim().to_string();
 
     println!("cargo:rustc-link-search=native={}", lean_libdir);
-    // Link against Lean shared libraries
-    // libleanshared.so: Main Lean runtime
     println!("cargo:rustc-link-lib=dylib=leanshared");
 
     // Get Lean include directory
@@ -94,8 +191,6 @@ fn build_lean_ffi() {
         );
     }
 
-    // Step 4: Compile generated C files
-    let lean_ir_path = lean_dir.join(".lake/build/ir");
     if !lean_ir_path.exists() {
         panic!("Lean4 IR directory not found at {}", lean_ir_path.display());
     }
@@ -107,7 +202,7 @@ fn build_lean_ffi() {
 
     // Find all .c files in the IR directory
     let mut c_file_count = 0;
-    for entry in WalkDir::new(&lean_ir_path)
+    for entry in WalkDir::new(lean_ir_path)
         .into_iter()
         .filter_map(|e| e.ok())
         .filter(|e| e.path().extension().is_some_and(|ext| ext == "c"))
@@ -128,17 +223,17 @@ fn build_lean_ffi() {
 
     println!("cargo:warning=Successfully compiled Lean4 C files");
 
-    // Step 4.5: Compile Lean runtime wrappers
-    let manifest_dir_wrappers = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
+    // Compile Lean runtime wrappers
+    let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let mut wrapper_build = cc::Build::new();
     wrapper_build.include(&lean_include);
-    wrapper_build.file(manifest_dir_wrappers.join("csrc/lean_wrappers.c"));
+    wrapper_build.file(manifest_dir.join("csrc/lean_wrappers.c"));
     wrapper_build.warnings(false);
     wrapper_build.compile("leanwrappers");
 
     println!("cargo:warning=Successfully compiled Lean wrapper functions");
 
-    // Step 5: Generate FFI bindings with bindgen
+    // Generate FFI bindings with bindgen
     let bindings = bindgen::Builder::default()
         .header_contents(
             "lean_wrapper.h",

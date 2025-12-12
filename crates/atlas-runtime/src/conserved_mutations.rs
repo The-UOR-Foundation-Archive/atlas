@@ -69,12 +69,12 @@ impl ConservationPreserving for TransferOp {
         let tgt = boundary.get(self.target);
 
         // Transfer in BUDGET space (not value space) to preserve conservation
-        let src_budget = src.budget() as i32;
-        let tgt_budget = tgt.budget() as i32;
+        let src_budget = src.signed_budget() as i32;
+        let tgt_budget = tgt.signed_budget() as i32;
 
         // Compute new budgets (clamped to valid range)
-        let new_src_budget = (src_budget - self.amount as i32).clamp(-47, 47) as i8;
-        let new_tgt_budget = (tgt_budget + self.amount as i32).clamp(-47, 47) as i8;
+        let new_src_budget = (src_budget - self.amount as i32).clamp(-48, 47) as i8;
+        let new_tgt_budget = (tgt_budget + self.amount as i32).clamp(-48, 47) as i8;
 
         // Convert back to Res96
         boundary.set(self.source, Res96::from_signed_budget(new_src_budget));
@@ -125,13 +125,13 @@ impl ConservationPreserving for BalancedSetOp {
         let old_target = boundary.get(self.target);
 
         // Compute budget delta: how much budget we're adding to target
-        let budget_delta = self.value.budget() as i32 - old_target.budget() as i32;
+        let budget_delta = self.value.signed_budget() as i32 - old_target.signed_budget() as i32;
 
         // Set target to new value
         boundary.set(self.target, self.value);
 
         // Compensate by applying -budget_delta across compensators
-        // Each compensator can absorb at most 47 units of change
+        // Each compensator can absorb at most 95 units of change (from -48 to 47)
         if budget_delta == 0 {
             return;
         }
@@ -144,9 +144,9 @@ impl ConservationPreserving for BalancedSetOp {
         let mut remaining = -budget_delta;
 
         // Compute how much comp1 can absorb
-        let comp1_budget = old_comp1.budget() as i32;
+        let comp1_budget = old_comp1.signed_budget() as i32;
         let comp1_room_up = 47 - comp1_budget; // Can increase by this much
-        let comp1_room_down = comp1_budget + 47; // Can decrease by this much
+        let comp1_room_down = comp1_budget + 48; // Can decrease by this much (to -48)
 
         let comp1_delta = if remaining > 0 {
             remaining.min(comp1_room_up)
@@ -165,8 +165,8 @@ impl ConservationPreserving for BalancedSetOp {
 
         // Put the rest in comp2
         if remaining != 0 {
-            let comp2_budget = old_comp2.budget() as i32;
-            let new_comp2_budget = (comp2_budget + remaining).clamp(-47, 47) as i8;
+            let comp2_budget = old_comp2.signed_budget() as i32;
+            let new_comp2_budget = (comp2_budget + remaining).clamp(-48, 47) as i8;
             boundary.set(
                 self.compensator2,
                 Res96::from_signed_budget(new_comp2_budget),
@@ -211,9 +211,9 @@ impl ConservationPreserving for BalancedMirrorOp {
 
         // Mirror: r -> 96 - r (for r != 0)
         // Budget changes from b to -b, delta = -2b
-        let old_budget = old_value.budget() as i32;
+        let old_budget = old_value.signed_budget() as i32;
         let new_value = old_value.mirror();
-        let new_budget = new_value.budget() as i32;
+        let new_budget = new_value.signed_budget() as i32;
         let budget_delta = new_budget - old_budget; // This is -2*old_budget
 
         // Apply mirror to cell
@@ -231,9 +231,9 @@ impl ConservationPreserving for BalancedMirrorOp {
         let mut remaining = -budget_delta;
 
         // Compute how much comp1 can absorb
-        let comp1_budget = old_comp1.budget() as i32;
+        let comp1_budget = old_comp1.signed_budget() as i32;
         let comp1_room_up = 47 - comp1_budget;
-        let comp1_room_down = comp1_budget + 47;
+        let comp1_room_down = comp1_budget + 48;
 
         let comp1_delta = if remaining > 0 {
             remaining.min(comp1_room_up)
@@ -252,8 +252,8 @@ impl ConservationPreserving for BalancedMirrorOp {
 
         // Put the rest in comp2
         if remaining != 0 {
-            let comp2_budget = old_comp2.budget() as i32;
-            let new_comp2_budget = (comp2_budget + remaining).clamp(-47, 47) as i8;
+            let comp2_budget = old_comp2.signed_budget() as i32;
+            let new_comp2_budget = (comp2_budget + remaining).clamp(-48, 47) as i8;
             boundary.set(
                 self.compensator2,
                 Res96::from_signed_budget(new_comp2_budget),
@@ -291,7 +291,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires Lean IO boundary operations"]
     fn test_swap_op_conserves() {
         let mut boundary = ToroidalBoundary::new_test();
         let initial_budget = boundary.total_budget();
@@ -304,7 +303,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires Lean IO boundary operations"]
     fn test_transfer_op_conserves() {
         let mut boundary = ToroidalBoundary::new_test();
         let initial_budget = boundary.total_budget();
@@ -317,7 +315,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires Lean IO boundary operations"]
     fn test_balanced_set_op_conserves() {
         let mut boundary = ToroidalBoundary::new_test();
         let initial_budget = boundary.total_budget();
@@ -336,7 +333,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires Lean IO boundary operations"]
     fn test_balanced_mirror_op_conserves() {
         let mut boundary = ToroidalBoundary::new_test();
         let initial_budget = boundary.total_budget();
@@ -350,7 +346,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires Lean IO boundary operations"]
     fn test_multiple_operations_conserve() {
         let mut boundary = ToroidalBoundary::new_test();
         let initial_budget = boundary.total_budget();

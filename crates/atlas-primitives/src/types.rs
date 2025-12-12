@@ -115,6 +115,23 @@ impl Res96 {
         self.0
     }
 
+    /// Get signed budget in range [-48, 47]
+    ///
+    /// Maps Res96 value to signed budget:
+    /// - [0, 47] → [0, 47] (positive budgets)
+    /// - [48, 95] → [-48, -1] (negative budgets)
+    #[must_use]
+    pub fn signed_budget(self) -> i8 {
+        if self.0 < 48 {
+            self.0 as i8
+        } else {
+            // [48, 95] → [-48, -1]
+            // value 48 → budget -48
+            // value 95 → budget -1
+            (self.0 as i8).wrapping_sub(96)
+        }
+    }
+
     /// Zero resonance
     pub const ZERO: Self = Res96(0);
 }

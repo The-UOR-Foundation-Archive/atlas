@@ -195,20 +195,9 @@ pub struct Constants {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Once;
-
-    static INIT: Once = Once::new();
-
-    /// Ensure Lean runtime is initialized before tests
-    fn ensure_lean_initialized() {
-        INIT.call_once(|| {
-            atlas_lean_ffi::init::initialize();
-        });
-    }
 
     #[test]
     fn test_cosmos_creation() {
-        ensure_lean_initialized();
         let cosmos = Cosmos::new();
         let (t, o) = cosmos.axioms();
         assert_eq!(t, 3);
@@ -217,7 +206,6 @@ mod tests {
 
     #[test]
     fn test_constants() {
-        ensure_lean_initialized();
         let cosmos = Cosmos::new();
         let c = cosmos.constants();
         assert_eq!(c.central_charge, 24);

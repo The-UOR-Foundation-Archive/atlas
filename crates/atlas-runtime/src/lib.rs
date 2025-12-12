@@ -456,7 +456,6 @@ mod tests {
     use super::*;
 
     #[test]
-    #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_mutation_set() {
         let mut boundary = ToroidalBoundary::new_test();
         let cell = CellCoord::from_index(100);
@@ -470,7 +469,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_mutation_add() {
         let mut boundary = ToroidalBoundary::new_test();
         let cell = CellCoord::from_index(100);
@@ -485,7 +483,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_mutation_mirror() {
         let mut boundary = ToroidalBoundary::new_test();
         let cell = CellCoord::from_index(100);
@@ -500,7 +497,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_mutation_fma() {
         let mut boundary = ToroidalBoundary::new_test();
         let a = CellCoord::from_index(0);
@@ -517,7 +513,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_encode_decode_u8() {
         let mut boundary = ToroidalBoundary::new_test();
 
@@ -532,7 +527,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_encode_decode_u32() {
         let mut boundary = ToroidalBoundary::new_test();
 
@@ -544,7 +538,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_encode_decode_i32() {
         let mut boundary = ToroidalBoundary::new_test();
 
@@ -567,7 +560,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_mutation_sub_from() {
         let mut boundary = ToroidalBoundary::new_test();
         let source = CellCoord::from_index(0);
@@ -587,7 +579,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_mutation_xor() {
         let mut boundary = ToroidalBoundary::new_test();
         let source = CellCoord::from_index(0);
@@ -608,7 +599,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires Lean IO boundary state initialization"]
     fn test_mutation_carry_from() {
         let mut boundary = ToroidalBoundary::new_test();
         let source = CellCoord::from_index(0);
