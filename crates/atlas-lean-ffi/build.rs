@@ -132,8 +132,10 @@ fn build_lean_ffi() {
 
 fn run_lake_build(lean_dir: &PathBuf) {
     // Check Lean4 installation
+    // Run from lean_dir so elan can find lean-toolchain file
     let lean_version = Command::new("lean")
         .arg("--version")
+        .current_dir(lean_dir)
         .output()
         .expect("Failed to execute 'lean --version'. Is Lean4 installed? If you have pre-generated C files, this error may indicate Lean source changes require regeneration.");
 
@@ -167,8 +169,17 @@ fn run_lake_build(lean_dir: &PathBuf) {
 
 fn compile_lean_c_files(lean_ir_path: &PathBuf) {
     // Get Lean runtime paths
+    // Set working directory to lean/ so elan can find lean-toolchain file
+    let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
+    let workspace_root = manifest_dir
+        .parent()
+        .and_then(|p| p.parent())
+        .expect("Failed to find workspace root");
+    let lean_dir = workspace_root.join("lean");
+
     let lean_lib = Command::new("lean")
         .arg("--print-libdir")
+        .current_dir(&lean_dir)
         .output()
         .expect("Failed to get Lean lib directory. Lean4 installation required for linking.");
 

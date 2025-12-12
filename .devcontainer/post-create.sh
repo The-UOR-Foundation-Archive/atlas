@@ -25,7 +25,12 @@ cargo check --workspace
 echo ""
 echo "🔷 Setting up Lean4..."
 cd lean
+# Ensure Lean toolchain is installed (reads lean-toolchain file)
+echo "  Installing Lean toolchain..."
+elan show > /dev/null 2>&1 || echo "  Toolchain already installed"
+echo "  Running lake update..."
 lake update
+echo "  Building Lean project..."
 lake build
 cd ..
 

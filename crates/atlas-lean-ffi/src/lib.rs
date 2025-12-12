@@ -233,13 +233,11 @@ mod basic_tests {
     #[test]
     fn test_crate_compiles() {
         // This test just verifies the crate compiles without lean-ffi
-        assert!(true);
     }
 
     #[test]
     #[cfg(feature = "lean-ffi")]
     fn test_lean_ffi_feature_enabled() {
         // This test only runs when lean-ffi is enabled
-        assert!(true);
     }
 }

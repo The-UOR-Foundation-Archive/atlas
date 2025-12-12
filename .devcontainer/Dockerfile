@@ -52,7 +52,8 @@ USER vscode
 RUN curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf \
     | sh -s -- -y --default-toolchain none \
     && echo 'export PATH="$HOME/.elan/bin:$PATH"' >> /home/vscode/.zshrc \
-    && echo 'export PATH="$HOME/.elan/bin:$PATH"' >> /home/vscode/.bashrc
+    && echo 'export PATH="$HOME/.elan/bin:$PATH"' >> /home/vscode/.bashrc \
+    && echo 'if command -v lean &> /dev/null; then LEAN_LIB_DIR=$(cd /workspace/lean 2>/dev/null && lean --print-libdir 2>/dev/null || echo ""); [ -n "$LEAN_LIB_DIR" ] && export LD_LIBRARY_PATH="$LEAN_LIB_DIR:$LD_LIBRARY_PATH"; fi' >> /home/vscode/.bashrc
 
 ADD .devcontainer/dev/.zshrc /home/vscode/.zshrc
 ADD .devcontainer/dev/.gitconfig /home/vscode/.gitconfig
