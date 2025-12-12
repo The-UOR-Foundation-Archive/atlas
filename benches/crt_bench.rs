@@ -216,15 +216,15 @@ fn benchmark_fusion_maps(c: &mut Criterion) {
     for size in sizes {
         group.throughput(Throughput::Elements(size as u64));
 
-        // Create test data as Res96 values
-        let data: Vec<Res96> = (0..size).map(|i| Res96::new(i as u64 % 96)).collect();
+        // Create test data as class values (0..95)
+        let classes: Vec<u8> = (0..size).map(|i| (i % 96) as u8).collect();
 
         // Sigmoid map lookup
         group.bench_function(BenchmarkId::new("sigmoid", size), |bench| {
             bench.iter(|| {
-                let v: Vec<Res96> = data
+                let v: Vec<u8> = classes
                     .iter()
-                    .map(|x| apply_class_map(&SIGMOID_MAP, black_box(*x)))
+                    .map(|c| apply_class_map(black_box(*c), &*SIGMOID_MAP))
                     .collect();
                 v[0]
             });
@@ -233,9 +233,9 @@ fn benchmark_fusion_maps(c: &mut Criterion) {
         // Tanh map lookup
         group.bench_function(BenchmarkId::new("tanh", size), |bench| {
             bench.iter(|| {
-                let v: Vec<Res96> = data
+                let v: Vec<u8> = classes
                     .iter()
-                    .map(|x| apply_class_map(&TANH_MAP, black_box(*x)))
+                    .map(|c| apply_class_map(black_box(*c), &*TANH_MAP))
                     .collect();
                 v[0]
             });
@@ -244,9 +244,9 @@ fn benchmark_fusion_maps(c: &mut Criterion) {
         // ReLU map lookup
         group.bench_function(BenchmarkId::new("relu", size), |bench| {
             bench.iter(|| {
-                let v: Vec<Res96> = data
+                let v: Vec<u8> = classes
                     .iter()
-                    .map(|x| apply_class_map(&RELU_MAP, black_box(*x)))
+                    .map(|c| apply_class_map(black_box(*c), &*RELU_MAP))
                     .collect();
                 v[0]
             });
@@ -255,9 +255,9 @@ fn benchmark_fusion_maps(c: &mut Criterion) {
         // GELU map lookup
         group.bench_function(BenchmarkId::new("gelu", size), |bench| {
             bench.iter(|| {
-                let v: Vec<Res96> = data
+                let v: Vec<u8> = classes
                     .iter()
-                    .map(|x| apply_class_map(&GELU_MAP, black_box(*x)))
+                    .map(|c| apply_class_map(black_box(*c), &*GELU_MAP))
                     .collect();
                 v[0]
             });
@@ -273,19 +273,19 @@ fn benchmark_fusion_composition(c: &mut Criterion) {
 
     // Compose two maps
     group.bench_function("compose_two", |bench| {
-        bench.iter(|| compose_class_maps(black_box(&SIGMOID_MAP), black_box(&TANH_MAP)));
+        bench.iter(|| compose_class_maps(black_box(&*SIGMOID_MAP), black_box(&*TANH_MAP)));
     });
 
     // Compose and apply
-    let composed = compose_class_maps(&SIGMOID_MAP, &TANH_MAP);
-    let data: Vec<Res96> = (0..10_000).map(|i| Res96::new(i as u64 % 96)).collect();
+    let composed = compose_class_maps(&*SIGMOID_MAP, &*TANH_MAP);
+    let classes: Vec<u8> = (0..10_000).map(|i| (i % 96) as u8).collect();
 
     group.throughput(Throughput::Elements(10_000));
     group.bench_function("apply_composed", |bench| {
         bench.iter(|| {
-            let v: Vec<Res96> = data
+            let v: Vec<u8> = classes
                 .iter()
-                .map(|x| apply_class_map(black_box(&composed), black_box(*x)))
+                .map(|c| apply_class_map(black_box(*c), &composed))
                 .collect();
             v[0]
         });
@@ -372,7 +372,7 @@ fn benchmark_toroidal_boundary(c: &mut Criterion) {
     group.throughput(Throughput::Elements(iterations as u64));
 
     group.bench_function("get", |bench| {
-        let boundary = ToroidalBoundary::new_test();
+        let boundary = ToroidalBoundary::new_zero();
         let cells: Vec<Cell> = (0..iterations).map(|i| Cell::from_index(i % 12288)).collect();
 
         bench.iter(|| {
@@ -382,7 +382,7 @@ fn benchmark_toroidal_boundary(c: &mut Criterion) {
     });
 
     group.bench_function("set", |bench| {
-        let mut boundary = ToroidalBoundary::new_test();
+        let mut boundary = ToroidalBoundary::new_zero();
         let cells: Vec<Cell> = (0..iterations).map(|i| Cell::from_index(i % 12288)).collect();
         let values: Vec<Res96> = (0..iterations).map(|i| Res96::new(i as u64 % 96)).collect();
 
@@ -395,7 +395,7 @@ fn benchmark_toroidal_boundary(c: &mut Criterion) {
 
     // Total budget computation
     group.bench_function("total_budget", |bench| {
-        let boundary = ToroidalBoundary::new_test();
+        let boundary = ToroidalBoundary::new_zero();
 
         bench.iter(|| boundary.total_budget())
     });
@@ -453,6 +453,104 @@ fn benchmark_memory_efficiency(c: &mut Criterion) {
     group.finish();
 }
 
+// ============================================================================
+// Large-Scale Matrix Multiplication Benchmarks
+// ============================================================================
+
+/// Scalar CRT matrix multiplication: C[i,j] += A[i,k] * B[k,j]
+/// Uses CRT arithmetic for mod-96 operations
+fn crt_matmul_scalar(c: &mut [ResCRT], a: &[ResCRT], b: &[ResCRT], m: usize, k: usize, n: usize) {
+    // Zero output
+    c.iter_mut().for_each(|x| *x = ResCRT::ZERO);
+
+    // Standard matmul with CRT arithmetic
+    for i in 0..m {
+        for kk in 0..k {
+            let a_ik = a[i * k + kk];
+            for j in 0..n {
+                let b_kj = b[kk * n + j];
+                let c_ij = c[i * n + j];
+                // CRT FMA: c += a * b
+                c[i * n + j] = c_ij.add(a_ik.mul(b_kj));
+            }
+        }
+    }
+}
+
+/// Benchmark large-scale matrix multiplication
+/// Tests from 1M to 1B operations (element multiplications)
+fn benchmark_matmul_large(c: &mut Criterion) {
+    let mut group = c.benchmark_group("matmul_large");
+    group.sample_size(10);
+    group.measurement_time(std::time::Duration::from_secs(30));
+
+    // Matrix sizes: M×K×N = total FMA operations
+    // 100×100×100 = 1M ops
+    // 316×316×316 ≈ 31.5M ops
+    // 464×464×464 ≈ 100M ops
+    // 1000×1000×1000 = 1B ops (1 billion)
+    let test_cases = [
+        (100, 100, 100, "1M"),
+        (316, 316, 316, "31.5M"),
+        (464, 464, 464, "100M"),
+        (681, 681, 681, "316M"),
+        (1000, 1000, 1000, "1B"),
+    ];
+
+    for (m, k, n, label) in test_cases {
+        let ops = (m as u64) * (k as u64) * (n as u64);
+        group.throughput(Throughput::Elements(ops));
+
+        // Create test matrices
+        let a: Vec<ResCRT> = (0..m * k)
+            .map(|i| ResCRT::from_val(((i * 13 + 17) % 96) as u32))
+            .collect();
+        let b: Vec<ResCRT> = (0..k * n)
+            .map(|i| ResCRT::from_val(((i * 37 + 23) % 96) as u32))
+            .collect();
+
+        group.bench_function(BenchmarkId::new("crt_scalar", label), |bench| {
+            let mut c_out = vec![ResCRT::ZERO; m * n];
+
+            bench.iter(|| {
+                crt_matmul_scalar(
+                    black_box(&mut c_out),
+                    black_box(&a),
+                    black_box(&b),
+                    m,
+                    k,
+                    n,
+                );
+                c_out[0]
+            });
+        });
+    }
+
+    group.finish();
+
+    // Print summary
+    println!("\n╔════════════════════════════════════════════════════════════════╗");
+    println!("║           BILLION-ELEMENT MATRIX MULTIPLICATION                ║");
+    println!("╠════════════════════════════════════════════════════════════════╣");
+    println!("║                                                                ║");
+    println!("║  This benchmark tests CRT-native matrix multiplication:        ║");
+    println!("║  ┌────────────────────────────────────────────────────────┐    ║");
+    println!("║  │ 1000×1000×1000 = 1,000,000,000 FMA operations         │    ║");
+    println!("║  │ Each FMA: c[i,j] += a[i,k] * b[k,j] in ZMod<96>       │    ║");
+    println!("║  │ CRT decomposition: ZMod<96> ≅ ZMod<32> × ZMod<3>      │    ║");
+    println!("║  └────────────────────────────────────────────────────────┘    ║");
+    println!("║                                                                ║");
+    println!("║  Memory footprint:                                             ║");
+    println!("║  ┌────────────────────────────────────────────────────────┐    ║");
+    println!("║  │ A matrix: 1000×1000 × 2 bytes = 2 MB                  │    ║");
+    println!("║  │ B matrix: 1000×1000 × 2 bytes = 2 MB                  │    ║");
+    println!("║  │ C matrix: 1000×1000 × 2 bytes = 2 MB                  │    ║");
+    println!("║  │ Total: 6 MB (fits in L3 cache)                        │    ║");
+    println!("║  └────────────────────────────────────────────────────────┘    ║");
+    println!("║                                                                ║");
+    println!("╚════════════════════════════════════════════════════════════════╝\n");
+}
+
 criterion_group!(
     benches,
     benchmark_crt_creation,
@@ -465,5 +563,6 @@ criterion_group!(
     benchmark_io_conversion,
     benchmark_toroidal_boundary,
     benchmark_memory_efficiency,
+    benchmark_matmul_large,
 );
 criterion_main!(benches);
