@@ -7,6 +7,29 @@ fn main() {
     println!("cargo:rerun-if-changed=../../lean/");
     println!("cargo:rerun-if-changed=build.rs");
 
+    // Skip Lean build for WASM and other unsupported targets
+    let target = env::var("TARGET").unwrap_or_default();
+    if target.contains("wasm") || target.contains("emscripten") {
+        println!(
+            "cargo:warning=Skipping Lean4 build for unsupported target: {}",
+            target
+        );
+        return;
+    }
+
+    // Check if lean-ffi feature is enabled via environment variable
+    // Cargo sets CARGO_FEATURE_<name> for each enabled feature (uppercase with underscores)
+    let lean_ffi_enabled = env::var("CARGO_FEATURE_LEAN_FFI").is_ok();
+
+    if lean_ffi_enabled {
+        build_lean_ffi();
+    } else {
+        println!("cargo:warning=Building without Lean4 FFI (lean-ffi feature not enabled)");
+        println!("cargo:warning=Stub implementations will be used instead");
+    }
+}
+
+fn build_lean_ffi() {
     // Step 1: Check Lean4 installation
     let lean_version = Command::new("lean")
         .arg("--version")

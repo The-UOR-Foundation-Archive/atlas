@@ -1,5 +1,7 @@
-[build]
-# Set runtime library path for Lean4 shared libraries
+# Runtime library path for Lean4 shared libraries (native targets only)
+# Do NOT apply to wasm32 targets as they don't support rpath
+
+[target.'cfg(not(target_arch = "wasm32"))']
 rustflags = [
     "-C", "link-arg=-Wl,-rpath,/home/vscode/.elan/toolchains/leanprover--lean4---v4.25.2/lib/lean",
 ]

@@ -31,7 +31,7 @@
 
 use atlas_runtime::atlas_core::crt::ResCRT;
 use atlas_runtime::atlas_core::generated::RESONANCE_COUNT;
-use atlas_runtime::backend::ComputeBackend;
+use hologram_backend::ComputeBackend;
 use std::time::Instant;
 
 /// Matrix size: 31,623 × 31,623 ≈ 1B elements
@@ -206,14 +206,14 @@ fn main() {
     println!("  RESONANCE_COUNT: {}", RESONANCE_COUNT);
 
     // Detect and select backend
+    use hologram_backend_cpu::scalar::ScalarBackend;
     #[cfg(target_arch = "x86_64")]
-    use atlas_runtime::InlineAvx2Backend;
-    use atlas_runtime::ScalarBackend;
+    use hologram_backend_cpu::x86::avx2::Avx2Backend;
 
     #[cfg(target_arch = "x86_64")]
     let (backend_name, simd_width) = if std::is_x86_feature_detected!("avx2") {
-        println!("  Backend:         InlineAvx2Backend (AVX2)");
-        ("InlineAvx2Backend", "16 elements (AVX2)")
+        println!("  Backend:         Avx2Backend (AVX2)");
+        ("Avx2Backend", "16 elements (AVX2)")
     } else {
         println!("  Backend:         ScalarBackend (no SIMD)");
         ("ScalarBackend", "1 element (scalar)")
@@ -268,7 +268,7 @@ fn main() {
     #[cfg(target_arch = "x86_64")]
     {
         if std::is_x86_feature_detected!("avx2") {
-            let backend = InlineAvx2Backend;
+            let backend = Avx2Backend;
             matmul(&backend, &mut c, &a, &b);
         } else {
             let backend = ScalarBackend;

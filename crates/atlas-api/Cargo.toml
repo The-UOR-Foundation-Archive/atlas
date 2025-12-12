@@ -19,10 +19,11 @@ utoipa = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 
 [dev-dependencies]
-atlas-lean-ffi = { workspace = true }
+# atlas-lean-ffi removed - only needed when lean-ffi feature is enabled
 
 [features]
-default = ["parallel", "mmap"]
+default = ["parallel", "mmap"]  # No Lean4 by default - opt-in with lean-ffi
 parallel = ["atlas-runtime/parallel"]
 mmap = ["atlas-runtime/mmap"]
+lean-ffi = ["atlas-primitives/lean-ffi"]
 openapi = ["utoipa", "serde_json"]  # Enable OpenAPI documentation generation

@@ -1,12 +1,11 @@
 //! Custom Backend Example
 //!
-//! This example demonstrates how to implement a custom `ComputeBackend` for atlas-runtime.
+//! This example demonstrates how to implement a custom `ComputeBackend` trait.
 //! We'll create a "DebugBackend" that logs all operations for educational purposes.
 
 use atlas_runtime::atlas_core::crt::ResCRT;
 use atlas_runtime::atlas_core::crt_packed::ResCRTPacked;
-use atlas_runtime::backend::ComputeBackend;
-use atlas_runtime::Executor;
+use hologram_backend::ComputeBackend;
 
 /// A debug backend that logs all operations.
 ///
@@ -89,12 +88,7 @@ impl ComputeBackend for DebugBackend {
     }
 
     #[inline]
-    fn fma_scalar_packed(
-        &self,
-        target: &mut [ResCRTPacked],
-        a: &[ResCRTPacked],
-        k: ResCRTPacked,
-    ) {
+    fn fma_scalar_packed(&self, target: &mut [ResCRTPacked], a: &[ResCRTPacked], k: ResCRTPacked) {
         if self.verbose {
             println!(
                 "[DebugBackend] fma_scalar_packed: {} elements, k={}",
@@ -115,10 +109,7 @@ impl ComputeBackend for DebugBackend {
     #[inline]
     fn add_packed_batch(&self, target: &mut [ResCRTPacked], a: &[ResCRTPacked]) {
         if self.verbose {
-            println!(
-                "[DebugBackend] add_packed_batch: {} elements",
-                target.len()
-            );
+            println!("[DebugBackend] add_packed_batch: {} elements", target.len());
         }
 
         for (t, &a_val) in target.iter_mut().zip(a.iter()) {
@@ -148,23 +139,33 @@ fn main() {
     let k = ResCRT::from_val(3);
 
     println!("Before FMA:");
-    println!("  target: {:?}", target.iter().map(|x| x.to_val()).collect::<Vec<_>>());
-    println!("  a:      {:?}", a.iter().map(|x| x.to_val()).collect::<Vec<_>>());
+    println!(
+        "  target: {:?}",
+        target.iter().map(|x| x.to_val()).collect::<Vec<_>>()
+    );
+    println!(
+        "  a:      {:?}",
+        a.iter().map(|x| x.to_val()).collect::<Vec<_>>()
+    );
     println!("  k:      {}\n", k.to_val());
 
     backend.fma_scalar_crt_batch(&mut target, &a, k);
 
     println!("\nAfter FMA:");
-    println!("  target: {:?}", target.iter().map(|x| x.to_val()).collect::<Vec<_>>());
+    println!(
+        "  target: {:?}",
+        target.iter().map(|x| x.to_val()).collect::<Vec<_>>()
+    );
     println!("  Expected: [10 + 5*3 = 25, 20 + 6*3 = 38]\n");
 
-    // Example 2: Using DebugBackend with Executor
-    println!("\nExample 2: DebugBackend with Executor");
-    println!("-------------------------------------");
+    // Example 2: Backend Name and Metadata
+    println!("\nExample 2: Backend Name and Metadata");
+    println!("------------------------------------");
 
-    let executor = Executor::with_backend(DebugBackend::new(false)); // verbose = false
-    println!("Created executor with DebugBackend");
-    println!("Backend: {}", executor.backend.name());
+    let backend = DebugBackend::new(false);
+    println!("Backend name: {}", backend.name());
+    println!("CRT lanes: {}", DebugBackend::CRT_LANES);
+    println!("Packed lanes: {}", DebugBackend::PACKED_LANES);
 
     // Example 3: Conservation law verification
     println!("\nExample 3: Conservation Law with DebugBackend");
@@ -202,27 +203,15 @@ fn main() {
 
     let delta = backend.fma_scalar_crt_batch_tracked(&mut target, &a, k);
     println!("Tracked FMA delta: {}", delta);
-    println!(
-        "Expected: {} * {} * {} = {}",
-        2,
-        3,
-        100,
-        2 * 3 * 100
-    );
+    println!("Expected: {} * {} * {} = {}", 2, 3, 100, 2 * 3 * 100);
 
     // Example 5: Packed operations
     println!("\nExample 5: Packed Operations");
     println!("----------------------------");
 
     let backend = DebugBackend::new(true);
-    let mut target_packed = vec![
-        ResCRTPacked::from_val(10),
-        ResCRTPacked::from_val(20),
-    ];
-    let a_packed = vec![
-        ResCRTPacked::from_val(5),
-        ResCRTPacked::from_val(6),
-    ];
+    let mut target_packed = vec![ResCRTPacked::from_val(10), ResCRTPacked::from_val(20)];
+    let a_packed = vec![ResCRTPacked::from_val(5), ResCRTPacked::from_val(6)];
     let k_packed = ResCRTPacked::from_val(3);
 
     println!("Before packed FMA:");

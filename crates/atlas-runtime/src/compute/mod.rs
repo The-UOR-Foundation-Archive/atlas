@@ -32,21 +32,8 @@
 //! ```
 
 pub mod crt;
-pub mod crt_simd;
-pub mod packed_simd;
-pub mod simd;
+// Note: crt_simd, packed_simd, and simd modules have been moved to hologram-backend-cpu
+// They are now part of the backend implementation, not atlas-runtime
 
-// Re-export commonly used functions
+// Re-export commonly used functions from CRT module
 pub use crt::{mod32, mod3_table, mult_via_crt, reconstruct};
-pub use crt_simd::CRT_LANES;
-#[cfg(target_arch = "x86_64")]
-pub use packed_simd::{fma_scalar_packed, PACKED_LANES};
-
-#[cfg(target_arch = "x86_64")]
-pub use crt_simd::{add_crt_batch, fma_scalar_crt_batch};
-
-#[cfg(target_arch = "x86_64")]
-pub use simd::{
-    add_batch, fma_scalar_8, fma_scalar_batch, is_avx2_available, mul_batch, require_avx2,
-    SIMD_LANES,
-};

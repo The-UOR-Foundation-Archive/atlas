@@ -27,26 +27,27 @@ pub mod atlas_core;
 pub mod compute;
 pub mod hierarchy;
 
-// Backend abstraction layer (Phase 20: Multi-architecture support)
-pub mod backend;
-
 // Fusion module for O(1) activation composition
 pub mod fusion;
 
 // CRT-native modules (Phase 12-15)
-pub mod crt_soa;
+// Note: crt_soa, matmul_crt, and matmul_packed depend on ComputeBackend trait
+// which has been moved to hologram-backend. These will be refactored or moved.
+// pub mod crt_soa;
 pub mod io;
-pub mod matmul_crt;
-#[cfg(target_arch = "x86_64")]
-pub mod matmul_packed;
+// pub mod matmul_crt;
+// #[cfg(target_arch = "x86_64")]
+// pub mod matmul_packed;
 
 // Existing modules
 pub mod conserved_mutations;
 pub mod frame;
 pub mod page_store;
 
-pub mod paging_executor;
-pub mod parallel;
+// Note: paging_executor depends on Executor and ComputeBackend which have been moved
+// pub mod paging_executor;
+// Note: parallel module implements methods on Executor which has been moved
+// pub mod parallel;
 pub mod sector;
 pub mod virtual_boundary;
 
@@ -83,29 +84,21 @@ impl ToroidalBoundary {
         let value = Res96::new(orbit.index() as u64);
 
         // Initialize both buffer and Lean4 state
-        let boundary = Self {
-            buffer: vec![value; BOUNDARY_SIZE],
-        };
-
         // Sync to Lean4 would happen here, but causes segfault without proper initialization
         // For now, just use buffer-only mode
-        // boundary.sync_to_lean();
-
-        boundary
+        Self {
+            buffer: vec![value; BOUNDARY_SIZE],
+        }
     }
 
     /// Create a new boundary initialized to zeros
     pub fn new_zero() -> Self {
         // Initialize both buffer and Lean4 state
-        let boundary = Self {
-            buffer: vec![Res96::new(0); BOUNDARY_SIZE],
-        };
-
         // Sync to Lean4 would happen here, but causes segfault without proper initialization
         // For now, just use buffer-only mode
-        // boundary.sync_to_lean();
-
-        boundary
+        Self {
+            buffer: vec![Res96::new(0); BOUNDARY_SIZE],
+        }
     }
 
     /// Create a new boundary for testing (buffer-only, no Lean4 IO)
@@ -192,50 +185,19 @@ impl ToroidalBoundary {
 }
 
 // ===========================================
-// Public API - Backend Trait (v1.0)
+// Public API - Types Only (Backend moved to hologram-backend)
 // ===========================================
 
-// Export backend trait and implementations
-pub use backend::{ComputeBackend, ScalarBackend};
-
-#[cfg(target_arch = "x86_64")]
-pub use backend::InlineAvx2Backend;
-
-// Convenience type aliases for common backend configurations
-pub type DefaultExecutor = Executor<ScalarBackend>;
-
-#[cfg(target_arch = "x86_64")]
-pub type Avx2Executor = Executor<InlineAvx2Backend>;
-
-// ===========================================
-// Legacy Exports (Deprecated - use backend trait)
-// ===========================================
-
-// Phase 17: Clock Synchronization - CRT-native budget tracking
-#[deprecated(since = "1.0.0", note = "Use ComputeBackend trait instead")]
-#[cfg(target_arch = "x86_64")]
-pub use compute::crt_simd::{budget_crt_16, fma_scalar_crt_batch_tracked, total_budget_crt};
-
-#[deprecated(
-    since = "1.0.0",
-    note = "Use ComputeBackend::fma_scalar_crt_batch instead"
-)]
-#[cfg(target_arch = "x86_64")]
-pub use compute::crt_simd::fma_scalar_crt_batch;
-
-#[deprecated(
-    since = "1.0.0",
-    note = "Use ComputeBackend::fma_scalar_packed instead"
-)]
-#[cfg(target_arch = "x86_64")]
-pub use compute::packed_simd::fma_scalar_packed;
+// Backend trait and implementations have been moved to hologram-backend.
+// Use `hologram_backend::ComputeBackend` for execution backends.
 
 // ===========================================
 // Core Exports (Non-backend)
 // ===========================================
 
 pub use conserved_mutations::*;
-pub use crt_soa::fma_soa_batch;
+// Note: crt_soa has been temporarily disabled (depends on moved backend)
+// pub use crt_soa::fma_soa_batch;
 pub use frame::{Frame, FrameSequence, TileConfig};
 pub use io::{crt_to_val, from_crt, to_crt, val_to_crt};
 
@@ -246,7 +208,8 @@ pub use atlas_core::crt_packed::ResCRTPacked;
 pub use page_store::MmapPageStore;
 pub use page_store::{MemoryPageStore, PageError, PageResult, PageStore, PAGE_SIZE_BYTES};
 
-pub use paging_executor::PagingExecutor;
+// Note: PagingExecutor has been temporarily disabled (depends on moved backend)
+// pub use paging_executor::PagingExecutor;
 pub use sector::{SectorAccess, SectorPartition, SectorPattern};
 pub use virtual_boundary::VirtualBoundary;
 
@@ -407,192 +370,9 @@ pub struct CompiledOp {
     pub outputs: Vec<(String, CellRange)>,
 }
 
-/// Executor for compiled operations
-///
-/// Generic over `ComputeBackend` for platform-agnostic compute operations.
-/// Use `Executor::with_backend(backend)` to create with a specific backend.
-///
-/// # Examples
-///
-/// ```ignore
-/// use atlas_runtime::{Executor, backend::ScalarBackend};
-///
-/// // Create with scalar backend (portable, slow)
-/// let executor = Executor::with_backend(ScalarBackend);
-///
-/// // Create with auto-detected backend (fast)
-/// #[cfg(target_arch = "x86_64")]
-/// use atlas_runtime::backend::InlineAvx2Backend;
-/// #[cfg(target_arch = "x86_64")]
-/// let executor = Executor::with_backend(InlineAvx2Backend);
-/// ```
-pub struct Executor<B: backend::ComputeBackend = backend::ScalarBackend> {
-    /// The toroidal boundary state
-    pub boundary: ToroidalBoundary,
-    /// Compute backend for SIMD operations
-    pub backend: B,
-    /// Whether to verify conservation after each operation
-    pub verify_conservation: bool,
-    /// Whether to automatically compensate for budget changes
-    pub auto_compensate: bool,
-    /// Next compensator cell index to use
-    compensator_index: u32,
-}
-
-// Default backend implementation for convenience
-impl Executor<backend::ScalarBackend> {
-    /// Create a new executor with default ScalarBackend
-    ///
-    /// This is a convenience method that uses the portable ScalarBackend.
-    /// For better performance, use `Executor::with_backend(backend)` with
-    /// a platform-specific backend like `InlineAvx2Backend`.
-    pub fn new() -> Self {
-        Self::with_backend(backend::ScalarBackend)
-    }
-
-    /// Create a new executor for testing with default ScalarBackend
-    ///
-    /// This is a test-only convenience method that uses buffer-only boundary
-    /// without Lean4 IO state initialization.
-    #[cfg(test)]
-    pub fn new_test_default() -> Self {
-        Self::new_test(backend::ScalarBackend)
-    }
-}
-
-impl<B: backend::ComputeBackend> Executor<B> {
-    /// Create a new executor with the given backend
-    pub fn with_backend(backend: B) -> Self {
-        let mut boundary = ToroidalBoundary::new_atlas();
-        // Reset compensators to budget 0 for predictable compensation
-        boundary.reset_compensators();
-
-        Self {
-            boundary,
-            backend,
-            verify_conservation: true,
-            auto_compensate: true,
-            compensator_index: 0,
-        }
-    }
-
-    /// Create a new executor with auto-compensation enabled
-    pub fn new_conserving(backend: B) -> Self {
-        Self::with_backend(backend)
-    }
-
-    /// Create a new executor for testing (buffer-only, no Lean4 IO)
-    ///
-    /// This constructor is for tests that don't need Lean4 IO boundary state.
-    /// It uses a buffer-only boundary without calling Lean4 FFI functions.
-    #[cfg(test)]
-    pub fn new_test(backend: B) -> Self {
-        let boundary = ToroidalBoundary::new_test();
-        Self {
-            boundary,
-            backend,
-            verify_conservation: false, // Disable for tests to avoid Lean4 calls
-            auto_compensate: false,
-            compensator_index: 0,
-        }
-    }
-
-    /// Execute a compiled operation
-    ///
-    /// If `auto_compensate` is true, any budget changes from mutations are
-    /// automatically absorbed by the compensator region, ensuring conservation.
-    pub fn execute(&mut self, op: &CompiledOp) -> Result<(), ExecutionError> {
-        let initial_budget = self.boundary.total_budget();
-
-        // Apply all mutations
-        for mutation in &op.mutations {
-            mutation.apply(&mut self.boundary);
-        }
-
-        // Auto-compensate if enabled
-        if self.auto_compensate {
-            let current_budget = self.boundary.total_budget();
-            let delta = current_budget - initial_budget;
-
-            if delta != 0 {
-                self.compensate(delta)?;
-            }
-        }
-
-        // Verify conservation if enabled
-        if self.verify_conservation {
-            let final_budget = self.boundary.total_budget();
-            if initial_budget != final_budget {
-                return Err(ExecutionError::ConservationViolation {
-                    initial: initial_budget,
-                    final_budget,
-                });
-            }
-        }
-
-        Ok(())
-    }
-
-    /// Compensate for a budget delta by distributing across compensator cells
-    ///
-    /// The delta is distributed across multiple compensator cells as needed,
-    /// since each cell can only hold budget in [-47, 47].
-    fn compensate(&mut self, delta: i64) -> Result<(), ExecutionError> {
-        let mut remaining = -delta; // We need to add -delta to compensators
-
-        while remaining != 0 {
-            // Get current compensator
-            let comp_idx = COMPENSATOR_START + self.compensator_index as usize;
-            let comp_coord = CellCoord::from_index(comp_idx);
-            let current = self.boundary.get(comp_coord);
-            let current_budget = current.budget() as i64;
-
-            // Calculate how much this cell can absorb
-            let room_up = 47 - current_budget; // Can increase by this much
-            let room_down = current_budget + 47; // Can decrease by this much (to -47)
-
-            let change = if remaining > 0 {
-                remaining.min(room_up)
-            } else {
-                remaining.max(-room_down)
-            };
-
-            // Apply change
-            let new_budget = (current_budget + change).clamp(-47, 47) as i8;
-            self.boundary
-                .set(comp_coord, Res96::from_signed_budget(new_budget));
-
-            remaining -= change;
-
-            // Move to next compensator
-            self.compensator_index = (self.compensator_index + 1) % COMPENSATOR_COUNT;
-
-            // Safety check: if we've cycled through all compensators and still have remaining,
-            // the delta is too large to compensate
-            if remaining != 0 && self.compensator_index == 0 {
-                // Check if we've made any progress
-                let new_remaining = remaining.abs();
-                if new_remaining > 0 {
-                    return Err(ExecutionError::CompensationOverflow { remaining });
-                }
-            }
-        }
-
-        Ok(())
-    }
-
-    /// Reset the compensator region to all budget-0 values
-    pub fn reset_compensators(&mut self) {
-        self.boundary.reset_compensators();
-        self.compensator_index = 0;
-    }
-}
-
-impl Default for Executor {
-    fn default() -> Self {
-        Self::new()
-    }
-}
+// Note: Executor has been removed from atlas-runtime.
+// The Executor depends on ComputeBackend trait which has been moved to hologram-backend.
+// For execution with backends, integrate atlas-runtime with hologram-backend in your application.
 
 /// Execution errors
 #[derive(Clone, Debug)]
@@ -779,29 +559,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requires Lean IO boundary state initialization"]
+    #[ignore = "Executor moved to hologram-backend integration layer"]
     fn test_executor_conservation() {
-        let mut executor = Executor::new_test_default();
-        executor.verify_conservation = true;
-
-        // Create an operation that preserves conservation (mirror is involution)
-        let op = CompiledOp {
-            name: "mirror_op".to_string(),
-            mutations: vec![
-                BoundaryMutation::Mirror {
-                    cell: CellCoord::from_index(0),
-                },
-                BoundaryMutation::Mirror {
-                    cell: CellCoord::from_index(0),
-                },
-            ],
-            inputs: vec![],
-            outputs: vec![],
-        };
-
-        // Should succeed (mirror applied twice returns to original)
-        let result = executor.execute(&op);
-        assert!(result.is_ok());
+        // This test has been disabled because Executor depends on ComputeBackend
+        // which has been moved to hologram-backend.
+        // For executor tests, see hologram-backend integration tests.
     }
 
     #[test]

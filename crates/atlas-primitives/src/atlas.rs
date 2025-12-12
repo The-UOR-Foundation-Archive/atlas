@@ -6,6 +6,7 @@
 //!
 //! All operations delegate to Lean4 for formal verification.
 
+#[cfg(feature = "lean-ffi")]
 use atlas_lean_ffi::{io, raw};
 use serde::{Deserialize, Serialize};
 
@@ -58,6 +59,7 @@ impl AtlasObj {
 /// # Safety
 ///
 /// This function ensures the Lean runtime is initialized before calling into FFI.
+#[cfg(feature = "lean-ffi")]
 #[must_use]
 pub fn compute_orbit() -> AtlasObj {
     ensure_lean_initialized();
@@ -65,7 +67,17 @@ pub fn compute_orbit() -> AtlasObj {
     AtlasObj::new(idx as usize).expect("Lean4 returned invalid orbit index")
 }
 
+/// Compute orbit from program state (compile-time constant when lean-ffi is disabled)
+///
+/// Default program state always returns orbit 0 (as proven in Lean4).
+#[cfg(not(feature = "lean-ffi"))]
+#[must_use]
+pub const fn compute_orbit() -> AtlasObj {
+    AtlasObj { idx: 0 }
+}
+
 /// Ensure Lean runtime is initialized before calling FFI functions
+#[cfg(feature = "lean-ffi")]
 fn ensure_lean_initialized() {
     use std::sync::Once;
     static INIT: Once = Once::new();
@@ -87,7 +99,6 @@ mod tests {
 
     #[test]
     fn test_compute_orbit() {
-        // compute_orbit() handles Lean initialization internally
         // Default state maps to orbit 0 (proven in Lean4)
         let orbit = compute_orbit();
         assert_eq!(orbit.index(), 0);

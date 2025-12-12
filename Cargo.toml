@@ -4,7 +4,8 @@ members = [
     "crates/atlas-lean-ffi",      # Raw FFI bindings to Lean4
     "crates/atlas-primitives",    # Lean4-backed primitives
     "crates/atlas-runtime",       # SIMD runtime
-    "crates/atlas-api", "crates/atlas-memory",           # High-level API with OpenAPI
+    "crates/atlas-api",
+    "crates/atlas-memory",        # High-level API with OpenAPI
 ]
 
 [package]
@@ -19,10 +20,10 @@ keywords = ["lean4", "verified", "computation", "atlas", "category-theory"]
 categories = ["mathematics", "science"]
 
 [dependencies]
-# Internal crates
-atlas-primitives = { path = "crates/atlas-primitives" }
+# Internal crates (with lean-ffi enabled for main workspace)
+atlas-primitives = { path = "crates/atlas-primitives", features = ["lean-ffi"] }
 atlas-runtime = { path = "crates/atlas-runtime" }
-atlas-api = { path = "crates/atlas-api" }
+atlas-api = { path = "crates/atlas-api", features = ["lean-ffi"] }
 
 [dev-dependencies]
 criterion = { workspace = true }

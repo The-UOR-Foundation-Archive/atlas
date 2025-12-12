@@ -8,9 +8,13 @@ repository.workspace = true
 description = "Lean4-backed primitives for Atlas computational framework"
 
 [dependencies]
-atlas-lean-ffi = { workspace = true }
+atlas-lean-ffi = { workspace = true, optional = true }
 thiserror.workspace = true
 serde = { workspace = true }
+
+[features]
+default = []  # No Lean4 by default - opt-in with lean-ffi feature for backends that need it
+lean-ffi = ["atlas-lean-ffi"]
 
 [lib]
 name = "atlas_primitives"

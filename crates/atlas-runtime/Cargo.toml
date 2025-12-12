@@ -17,7 +17,7 @@ anyhow = { workspace = true }
 
 [dev-dependencies]
 criterion = { workspace = true }
-atlas-lean-ffi = { workspace = true }
+# atlas-lean-ffi removed - only needed when lean-ffi feature is enabled
 
 [features]
 # Parallel enabled by default for tile-level parallelism in matmul (Phase 9).

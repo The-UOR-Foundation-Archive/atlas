@@ -152,7 +152,8 @@ impl VirtualOp for TiledMatmul {
                         let v_addr = Self::matrix_element_addr(a_base, mi + row, ki, self.k);
                         let v_range = crate::types::VirtualRange::new(v_addr, k_size);
                         let p_start = a_pstart + (row * k_size) as u32;
-                        let p_range = CellRange::from_offset_count(p_start as usize, k_size as usize);
+                        let p_range =
+                            CellRange::from_offset_count(p_start as usize, k_size as usize);
                         inputs.push((v_range, p_range));
                     }
 
@@ -162,7 +163,8 @@ impl VirtualOp for TiledMatmul {
                         let v_addr = Self::matrix_element_addr(b_base, ki + row, ni, self.n);
                         let v_range = crate::types::VirtualRange::new(v_addr, n_size);
                         let p_start = b_pstart + (row * n_size) as u32;
-                        let p_range = CellRange::from_offset_count(p_start as usize, n_size as usize);
+                        let p_range =
+                            CellRange::from_offset_count(p_start as usize, n_size as usize);
                         inputs.push((v_range, p_range));
                     }
 
@@ -172,7 +174,8 @@ impl VirtualOp for TiledMatmul {
                         let v_addr = Self::matrix_element_addr(c_base, mi + row, ni, self.n);
                         let v_range = crate::types::VirtualRange::new(v_addr, n_size);
                         let p_start = c_pstart + (row * n_size) as u32;
-                        let p_range = CellRange::from_offset_count(p_start as usize, n_size as usize);
+                        let p_range =
+                            CellRange::from_offset_count(p_start as usize, n_size as usize);
                         inputs.push((v_range, p_range));
                     }
 
@@ -181,7 +184,8 @@ impl VirtualOp for TiledMatmul {
                         let v_addr = Self::matrix_element_addr(c_base, mi + row, ni, self.n);
                         let v_range = crate::types::VirtualRange::new(v_addr, n_size);
                         let p_start = c_pstart + (row * n_size) as u32;
-                        let p_range = CellRange::from_offset_count(p_start as usize, n_size as usize);
+                        let p_range =
+                            CellRange::from_offset_count(p_start as usize, n_size as usize);
                         outputs.push((v_range, p_range));
                     }
 

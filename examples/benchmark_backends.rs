@@ -8,11 +8,12 @@
 use atlas_runtime::atlas_core::crt::ResCRT;
 use atlas_runtime::atlas_core::crt_packed::ResCRTPacked;
 use atlas_runtime::atlas_core::generated::RESONANCE_COUNT;
-use atlas_runtime::backend::{ComputeBackend, ScalarBackend};
+use hologram_backend::ComputeBackend;
+use hologram_backend_cpu::scalar::ScalarBackend;
 use std::time::{Duration, Instant};
 
 #[cfg(target_arch = "x86_64")]
-use atlas_runtime::InlineAvx2Backend;
+use hologram_backend_cpu::x86::avx2::Avx2Backend;
 
 /// Simple timing utility
 fn time_operation<F: FnOnce()>(name: &str, op: F) -> Duration {
@@ -108,14 +109,14 @@ fn main() {
     #[cfg(target_arch = "x86_64")]
     {
         if std::is_x86_feature_detected!("avx2") {
-            println!("  ✓ InlineAvx2Backend (x86_64 AVX2, fast)");
+            println!("  ✓ Avx2Backend (x86_64 AVX2, fast)");
         } else {
-            println!("  ✗ InlineAvx2Backend (AVX2 not available on this CPU)");
+            println!("  ✗ Avx2Backend (AVX2 not available on this CPU)");
         }
     }
 
     #[cfg(not(target_arch = "x86_64"))]
-    println!("  ✗ InlineAvx2Backend (not available on this architecture)");
+    println!("  ✗ Avx2Backend (not available on this architecture)");
 
     println!();
 
@@ -142,8 +143,8 @@ fn main() {
         #[cfg(target_arch = "x86_64")]
         {
             if std::is_x86_feature_detected!("avx2") {
-                println!("\nInlineAvx2Backend:");
-                let avx2 = InlineAvx2Backend;
+                println!("\nAvx2Backend:");
+                let avx2 = Avx2Backend;
                 let avx2_fma = benchmark_fma(&avx2, size, iterations);
                 let avx2_packed = benchmark_packed_fma(&avx2, size, iterations);
                 let avx2_add = benchmark_add(&avx2, size, iterations);
@@ -224,7 +225,7 @@ fn main() {
     #[cfg(target_arch = "x86_64")]
     {
         if std::is_x86_feature_detected!("avx2") {
-            println!("- Use InlineAvx2Backend (or future hologram-backend-cpu) for:");
+            println!("- Use Avx2Backend (hologram-backend-cpu) for:");
             println!("  • Production workloads on x86_64");
             println!("  • Large arrays (> 1,000 elements)");
             println!("  • Performance-critical code");

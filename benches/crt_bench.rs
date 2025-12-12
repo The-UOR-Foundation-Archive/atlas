@@ -20,9 +20,10 @@ use atlas_primitives::Res96;
 use atlas_runtime::atlas_core::crt::ResCRT;
 use atlas_runtime::atlas_core::crt_packed::ResCRTPacked;
 use atlas_runtime::atlas_core::generated::RESONANCE_COUNT as RESONANCE_COUNT_U64;
-use atlas_runtime::backend::{ComputeBackend, ScalarBackend};
 use atlas_runtime::crt_soa::{matmul_soa, CRTMatrixSoA};
 use atlas_runtime::matmul_crt::CRTMatmul;
+use hologram_backend::ComputeBackend;
+use hologram_backend_cpu::scalar::ScalarBackend;
 
 // Packed matrix is only available on x86_64 (for now)
 #[cfg(target_arch = "x86_64")]
@@ -30,7 +31,7 @@ use atlas_runtime::matmul_packed::{matmul_packed, PackedCRTMatrix};
 
 // Platform-specific backends
 #[cfg(target_arch = "x86_64")]
-use atlas_runtime::InlineAvx2Backend;
+use hologram_backend_cpu::x86::avx2::Avx2Backend;
 
 use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
 
@@ -39,7 +40,7 @@ fn select_backend() -> impl ComputeBackend {
     #[cfg(target_arch = "x86_64")]
     {
         if std::is_x86_feature_detected!("avx2") {
-            return InlineAvx2Backend;
+            return Avx2Backend;
         }
     }
     ScalarBackend
@@ -121,7 +122,12 @@ fn benchmark_crt_vs_i32_matmul(c: &mut Criterion) {
                 let backend = select_backend();
 
                 bench.iter(|| {
-                    matmul.execute(&backend, black_box(&mut c_crt), black_box(&a_crt), black_box(&b_crt));
+                    matmul.execute(
+                        &backend,
+                        black_box(&mut c_crt),
+                        black_box(&a_crt),
+                        black_box(&b_crt),
+                    );
                     c_crt[0]
                 });
             },
@@ -258,7 +264,12 @@ fn benchmark_tflops_summary(c: &mut Criterion) {
 
     group.bench_function("512x512_crt", |bench| {
         bench.iter(|| {
-            crt_matmul.execute(&backend, black_box(&mut c_crt), black_box(&a_crt), black_box(&b_crt));
+            crt_matmul.execute(
+                &backend,
+                black_box(&mut c_crt),
+                black_box(&a_crt),
+                black_box(&b_crt),
+            );
             c_crt[0]
         });
     });
@@ -358,7 +369,12 @@ fn benchmark_soa_vs_aos(c: &mut Criterion) {
                 let matmul = CRTMatmul::new(m as u64, k as u64, n as u64);
 
                 bench.iter(|| {
-                    matmul.execute(&backend, black_box(&mut c_aos), black_box(&a_aos), black_box(&b_aos));
+                    matmul.execute(
+                        &backend,
+                        black_box(&mut c_aos),
+                        black_box(&a_aos),
+                        black_box(&b_aos),
+                    );
                     c_aos[0]
                 });
             },
@@ -371,7 +387,12 @@ fn benchmark_soa_vs_aos(c: &mut Criterion) {
                 let mut c_soa = CRTMatrixSoA::zeros(m, n);
 
                 bench.iter(|| {
-                    matmul_soa(&backend, black_box(&mut c_soa), black_box(&a_soa), black_box(&b_soa));
+                    matmul_soa(
+                        &backend,
+                        black_box(&mut c_soa),
+                        black_box(&a_soa),
+                        black_box(&b_soa),
+                    );
                     c_soa.r32[0]
                 });
             },
@@ -476,7 +497,12 @@ fn benchmark_billion_elements(c: &mut Criterion) {
             let matmul = CRTMatmul::new(m as u64, k as u64, n as u64);
 
             bench.iter(|| {
-                matmul.execute(&backend, black_box(&mut c_crt), black_box(&a_crt), black_box(&b_crt));
+                matmul.execute(
+                    &backend,
+                    black_box(&mut c_crt),
+                    black_box(&a_crt),
+                    black_box(&b_crt),
+                );
                 c_crt[0]
             });
         });
@@ -573,7 +599,12 @@ fn benchmark_phase19_packed_matmul(c: &mut Criterion) {
             let matmul = CRTMatmul::new(m as u64, k as u64, n as u64);
 
             bench.iter(|| {
-                matmul.execute(&backend, black_box(&mut c_crt), black_box(&a_crt), black_box(&b_crt));
+                matmul.execute(
+                    &backend,
+                    black_box(&mut c_crt),
+                    black_box(&a_crt),
+                    black_box(&b_crt),
+                );
                 c_crt[0]
             });
         });
@@ -583,7 +614,12 @@ fn benchmark_phase19_packed_matmul(c: &mut Criterion) {
             let mut c_soa = CRTMatrixSoA::zeros(m, n);
 
             bench.iter(|| {
-                matmul_soa(&backend, black_box(&mut c_soa), black_box(&a_soa), black_box(&b_soa));
+                matmul_soa(
+                    &backend,
+                    black_box(&mut c_soa),
+                    black_box(&a_soa),
+                    black_box(&b_soa),
+                );
                 c_soa.r32[0]
             });
         });
