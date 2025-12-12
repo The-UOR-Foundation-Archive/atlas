@@ -89,6 +89,87 @@ pub use atlas_api::*;
 pub use atlas_primitives as primitives;
 pub use atlas_runtime as runtime;
 
+// ============================================================================
+// Core CRT Types (from atlas_runtime::atlas_core)
+// ============================================================================
+
+/// CRT representation for ZMod<96> arithmetic
+pub use atlas_runtime::atlas_core::crt::ResCRT;
+
+/// Packed CRT representation (1-byte) for SIMD operations
+pub use atlas_runtime::atlas_core::crt_packed::ResCRTPacked;
+
+// ============================================================================
+// Constants (from atlas_runtime::atlas_core::generated)
+// ============================================================================
+
+/// Re-export of core constants
+pub mod constants {
+    //! Core constants derived from the two axioms.
+    //!
+    //! These values are computed from Lean4-verified proofs.
+
+    pub use atlas_runtime::atlas_core::generated::{
+        BYTES_PER_PAGE, CELLS_PER_SECTOR, PAGE_COUNT, RESONANCE_COUNT,
+    };
+
+    // Re-export primitives constants
+    pub use atlas_primitives::{
+        BOUNDARY_SIZE, BYTES, CENTRAL_CHARGE, GRIESS_DIM, OCTONION_DIM, PAGES, RESONANCE, TRIALITY,
+    };
+
+    // Additional derived constants
+    pub use atlas_primitives::{BOUNDARY_AUT_ORDER, CONSERVATION_PERIOD, ORBIT_COUNT};
+}
+
+/// Resonance count (96) - commonly used constant
+pub use atlas_runtime::atlas_core::generated::RESONANCE_COUNT;
+
+// ============================================================================
+// Fusion Maps (from atlas_api)
+// ============================================================================
+
+/// Fusion operations for activation functions
+pub mod fusion {
+    //! O(1) fusion maps for ML activation functions.
+    //!
+    //! These maps provide constant-time activation function computation
+    //! by precomputing all 96 possible values.
+
+    pub use atlas_api::{
+        apply_class_map, class_representative, compose_class_maps, extract_class_from_f32,
+        identity_map, CLASS_REPRESENTATIVES, GELU_MAP, RELU_MAP, RESONANCE_CLASSES, SIGMOID_MAP,
+        TANH_MAP,
+    };
+}
+
+// ============================================================================
+// Virtual Address Types (from atlas_runtime::atlas_core)
+// ============================================================================
+
+/// Virtual addressing for extended boundary operations
+pub mod virt {
+    //! Virtual address types for large-scale boundary operations.
+
+    pub use atlas_runtime::atlas_core::r#virtual::{VirtualAddress, VirtualRange};
+}
+
+// ============================================================================
+// Boundary Types (from atlas_runtime::atlas_core)
+// ============================================================================
+
+/// Boundary cell types and ranges
+pub mod boundary {
+    //! Boundary cell types for the 12,288-cell toroidal structure.
+
+    pub use atlas_runtime::atlas_core::boundary::{CellCoord, CellRange};
+    pub use atlas_runtime::ToroidalBoundary;
+}
+
+// ============================================================================
+// Prelude - Everything you need for common operations
+// ============================================================================
+
 /// Prelude module for convenient imports
 ///
 /// Import everything you need with:
@@ -96,8 +177,35 @@ pub use atlas_runtime as runtime;
 /// ```no_run
 /// use atlas::prelude::*;
 /// ```
+///
+/// This imports:
+/// - Core types: `ResCRT`, `ResCRTPacked`, `Res96`, `Cell`, `Page`, `Byte`
+/// - Constants: `RESONANCE_COUNT`, `BOUNDARY_SIZE`, etc.
+/// - Fusion maps: `SIGMOID_MAP`, `TANH_MAP`, `RELU_MAP`, `GELU_MAP`
+/// - API types: `Cosmos`, `CosmosConstants`
 pub mod prelude {
+    // API prelude (Cosmos, CosmosConstants, etc.)
     pub use atlas_api::prelude::*;
+
+    // Core CRT types
+    pub use atlas_runtime::atlas_core::crt::ResCRT;
+    pub use atlas_runtime::atlas_core::crt_packed::ResCRTPacked;
+
+    // Primitive types
+    pub use atlas_primitives::{Byte, Cell, Page, Res96};
+
+    // Essential constants
+    pub use atlas_primitives::{BOUNDARY_SIZE, BYTES, PAGES, RESONANCE};
+    pub use atlas_runtime::atlas_core::generated::RESONANCE_COUNT;
+
+    // Fusion maps for ML operations
+    pub use atlas_api::{
+        apply_class_map, class_representative, compose_class_maps, GELU_MAP, RELU_MAP,
+        SIGMOID_MAP, TANH_MAP,
+    };
+
+    // ToroidalBoundary for testing
+    pub use atlas_runtime::ToroidalBoundary;
 }
 
 #[cfg(test)]
