@@ -1,7 +1,13 @@
-# Runtime library path for Lean4 shared libraries (native targets only)
-# Do NOT apply to wasm32 targets as they don't support rpath
+# Cargo configuration for the Atlas workspace
+#
+# Runtime library path for Lean4 shared libraries
+# This rpath ensures libleanshared.so can be found at runtime
 
 [target.'cfg(not(target_arch = "wasm32"))']
 rustflags = [
-    "-C", "link-arg=-Wl,-rpath,/home/vscode/.elan/toolchains/leanprover--lean4---v4.25.2/lib/lean",
+    "-C", "link-arg=-Wl,-rpath,/home/vscode/.elan/toolchains/leanprover--lean4---v4.13.0/lib/lean",
 ]
+
+# Alternative: Use LD_LIBRARY_PATH for tests
+[env]
+LD_LIBRARY_PATH = "/home/vscode/.elan/toolchains/leanprover--lean4---v4.13.0/lib/lean"

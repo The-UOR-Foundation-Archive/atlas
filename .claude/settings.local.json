@@ -70,7 +70,10 @@
       "Bash(elan show:*)",
       "Bash(source:*)",
       "Bash(echo:*)",
-      "Bash(export LD_LIBRARY_PATH=\"/home/vscode/.elan/toolchains/leanprover--lean4---v4.13.0/lib/lean:$LD_LIBRARY_PATH\":*)"
+      "Bash(export LD_LIBRARY_PATH=\"/home/vscode/.elan/toolchains/leanprover--lean4---v4.13.0/lib/lean:$LD_LIBRARY_PATH\":*)",
+      "Bash(readelf:*)",
+      "Bash(rustc:*)",
+      "Bash(cargo --version:*)"
     ]
   }
 }
