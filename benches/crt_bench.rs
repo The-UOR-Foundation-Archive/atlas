@@ -14,8 +14,8 @@ use atlas_primitives::Res96;
 use atlas_runtime::atlas_core::crt::ResCRT;
 use atlas_runtime::atlas_core::crt_packed::ResCRTPacked;
 use atlas_runtime::fusion::{
-    apply_class_map, class_representative, compose_class_maps, extract_class_from_f32,
-    GELU_MAP, RELU_MAP, SIGMOID_MAP, TANH_MAP,
+    apply_class_map, class_representative, compose_class_maps, extract_class_from_f32, GELU_MAP,
+    RELU_MAP, SIGMOID_MAP, TANH_MAP,
 };
 use atlas_runtime::io::{from_crt, to_crt};
 use atlas_runtime::{Cell, ToroidalBoundary};
@@ -79,8 +79,9 @@ fn benchmark_crt_conversion(c: &mut Criterion) {
         group.throughput(Throughput::Elements(size as u64));
 
         let crt_data: Vec<ResCRT> = (0..size).map(|i| ResCRT::from_val(i as u32 % 96)).collect();
-        let packed_data: Vec<ResCRTPacked> =
-            (0..size).map(|i| ResCRTPacked::from_val(i as u32 % 96)).collect();
+        let packed_data: Vec<ResCRTPacked> = (0..size)
+            .map(|i| ResCRTPacked::from_val(i as u32 % 96))
+            .collect();
 
         // ResCRT to value
         group.bench_function(BenchmarkId::new("ResCRT_to_val", size), |bench| {
@@ -130,7 +131,9 @@ fn benchmark_crt_arithmetic(c: &mut Criterion) {
         group.throughput(Throughput::Elements(size as u64));
 
         let a: Vec<ResCRT> = (0..size).map(|i| ResCRT::from_val(i as u32 % 96)).collect();
-        let b: Vec<ResCRT> = (0..size).map(|i| ResCRT::from_val((i * 7) as u32 % 96)).collect();
+        let b: Vec<ResCRT> = (0..size)
+            .map(|i| ResCRT::from_val((i * 7) as u32 % 96))
+            .collect();
 
         // CRT addition
         group.bench_function(BenchmarkId::new("add", size), |bench| {
@@ -194,7 +197,10 @@ fn benchmark_res96_ops(c: &mut Criterion) {
         // Signed budget
         group.bench_function(BenchmarkId::new("signed_budget", size), |bench| {
             bench.iter(|| {
-                let sum: i32 = data.iter().map(|x| black_box(*x).signed_budget() as i32).sum();
+                let sum: i32 = data
+                    .iter()
+                    .map(|x| black_box(*x).signed_budget() as i32)
+                    .sum();
                 sum
             });
         });
@@ -224,7 +230,7 @@ fn benchmark_fusion_maps(c: &mut Criterion) {
             bench.iter(|| {
                 let v: Vec<u8> = classes
                     .iter()
-                    .map(|c| apply_class_map(black_box(*c), &*SIGMOID_MAP))
+                    .map(|c| apply_class_map(black_box(*c), &SIGMOID_MAP))
                     .collect();
                 v[0]
             });
@@ -235,7 +241,7 @@ fn benchmark_fusion_maps(c: &mut Criterion) {
             bench.iter(|| {
                 let v: Vec<u8> = classes
                     .iter()
-                    .map(|c| apply_class_map(black_box(*c), &*TANH_MAP))
+                    .map(|c| apply_class_map(black_box(*c), &TANH_MAP))
                     .collect();
                 v[0]
             });
@@ -246,7 +252,7 @@ fn benchmark_fusion_maps(c: &mut Criterion) {
             bench.iter(|| {
                 let v: Vec<u8> = classes
                     .iter()
-                    .map(|c| apply_class_map(black_box(*c), &*RELU_MAP))
+                    .map(|c| apply_class_map(black_box(*c), &RELU_MAP))
                     .collect();
                 v[0]
             });
@@ -257,7 +263,7 @@ fn benchmark_fusion_maps(c: &mut Criterion) {
             bench.iter(|| {
                 let v: Vec<u8> = classes
                     .iter()
-                    .map(|c| apply_class_map(black_box(*c), &*GELU_MAP))
+                    .map(|c| apply_class_map(black_box(*c), &GELU_MAP))
                     .collect();
                 v[0]
             });
@@ -273,11 +279,11 @@ fn benchmark_fusion_composition(c: &mut Criterion) {
 
     // Compose two maps
     group.bench_function("compose_two", |bench| {
-        bench.iter(|| compose_class_maps(black_box(&*SIGMOID_MAP), black_box(&*TANH_MAP)));
+        bench.iter(|| compose_class_maps(black_box(&SIGMOID_MAP), black_box(&TANH_MAP)));
     });
 
     // Compose and apply
-    let composed = compose_class_maps(&*SIGMOID_MAP, &*TANH_MAP);
+    let composed = compose_class_maps(&SIGMOID_MAP, &TANH_MAP);
     let classes: Vec<u8> = (0..10_000).map(|i| (i % 96) as u8).collect();
 
     group.throughput(Throughput::Elements(10_000));
@@ -304,7 +310,9 @@ fn benchmark_class_extraction(c: &mut Criterion) {
         group.throughput(Throughput::Elements(size as u64));
 
         // Generate f32 values in reasonable range
-        let floats: Vec<f32> = (0..size).map(|i| (i as f32 / size as f32) * 2.0 - 1.0).collect();
+        let floats: Vec<f32> = (0..size)
+            .map(|i| (i as f32 / size as f32) * 2.0 - 1.0)
+            .collect();
 
         group.bench_function(BenchmarkId::new("extract_class", size), |bench| {
             bench.iter(|| {
@@ -373,17 +381,24 @@ fn benchmark_toroidal_boundary(c: &mut Criterion) {
 
     group.bench_function("get", |bench| {
         let boundary = ToroidalBoundary::new_zero();
-        let cells: Vec<Cell> = (0..iterations).map(|i| Cell::from_index(i % 12288)).collect();
+        let cells: Vec<Cell> = (0..iterations)
+            .map(|i| Cell::from_index(i % 12288))
+            .collect();
 
         bench.iter(|| {
-            let sum: u64 = cells.iter().map(|c| boundary.get(black_box(*c)).value()).sum();
+            let sum: u64 = cells
+                .iter()
+                .map(|c| boundary.get(black_box(*c)).value())
+                .sum();
             sum
         });
     });
 
     group.bench_function("set", |bench| {
         let mut boundary = ToroidalBoundary::new_zero();
-        let cells: Vec<Cell> = (0..iterations).map(|i| Cell::from_index(i % 12288)).collect();
+        let cells: Vec<Cell> = (0..iterations)
+            .map(|i| Cell::from_index(i % 12288))
+            .collect();
         let values: Vec<Res96> = (0..iterations).map(|i| Res96::new(i as u64 % 96)).collect();
 
         bench.iter(|| {
@@ -417,8 +432,9 @@ fn benchmark_memory_efficiency(c: &mut Criterion) {
     let crt_data: Vec<ResCRT> = (0..n).map(|i| ResCRT::from_val(i as u32 % 96)).collect();
 
     // Packed CRT: 1 byte per element
-    let packed_data: Vec<ResCRTPacked> =
-        (0..n).map(|i| ResCRTPacked::from_val(i as u32 % 96)).collect();
+    let packed_data: Vec<ResCRTPacked> = (0..n)
+        .map(|i| ResCRTPacked::from_val(i as u32 % 96))
+        .collect();
 
     // Res96: 8 bytes per element (u64)
     let res96_data: Vec<Res96> = (0..n).map(|i| Res96::new(i as u64 % 96)).collect();
@@ -513,14 +529,7 @@ fn benchmark_matmul_large(c: &mut Criterion) {
             let mut c_out = vec![ResCRT::ZERO; m * n];
 
             bench.iter(|| {
-                crt_matmul_scalar(
-                    black_box(&mut c_out),
-                    black_box(&a),
-                    black_box(&b),
-                    m,
-                    k,
-                    n,
-                );
+                crt_matmul_scalar(black_box(&mut c_out), black_box(&a), black_box(&b), m, k, n);
                 c_out[0]
             });
         });

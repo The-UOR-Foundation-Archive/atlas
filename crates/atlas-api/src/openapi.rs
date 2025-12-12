@@ -74,20 +74,9 @@ impl ApiDoc {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Once;
-
-    static INIT: Once = Once::new();
-
-    /// Ensure Lean runtime is initialized before tests
-    fn ensure_lean_initialized() {
-        INIT.call_once(|| {
-            atlas_lean_ffi::init::initialize();
-        });
-    }
 
     #[test]
     fn test_openapi_generation() {
-        ensure_lean_initialized();
         let json = ApiDoc::json();
         assert!(json.contains("Atlas API"));
         assert!(json.contains("Triality"));

@@ -103,11 +103,10 @@ pub use atlas_runtime::atlas_core::crt_packed::ResCRTPacked;
 // Constants (from atlas_runtime::atlas_core::generated)
 // ============================================================================
 
-/// Re-export of core constants
+/// Re-export of core constants derived from the two axioms.
+///
+/// These values are computed from Lean4-verified proofs.
 pub mod constants {
-    //! Core constants derived from the two axioms.
-    //!
-    //! These values are computed from Lean4-verified proofs.
 
     pub use atlas_runtime::atlas_core::generated::{
         BYTES_PER_PAGE, CELLS_PER_SECTOR, PAGE_COUNT, RESONANCE_COUNT,
@@ -129,12 +128,11 @@ pub use atlas_runtime::atlas_core::generated::RESONANCE_COUNT;
 // Fusion Maps (from atlas_api)
 // ============================================================================
 
-/// Fusion operations for activation functions
+/// O(1) fusion maps for ML activation functions.
+///
+/// These maps provide constant-time activation function computation
+/// by precomputing all 96 possible values.
 pub mod fusion {
-    //! O(1) fusion maps for ML activation functions.
-    //!
-    //! These maps provide constant-time activation function computation
-    //! by precomputing all 96 possible values.
 
     pub use atlas_api::{
         apply_class_map, class_representative, compose_class_maps, extract_class_from_f32,
@@ -147,9 +145,8 @@ pub mod fusion {
 // Virtual Address Types (from atlas_runtime::atlas_core)
 // ============================================================================
 
-/// Virtual addressing for extended boundary operations
+/// Virtual address types for large-scale boundary operations.
 pub mod virt {
-    //! Virtual address types for large-scale boundary operations.
 
     pub use atlas_runtime::atlas_core::r#virtual::{VirtualAddress, VirtualRange};
 }
@@ -158,9 +155,8 @@ pub mod virt {
 // Boundary Types (from atlas_runtime::atlas_core)
 // ============================================================================
 
-/// Boundary cell types and ranges
+/// Boundary cell types for the 12,288-cell toroidal structure.
 pub mod boundary {
-    //! Boundary cell types for the 12,288-cell toroidal structure.
 
     pub use atlas_runtime::atlas_core::boundary::{CellCoord, CellRange};
     pub use atlas_runtime::ToroidalBoundary;
@@ -200,8 +196,8 @@ pub mod prelude {
 
     // Fusion maps for ML operations
     pub use atlas_api::{
-        apply_class_map, class_representative, compose_class_maps, GELU_MAP, RELU_MAP,
-        SIGMOID_MAP, TANH_MAP,
+        apply_class_map, class_representative, compose_class_maps, GELU_MAP, RELU_MAP, SIGMOID_MAP,
+        TANH_MAP,
     };
 
     // ToroidalBoundary for testing
