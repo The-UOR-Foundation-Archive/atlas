@@ -90,14 +90,12 @@ pub use atlas_primitives as primitives;
 pub use atlas_runtime as runtime;
 
 // ============================================================================
-// Core CRT Types (from atlas_runtime::atlas_core)
+// Note: CRT Types Moved to hologram-backend
 // ============================================================================
 
-/// CRT representation for ZMod<96> arithmetic
-pub use atlas_runtime::atlas_core::crt::ResCRT;
-
-/// Packed CRT representation (1-byte) for SIMD operations
-pub use atlas_runtime::atlas_core::crt_packed::ResCRTPacked;
+// ResCRT and ResCRTPacked have been moved to hologram-backend/src/types/
+// These are execution types, not verification types, so they belong in the execution layer.
+// Use `hologram_backend::{ResCRT, ResCRTPacked}` to access them.
 
 // ============================================================================
 // Constants (from atlas_runtime::atlas_core::generated)
@@ -183,9 +181,9 @@ pub mod prelude {
     // API prelude (Cosmos, CosmosConstants, etc.)
     pub use atlas_api::prelude::*;
 
-    // Core CRT types
-    pub use atlas_runtime::atlas_core::crt::ResCRT;
-    pub use atlas_runtime::atlas_core::crt_packed::ResCRTPacked;
+    // Note: CRT types (ResCRT, ResCRTPacked) have been moved to hologram-backend
+    // They are execution types, not part of the verification layer.
+    // Import from `hologram_backend::{ResCRT, ResCRTPacked}` if needed
 
     // Primitive types
     pub use atlas_primitives::{Byte, Cell, Page, Res96};

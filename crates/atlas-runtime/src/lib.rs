@@ -31,13 +31,8 @@ pub mod hierarchy;
 pub mod fusion;
 
 // CRT-native modules (Phase 12-15)
-// Note: crt_soa, matmul_crt, and matmul_packed depend on ComputeBackend trait
-// which has been moved to hologram-backend. These will be refactored or moved.
-// pub mod crt_soa;
-pub mod io;
-// pub mod matmul_crt;
-// #[cfg(target_arch = "x86_64")]
-// pub mod matmul_packed;
+// Note: CRT I/O functions (to_crt, from_crt) have been removed.
+// Use `ResCRT::from_val()` and `ResCRT::to_val()` methods directly from hologram-backend.
 
 // Existing modules
 pub mod conserved_mutations;
@@ -196,14 +191,11 @@ impl ToroidalBoundary {
 // ===========================================
 
 pub use conserved_mutations::*;
-// Note: crt_soa has been temporarily disabled (depends on moved backend)
-// pub use crt_soa::fma_soa_batch;
 pub use frame::{Frame, FrameSequence, TileConfig};
-pub use io::{crt_to_val, from_crt, to_crt, val_to_crt};
 
-// Re-export CRT types for external use
-pub use atlas_core::crt::ResCRT;
-pub use atlas_core::crt_packed::ResCRTPacked;
+// Note: ResCRT types have been moved to hologram-backend/src/types/
+// Use `hologram_backend::{ResCRT, ResCRTPacked}` for CRT types
+// For I/O conversion, use `ResCRT::from_val()` and `ResCRT::to_val()` methods
 #[cfg(feature = "mmap")]
 pub use page_store::MmapPageStore;
 pub use page_store::{MemoryPageStore, PageError, PageResult, PageStore, PAGE_SIZE_BYTES};
