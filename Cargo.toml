@@ -43,9 +43,10 @@ simd = ["atlas-runtime/simd"]
 name = "atlas"
 path = "src/lib.rs"
 
-[[bench]]
-name = "crt_bench"
-harness = false
+# Note: CRT benchmarks have been moved to hologram-backend workspace
+# [[bench]]
+# name = "crt_bench"
+# harness = false
 
 [workspace.package]
 version = "0.1.0"
