@@ -1,0 +1,63 @@
+name: Publish to GitHub Packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  publish:
+    name: Publish Crates
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Publish atlas-primitives
+        run: cargo publish --token ${CARGO_REGISTRY_TOKEN} --package atlas-primitives || true
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish atlas-memory
+        run: cargo publish --token ${CARGO_REGISTRY_TOKEN} --package atlas-memory || true
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish atlas-runtime
+        run: cargo publish --token ${CARGO_REGISTRY_TOKEN} --package atlas-runtime || true
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish atlas-api
+        run: cargo publish --token ${CARGO_REGISTRY_TOKEN} --package atlas-api || true
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish atlas
+        run: cargo publish --token ${CARGO_REGISTRY_TOKEN} --package atlas || true
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish hologram-backend
+        run: cargo publish --token ${CARGO_REGISTRY_TOKEN} --package hologram-backend || true
+        working-directory: hologram-backend
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish hologram-backend-cpu
+        run: cargo publish --token ${CARGO_REGISTRY_TOKEN} --package hologram-backend-cpu || true
+        working-directory: hologram-backend
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
