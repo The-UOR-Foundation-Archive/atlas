@@ -48,10 +48,6 @@ jobs:
       - name: Check atlas workspace
         run: cargo check --workspace --all-features
 
-      - name: Check hologram-backend workspace
-        run: cargo check --workspace --all-features
-        working-directory: hologram-backend
-
   test:
     name: Test Suite
     runs-on: ubuntu-latest
@@ -87,10 +83,6 @@ jobs:
       - name: Run atlas tests
         run: cargo test --workspace --all-features
 
-      - name: Run hologram-backend tests
-        run: cargo test --workspace --all-features
-        working-directory: hologram-backend
-
   fmt:
     name: Rustfmt
     runs-on: ubuntu-latest
@@ -105,10 +97,6 @@ jobs:
 
       - name: Check atlas formatting
         run: cargo fmt --all -- --check
-
-      - name: Check hologram-backend formatting
-        run: cargo fmt --all -- --check
-        working-directory: hologram-backend
 
   clippy:
     name: Clippy
@@ -147,10 +135,6 @@ jobs:
       - name: Run clippy on atlas
         run: cargo clippy --workspace --all-features -- -D warnings
 
-      - name: Run clippy on hologram-backend
-        run: cargo clippy --workspace --all-features -- -D warnings
-        working-directory: hologram-backend
-
   build:
     name: Build Release
     runs-on: ubuntu-latest
@@ -186,10 +170,6 @@ jobs:
       - name: Build atlas workspace
         run: cargo build --workspace --release --all-features
 
-      - name: Build hologram-backend workspace
-        run: cargo build --workspace --release --all-features
-        working-directory: hologram-backend
-
   docs:
     name: Documentation
     runs-on: ubuntu-latest
@@ -224,11 +204,5 @@ jobs:
 
       - name: Build atlas documentation
         run: cargo doc --workspace --all-features --no-deps
-        env:
-          RUSTDOCFLAGS: -D warnings
-
-      - name: Build hologram-backend documentation
-        run: cargo doc --workspace --all-features --no-deps
-        working-directory: hologram-backend
         env:
           RUSTDOCFLAGS: -D warnings

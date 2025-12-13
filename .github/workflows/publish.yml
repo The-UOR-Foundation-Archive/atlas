@@ -60,15 +60,3 @@ jobs:
         run: cargo publish --token ${CARGO_REGISTRY_TOKEN} --package atlas || true
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Publish hologram-backend
-        run: cargo publish --token ${CARGO_REGISTRY_TOKEN} --package hologram-backend || true
-        working-directory: hologram-backend
-        env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Publish hologram-backend-cpu
-        run: cargo publish --token ${CARGO_REGISTRY_TOKEN} --package hologram-backend-cpu || true
-        working-directory: hologram-backend
-        env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
