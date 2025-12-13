@@ -60,7 +60,7 @@ pub mod avx2 {
 
     /// CRT reconstruction for 8 elements
     ///
-    /// Given r32[i] = x[i] mod 32 and r3[i] = x[i] mod 3, returns x[i] mod 96.
+    /// Given `r32[i] = x[i] mod 32` and `r3[i] = x[i] mod 3`, returns `x[i] mod 96`.
     ///
     /// # Safety
     ///
@@ -95,7 +95,7 @@ pub mod avx2 {
 
     /// Full CRT multiplication for 8 elements
     ///
-    /// Computes (a[i] × b[i]) mod 96 using CRT decomposition.
+    /// Computes `(a[i] × b[i]) mod 96` using CRT decomposition.
     ///
     /// # Safety
     ///

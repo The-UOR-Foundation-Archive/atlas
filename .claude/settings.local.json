@@ -79,7 +79,8 @@
       "Bash(git merge:*)",
       "Bash(xargs -I {} sh -c \"git show aeb30cf:crates/atlas-runtime/src/{} 2>/dev/null | grep -l \"\"fma_scalar_crt_batch\"\"\")",
       "Bash(git grep:*)",
-      "Bash(git push:*)"
+      "Bash(git push:*)",
+      "Bash(RUSTDOCFLAGS=\"-D warnings\" cargo doc:*)"
     ]
   }
 }

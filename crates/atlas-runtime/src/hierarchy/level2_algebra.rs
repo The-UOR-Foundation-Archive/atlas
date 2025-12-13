@@ -60,12 +60,12 @@ const _: () = assert!(MIRROR_POINT == 48);
 const _: () = assert!((CRT_COEFF_32_INV_MOD_3 * 32) % 3 == 1);
 const _: () = assert!((CRT_COEFF_3_INV_MOD_32 * 3) % 32 == 1);
 
-/// Precomputed mod-3 table: MOD3_TABLE[x] = x mod 3 for x ∈ [0, 95]
+/// Precomputed mod-3 table: `MOD3_TABLE[x] = x mod 3` for x ∈ \[0, 95\]
 /// Size: 96 bytes (fits in single cache line pair)
 pub const MOD3_TABLE: [u8; RESONANCE_COUNT as usize] = const_mod3_table();
 
 /// Precomputed 3×3 multiplication table for Z/3Z
-/// MULT3[a][b] = (a × b) mod 3 for a,b ∈ {0,1,2}
+/// `MULT3[a][b] = (a × b) mod 3` for a,b ∈ {0,1,2}
 pub const MULT3_TABLE: [[u8; 3]; 3] = [
     [0, 0, 0], // 0 × {0,1,2}
     [0, 1, 2], // 1 × {0,1,2}
