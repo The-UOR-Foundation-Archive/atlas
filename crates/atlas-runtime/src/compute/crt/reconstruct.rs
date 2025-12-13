@@ -56,6 +56,7 @@ pub const fn mult_via_crt(a: u32, b: u32) -> u32 {
 #[cfg(target_arch = "x86_64")]
 pub mod avx2 {
     use super::*;
+    use super::super::{mod3, mod32};
 
     /// CRT reconstruction for 8 elements
     ///
@@ -104,8 +105,6 @@ pub mod avx2 {
     #[inline]
     #[target_feature(enable = "avx2")]
     pub unsafe fn mult_crt_8(a: __m256i, b: __m256i) -> __m256i {
-        use super::super::mod32;
-
         // Full product (max 95×95 = 9025)
         let product = _mm256_mullo_epi32(a, b);
 
