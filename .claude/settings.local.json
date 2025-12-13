@@ -80,7 +80,8 @@
       "Bash(xargs -I {} sh -c \"git show aeb30cf:crates/atlas-runtime/src/{} 2>/dev/null | grep -l \"\"fma_scalar_crt_batch\"\"\")",
       "Bash(git grep:*)",
       "Bash(git push:*)",
-      "Bash(RUSTDOCFLAGS=\"-D warnings\" cargo doc:*)"
+      "Bash(RUSTDOCFLAGS=\"-D warnings\" cargo doc:*)",
+      "Bash(export LD_LIBRARY_PATH=\"$HOME/.elan/toolchains/leanprover--lean4---v4.13.0/lib/lean:$LD_LIBRARY_PATH\")"
     ]
   }
 }

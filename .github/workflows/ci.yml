@@ -81,7 +81,9 @@ jobs:
           key: test-${{ runner.os }}-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Run atlas tests
-        run: cargo test --workspace --all-features
+        run: |
+          export LD_LIBRARY_PATH="$HOME/.elan/toolchains/leanprover--lean4---v4.13.0/lib/lean:$LD_LIBRARY_PATH"
+          cargo test --workspace --all-features
 
   fmt:
     name: Rustfmt
