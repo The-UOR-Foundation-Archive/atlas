@@ -73,7 +73,12 @@
       "Bash(export LD_LIBRARY_PATH=\"/home/vscode/.elan/toolchains/leanprover--lean4---v4.13.0/lib/lean:$LD_LIBRARY_PATH\":*)",
       "Bash(readelf:*)",
       "Bash(rustc:*)",
-      "Bash(cargo --version:*)"
+      "Bash(cargo --version:*)",
+      "Bash(git ls-tree:*)",
+      "Bash(git checkout:*)",
+      "Bash(git merge:*)",
+      "Bash(xargs -I {} sh -c \"git show aeb30cf:crates/atlas-runtime/src/{} 2>/dev/null | grep -l \"\"fma_scalar_crt_batch\"\"\")",
+      "Bash(git grep:*)"
     ]
   }
 }

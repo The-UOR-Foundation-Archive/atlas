@@ -55,8 +55,8 @@ pub const fn mult_via_crt(a: u32, b: u32) -> u32 {
 
 #[cfg(target_arch = "x86_64")]
 pub mod avx2 {
-    use super::*;
     use super::super::{mod3, mod32};
+    use super::*;
 
     /// CRT reconstruction for 8 elements
     ///

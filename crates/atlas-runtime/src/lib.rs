@@ -193,9 +193,9 @@ impl ToroidalBoundary {
 pub use conserved_mutations::*;
 pub use frame::{Frame, FrameSequence, TileConfig};
 
-// Note: ResCRT types have been moved to hologram-backend/src/types/
-// Use `hologram_backend::{ResCRT, ResCRTPacked}` for CRT types
-// For I/O conversion, use `ResCRT::from_val()` and `ResCRT::to_val()` methods
+// Re-export CRT types for external use
+pub use atlas_core::crt::ResCRT;
+pub use atlas_core::crt_packed::ResCRTPacked;
 #[cfg(feature = "mmap")]
 pub use page_store::MmapPageStore;
 pub use page_store::{MemoryPageStore, PageError, PageResult, PageStore, PAGE_SIZE_BYTES};
@@ -211,6 +211,29 @@ pub use fusion::{
     identity_map, CLASS_REPRESENTATIVES, GELU_MAP, RELU_MAP, RESONANCE_CLASSES, SIGMOID_MAP,
     TANH_MAP,
 };
+
+// ============================================================================
+// CRT Batch Operations
+// ============================================================================
+
+/// Fused multiply-add for CRT batch: target[i] += a[i] * k (mod 96)
+///
+/// This is a scalar implementation for computing FMA operations on CRT values.
+/// For optimized SIMD implementations, use the hologram-backend crate.
+///
+/// # Arguments
+/// * `target` - Mutable slice to accumulate results
+/// * `a` - Input values to multiply by scalar k
+/// * `k` - Scalar CRT value to multiply with each element of a
+#[inline]
+pub fn fma_scalar_crt_batch(target: &mut [ResCRT], a: &[ResCRT], k: ResCRT) {
+    debug_assert_eq!(target.len(), a.len(), "target and a must have same length");
+
+    for (t, &a_val) in target.iter_mut().zip(a.iter()) {
+        let product = a_val.mul(k);
+        *t = t.add(product);
+    }
+}
 
 /// A mutation to the boundary state
 ///
