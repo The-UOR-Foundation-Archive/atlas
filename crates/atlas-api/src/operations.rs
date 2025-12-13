@@ -57,13 +57,11 @@ pub struct MatmulResponse {
 
 /// Matrix multiplication using atlas-runtime primitives
 ///
-/// Implements C = A × B using SIMD-accelerated fused multiply-add.
+/// Implements C = A × B using fused multiply-add operations.
 ///
-/// # Safety
-///
-/// Requires AVX2 support (x86_64 architecture).
+/// Only available on x86_64 architecture.
 #[cfg(target_arch = "x86_64")]
-unsafe fn matmul_primitives(
+fn matmul_primitives(
     c: &mut [atlas_runtime::ResCRT],
     a: &[atlas_runtime::ResCRT],
     b: &[atlas_runtime::ResCRT],
@@ -138,11 +136,9 @@ pub fn matmul_large(req: &MatmulRequest) -> MatmulResponse {
 
         let mut c = vec![atlas_runtime::ResCRT::ZERO; n * n];
 
-        // Execute SIMD matmul using primitives
+        // Execute matmul using primitives
         let start = Instant::now();
-        unsafe {
-            matmul_primitives(&mut c, &a, &b, n);
-        }
+        matmul_primitives(&mut c, &a, &b, n);
         let elapsed = start.elapsed();
 
         // Compute checksum
