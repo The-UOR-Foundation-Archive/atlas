@@ -32,6 +32,24 @@ impl From<io::Error> for PageError {
     }
 }
 
+impl PageError {
+    /// Log this error with appropriate tracing level
+    #[cfg(feature = "tracing")]
+    pub fn log(&self) {
+        match self {
+            PageError::PageNotFound { page } => {
+                tracing::error!(page, "Page not found in store");
+            }
+            PageError::IoError(msg) => {
+                tracing::error!(error = %msg, "Page I/O error");
+            }
+            PageError::InvalidPage { page, reason } => {
+                tracing::error!(page, reason = %reason, "Invalid page");
+            }
+        }
+    }
+}
+
 /// Trait for page storage backends
 pub trait PageStore {
     /// Load a page from storage into a buffer
@@ -520,5 +538,30 @@ mod tests {
             drop(store);
             let _ = fs::remove_file(&test_file);
         }
+    }
+
+    #[test]
+    #[cfg(feature = "tracing")]
+    fn test_page_error_logging() {
+        // Test that PageError logging methods work correctly
+        // This verifies the tracing instrumentation on error types
+
+        // Test PageNotFound
+        let err = PageError::PageNotFound { page: 42 };
+        err.log(); // Should not panic
+
+        // Test IoError
+        let err2 = PageError::IoError("Test I/O error".to_string());
+        err2.log(); // Should not panic
+
+        // Test InvalidPage
+        let err3 = PageError::InvalidPage {
+            page: 10,
+            reason: "Test invalid page".to_string(),
+        };
+        err3.log(); // Should not panic
+
+        // Note: This test works with or without an active subscriber
+        // The log() methods use tracing macros that are no-ops without a subscriber
     }
 }

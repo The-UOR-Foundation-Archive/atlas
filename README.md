@@ -199,6 +199,33 @@ cargo run --release --example benchmark_backends
 # - InlineAvx2Backend: 10-20× faster for large arrays
 ```
 
+### Tracing & Observability
+
+Atlas emits structured tracing events for monitoring and debugging:
+
+```rust
+use tracing_subscriber::{fmt, EnvFilter};
+
+fn main() {
+    // Initialize tracing subscriber
+    tracing_subscriber::fmt()
+        .with_env_filter(EnvFilter::from_default_env())
+        .init();
+
+    // Your Atlas code...
+    let cosmos = atlas::Cosmos::new();
+}
+```
+
+Control verbosity with the `RUST_LOG` environment variable:
+```bash
+RUST_LOG=info cargo run              # High-level events
+RUST_LOG=atlas_runtime=debug         # Debug runtime only
+RUST_LOG=trace                       # Full detail (verbose)
+```
+
+For detailed configuration options, integration examples, and performance considerations, see [docs/TRACING.md](docs/TRACING.md).
+
 #### Learn More
 
 - **Architecture Overview**: [docs/BACKEND_ARCHITECTURE.md](docs/BACKEND_ARCHITECTURE.md)

@@ -19,6 +19,26 @@
 //!
 //! Import from hierarchy for constants and types.
 //! Import from compute for optimized operations.
+//!
+//! # Tracing
+//!
+//! This crate emits structured tracing events when the `tracing` feature is enabled (on by default).
+//! To capture tracing output, initialize a subscriber in your application:
+//!
+//! ```ignore
+//! use tracing_subscriber::{fmt, EnvFilter};
+//!
+//! tracing_subscriber::fmt()
+//!     .with_env_filter(EnvFilter::from_default_env())
+//!     .init();
+//! ```
+//!
+//! Control verbosity with the `RUST_LOG` environment variable:
+//! ```bash
+//! RUST_LOG=atlas_runtime=debug cargo run
+//! ```
+//!
+//! See the [docs/TRACING.md](../../../docs/TRACING.md) guide for more details.
 
 // Compatibility shim for atlas_core
 pub mod atlas_core;
@@ -400,6 +420,35 @@ pub enum ExecutionError {
     CompensationOverflow { remaining: i64 },
 }
 
+impl ExecutionError {
+    /// Log this error with appropriate tracing level
+    #[cfg(feature = "tracing")]
+    pub fn log(&self) {
+        match self {
+            ExecutionError::ConservationViolation {
+                initial,
+                final_budget,
+            } => {
+                tracing::error!(
+                    initial_budget = %initial,
+                    final_budget = %final_budget,
+                    delta = %(final_budget - initial),
+                    "Conservation law violated"
+                );
+            }
+            ExecutionError::OutOfBounds { index } => {
+                tracing::error!(cell_index = %index, "Cell index out of bounds");
+            }
+            ExecutionError::CompensationOverflow { remaining } => {
+                tracing::error!(
+                    remaining_delta = %remaining,
+                    "Compensation overflow - budget delta too large"
+                );
+            }
+        }
+    }
+}
+
 // ============================================================================
 // Encoding/Decoding: Convert external data to/from resonance patterns
 // ============================================================================
@@ -654,5 +703,28 @@ mod tests {
         }
         .apply(&mut boundary);
         assert_eq!(boundary.get(target).value(), 8); // 104 % 96 = 8
+    }
+
+    #[test]
+    #[cfg(feature = "tracing")]
+    fn test_error_logging() {
+        // Test that error logging methods work correctly
+        // This verifies the tracing instrumentation on error types
+
+        // Test ExecutionError logging
+        let err = ExecutionError::ConservationViolation {
+            initial: 100,
+            final_budget: 95,
+        };
+        err.log(); // Should not panic
+
+        let err2 = ExecutionError::OutOfBounds { index: 12288 };
+        err2.log(); // Should not panic
+
+        let err3 = ExecutionError::CompensationOverflow { remaining: 1000 };
+        err3.log(); // Should not panic
+
+        // Note: This test works with or without an active subscriber
+        // The log() methods use tracing macros that are no-ops without a subscriber
     }
 }

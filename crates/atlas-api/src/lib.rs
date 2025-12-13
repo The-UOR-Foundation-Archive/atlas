@@ -16,6 +16,21 @@
 //! let cosmos = Cosmos::new();
 //! let (triality, octonion_dim) = cosmos.axioms();
 //! ```
+//!
+//! ## Tracing
+//!
+//! This crate emits structured tracing events when the `tracing` feature is enabled (on by default).
+//! To capture tracing output, initialize a subscriber in your application:
+//!
+//! ```ignore
+//! use tracing_subscriber::{fmt, EnvFilter};
+//!
+//! tracing_subscriber::fmt()
+//!     .with_env_filter(EnvFilter::from_default_env())
+//!     .init();
+//! ```
+//!
+//! See the [docs/TRACING.md](../../docs/TRACING.md) guide for detailed configuration options.
 
 #![warn(missing_docs, rust_2018_idioms)]
 

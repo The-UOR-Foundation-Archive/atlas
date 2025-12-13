@@ -82,7 +82,8 @@
       "Bash(git push:*)",
       "Bash(RUSTDOCFLAGS=\"-D warnings\" cargo doc:*)",
       "Bash(export LD_LIBRARY_PATH=\"$HOME/.elan/toolchains/leanprover--lean4---v4.13.0/lib/lean:$LD_LIBRARY_PATH\")",
-      "Bash(cargo doc:*)"
+      "Bash(cargo doc:*)",
+      "Bash(cargo tree --depth 1)"
     ]
   }
 }

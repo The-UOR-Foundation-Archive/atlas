@@ -6,6 +6,9 @@
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
+#[cfg(feature = "tracing")]
+use tracing::instrument;
+
 /// Atlas Cosmos instance
 ///
 /// The main interface for Atlas operations.
@@ -26,6 +29,7 @@ impl Cosmos {
     /// let cosmos = Cosmos::new();
     /// ```
     #[must_use]
+    #[cfg_attr(feature = "tracing", instrument(level = "info"))]
     pub fn new() -> Self {
         Cosmos {}
     }
@@ -45,6 +49,7 @@ impl Cosmos {
     /// assert_eq!(o, 8);
     /// ```
     #[must_use]
+    #[cfg_attr(feature = "tracing", instrument(level = "debug", skip(self)))]
     pub fn axioms(&self) -> (u64, u64) {
         (
             atlas_primitives::triality(),
@@ -56,6 +61,7 @@ impl Cosmos {
     ///
     /// Returns a struct with all constants derived from the axioms.
     #[must_use]
+    #[cfg_attr(feature = "tracing", instrument(level = "debug", skip(self)))]
     pub fn constants(&self) -> Constants {
         Constants {
             triality: atlas_primitives::triality(),
@@ -91,6 +97,10 @@ impl Cosmos {
     ///
     /// Flattened result matrix C (m × n elements) in scalar form.
     #[must_use]
+    #[cfg_attr(
+        feature = "tracing",
+        instrument(level = "info", skip(self), fields(m, n))
+    )]
     pub fn matmul_large(&self, m: usize, n: usize) -> Vec<u64> {
         #[cfg(target_arch = "x86_64")]
         {
@@ -208,5 +218,33 @@ mod tests {
         let c = cosmos.constants();
         assert_eq!(c.central_charge, 24);
         assert_eq!(c.boundary_size, 12_288);
+    }
+
+    #[test]
+    #[cfg(feature = "tracing")]
+    fn test_tracing_instrumentation() {
+        // Test that instrumented functions work correctly with tracing enabled
+        // This test verifies the instrumentation doesn't break functionality
+
+        // Create cosmos (instrumented at INFO level)
+        let cosmos = Cosmos::new();
+
+        // Call instrumented methods
+        let (t, o) = cosmos.axioms();
+        assert_eq!(t, 3);
+        assert_eq!(o, 8);
+
+        let constants = cosmos.constants();
+        assert_eq!(constants.central_charge, 24);
+
+        // Test matmul_large (instrumented at INFO level)
+        #[cfg(target_arch = "x86_64")]
+        {
+            let result = cosmos.matmul_large(8, 8);
+            assert_eq!(result.len(), 64); // 8x8 matrix
+        }
+
+        // Note: This test passes whether or not a subscriber is initialized
+        // Library code should work with or without active tracing
     }
 }

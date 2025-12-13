@@ -7,6 +7,9 @@ use atlas_primitives::{Byte, Page};
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
+#[cfg(feature = "tracing")]
+use tracing::instrument;
+
 /// Boundary operation request
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
@@ -27,6 +30,7 @@ pub struct BoundaryGetResponse {
 
 /// Get boundary value
 #[must_use]
+#[cfg_attr(feature = "tracing", instrument(level = "info", fields(page = %req.page, byte = %req.byte)))]
 pub fn get_boundary(req: &BoundaryGetRequest) -> BoundaryGetResponse {
     let page = Page::new(req.page);
     let byte = Byte::new(req.byte);
@@ -68,6 +72,9 @@ fn matmul_primitives(
     n: usize,
 ) {
     use atlas_runtime::fma_scalar_crt_batch;
+
+    #[cfg(feature = "tracing")]
+    let _span = tracing::debug_span!("matmul_primitives", n).entered();
 
     // Zero output
     c.iter_mut().for_each(|x| *x = atlas_runtime::ResCRT::ZERO);
@@ -112,6 +119,7 @@ fn matmul_primitives(
 /// Uses SIMD-optimized CRT matrix multiplication primitives from atlas-runtime.
 /// Supports arbitrary matrix sizes with AVX2 acceleration.
 #[must_use]
+#[cfg_attr(feature = "tracing", instrument(level = "info", fields(size = %req.size)))]
 pub fn matmul_large(req: &MatmulRequest) -> MatmulResponse {
     #[cfg(target_arch = "x86_64")]
     {
@@ -170,5 +178,23 @@ mod tests {
     fn test_boundary_get() {
         let req = BoundaryGetRequest { page: 0, byte: 0 };
         let _resp = get_boundary(&req);
+    }
+
+    #[test]
+    #[cfg(all(feature = "tracing", target_arch = "x86_64"))]
+    fn test_operations_tracing() {
+        // Test that instrumented operations work correctly
+        // This verifies the tracing instrumentation doesn't break functionality
+
+        // Test matmul_large (instrumented at INFO level)
+        let req = MatmulRequest { size: 8 };
+        let resp = matmul_large(&req);
+
+        // Should have valid response (time_ms is always >= 0 as u64)
+        let _ = resp.checksum;
+        let _ = resp.time_ms;
+
+        // Note: This test works with or without an active subscriber
+        // Library code should be subscriber-agnostic
     }
 }
