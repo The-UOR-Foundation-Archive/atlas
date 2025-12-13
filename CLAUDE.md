@@ -279,9 +279,12 @@ pub struct Config {
 │   ├── CONTRIBUTING.md
 │   ├── CHANGELOG.md
 │   └── SECURITY.md
+├── hologram-backend/    # IGNORE: Devcontainer-only (git submodule)
 └── tests/
     └── integration.rs   # Integration tests
 ```
+
+**IMPORTANT:** The `hologram-backend/` directory is a git submodule used only in the devcontainer environment for development purposes. It should NOT be included in CI/CD workflows, builds, tests, or any production artifacts. Always ignore this directory when working on the main atlas workspace.
 
 ## Documentation Location
 

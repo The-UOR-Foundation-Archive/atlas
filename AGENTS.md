@@ -154,11 +154,21 @@ Before completing any task, verify:
 │       ├── Cargo.toml  # Uses workspace = true inheritance
 │       └── src/
 │           └── lib.rs
-└── docs/               # Documentation files
-    ├── CONTRIBUTING.md
-    ├── CHANGELOG.md
-    └── SECURITY.md
+├── docs/               # Documentation files
+│   ├── CONTRIBUTING.md
+│   ├── CHANGELOG.md
+│   └── SECURITY.md
+└── hologram-backend/   # IGNORE: Devcontainer-only (git submodule)
 ```
+
+**⚠️ IMPORTANT:** The `hologram-backend/` directory is a git submodule used exclusively in the devcontainer for development. **DO NOT** include it in:
+- CI/CD workflows
+- Build scripts
+- Test suites
+- Production deployments
+- Any commits or changes
+
+Always work only with the atlas workspace (root `Cargo.toml` and `crates/` directory).
 
 ### Documentation Location
 
