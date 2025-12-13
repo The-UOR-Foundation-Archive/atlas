@@ -22,6 +22,17 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Install Lean4
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Build Lean project
+        working-directory: lean
+        run: |
+          lake update
+          lake build
+
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
