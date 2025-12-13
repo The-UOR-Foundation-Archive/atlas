@@ -48,6 +48,18 @@ path = "src/lib.rs"
 # name = "crt_bench"
 # harness = false
 
+[[bench]]
+name = "api_bench"
+harness = false
+
+[[bench]]
+name = "runtime_bench"
+harness = false
+
+[[bench]]
+name = "fusion_bench"
+harness = false
+
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
