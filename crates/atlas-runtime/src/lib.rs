@@ -216,7 +216,7 @@ pub use fusion::{
 // CRT Batch Operations
 // ============================================================================
 
-/// Fused multiply-add for CRT batch: `target[i] += a[i] * k (mod 96)`
+/// Fused multiply-add for CRT batch: `target\[i\] += a\[i\] * k (mod 96)`
 ///
 /// This is a scalar implementation for computing FMA operations on CRT values.
 /// For optimized SIMD implementations, use the hologram-backend crate.
