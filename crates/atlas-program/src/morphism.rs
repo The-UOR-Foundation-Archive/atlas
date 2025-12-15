@@ -20,6 +20,7 @@ pub struct CellMutation {
 /// Operations that can be applied to a single cell.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CellOp {
+    // === Value operations ===
     /// Set the cell to a specific value
     Set(Res96),
     /// Add a signed delta to the cell's budget
@@ -28,6 +29,34 @@ pub enum CellOp {
     Mirror,
     /// No operation (identity on this cell)
     NoOp,
+
+    // === Cell-reference operations ===
+    /// Copy value from source cell: target = source
+    CopyFrom(Cell),
+    /// Add source cell's value: target += source (mod 96)
+    AddFrom(Cell),
+    /// Subtract source cell's value: target -= source (mod 96)
+    SubFrom(Cell),
+    /// Multiply by source cell's value: target *= source (mod 96)
+    MulFrom(Cell),
+    /// Fused multiply-add: target += a * b (mod 96)
+    Fma {
+        /// First operand for multiplication
+        a: Cell,
+        /// Second operand for multiplication
+        b: Cell,
+    },
+    /// XOR-like coupling: if crush(source) != crush(target), mirror target
+    Xor(Cell),
+    /// Add with carry: target += source, overflow propagates to carry_to
+    CarryFrom {
+        /// Source cell to add
+        source: Cell,
+        /// Optional cell to receive overflow
+        carry_to: Option<Cell>,
+    },
+    /// Multiply by scalar constant: target *= scalar (mod 96)
+    MulScalar(u8),
 }
 
 impl CellMutation {
@@ -71,12 +100,93 @@ impl CellMutation {
         }
     }
 
+    /// Create a copy-from mutation.
+    #[must_use]
+    #[inline(always)]
+    pub const fn copy_from(target: Cell, source: Cell) -> Self {
+        Self {
+            cell: target,
+            op: CellOp::CopyFrom(source),
+        }
+    }
+
+    /// Create an add-from mutation.
+    #[must_use]
+    #[inline(always)]
+    pub const fn add_from(target: Cell, source: Cell) -> Self {
+        Self {
+            cell: target,
+            op: CellOp::AddFrom(source),
+        }
+    }
+
+    /// Create a sub-from mutation.
+    #[must_use]
+    #[inline(always)]
+    pub const fn sub_from(target: Cell, source: Cell) -> Self {
+        Self {
+            cell: target,
+            op: CellOp::SubFrom(source),
+        }
+    }
+
+    /// Create a mul-from mutation.
+    #[must_use]
+    #[inline(always)]
+    pub const fn mul_from(target: Cell, source: Cell) -> Self {
+        Self {
+            cell: target,
+            op: CellOp::MulFrom(source),
+        }
+    }
+
+    /// Create a fused multiply-add mutation.
+    #[must_use]
+    #[inline(always)]
+    pub const fn fma(target: Cell, a: Cell, b: Cell) -> Self {
+        Self {
+            cell: target,
+            op: CellOp::Fma { a, b },
+        }
+    }
+
+    /// Create an XOR mutation.
+    #[must_use]
+    #[inline(always)]
+    pub const fn xor(target: Cell, source: Cell) -> Self {
+        Self {
+            cell: target,
+            op: CellOp::Xor(source),
+        }
+    }
+
+    /// Create a carry-from mutation.
+    #[must_use]
+    #[inline(always)]
+    pub const fn carry_from(target: Cell, source: Cell, carry_to: Option<Cell>) -> Self {
+        Self {
+            cell: target,
+            op: CellOp::CarryFrom { source, carry_to },
+        }
+    }
+
+    /// Create a multiply-by-scalar mutation.
+    #[must_use]
+    #[inline(always)]
+    pub const fn mul_scalar(cell: Cell, scalar: u8) -> Self {
+        Self {
+            cell,
+            op: CellOp::MulScalar(scalar),
+        }
+    }
+
     /// Apply this mutation to a state (in-place).
     ///
     /// **Warning:** This does NOT check conservation.
     #[inline(always)]
     pub fn apply(&self, state: &mut ProgState) {
         match self.op {
+            // === Value operations ===
             CellOp::Set(value) => {
                 state.set(self.cell, value);
             }
@@ -90,6 +200,66 @@ impl CellMutation {
                 state.set(self.cell, old.mirror());
             }
             CellOp::NoOp => {}
+
+            // === Cell-reference operations ===
+            CellOp::CopyFrom(source) => {
+                let value = state.get(source);
+                state.set(self.cell, value);
+            }
+            CellOp::AddFrom(source) => {
+                let src_val = state.get(source).value();
+                let tgt_val = state.get(self.cell).value();
+                let new_val = (src_val + tgt_val) % 96;
+                state.set(self.cell, Res96::new(new_val));
+            }
+            CellOp::SubFrom(source) => {
+                let src_val = state.get(source).value() as i64;
+                let tgt_val = state.get(self.cell).value() as i64;
+                let new_val = (tgt_val - src_val).rem_euclid(96) as u64;
+                state.set(self.cell, Res96::new(new_val));
+            }
+            CellOp::MulFrom(source) => {
+                let src_val = state.get(source).value();
+                let tgt_val = state.get(self.cell).value();
+                let new_val = (src_val * tgt_val) % 96;
+                state.set(self.cell, Res96::new(new_val));
+            }
+            CellOp::Fma { a, b } => {
+                let a_val = state.get(a).value();
+                let b_val = state.get(b).value();
+                let tgt_val = state.get(self.cell).value();
+                let new_val = (tgt_val + a_val * b_val) % 96;
+                state.set(self.cell, Res96::new(new_val));
+            }
+            CellOp::Xor(source) => {
+                // XOR semantics: if crush bits differ, mirror target
+                // crush(x) = x >= 48 (maps to {0, 1})
+                let src_crush = state.get(source).value() >= 48;
+                let tgt_crush = state.get(self.cell).value() >= 48;
+                if src_crush != tgt_crush {
+                    let mirrored = state.get(self.cell).mirror();
+                    state.set(self.cell, mirrored);
+                }
+            }
+            CellOp::CarryFrom { source, carry_to } => {
+                let src_val = state.get(source).value();
+                let tgt_val = state.get(self.cell).value();
+                let sum = src_val + tgt_val;
+                let new_val = sum % 96;
+                let carry = sum / 96;
+                state.set(self.cell, Res96::new(new_val));
+                if let Some(carry_cell) = carry_to {
+                    if carry > 0 {
+                        let carry_val = state.get(carry_cell).value();
+                        state.set(carry_cell, Res96::new((carry_val + carry) % 96));
+                    }
+                }
+            }
+            CellOp::MulScalar(scalar) => {
+                let tgt_val = state.get(self.cell).value();
+                let new_val = (tgt_val * scalar as u64) % 96;
+                state.set(self.cell, Res96::new(new_val));
+            }
         }
     }
 
@@ -100,6 +270,7 @@ impl CellMutation {
         let old_budget = old.signed_budget() as i64;
 
         match self.op {
+            // === Value operations ===
             CellOp::Set(value) => value.signed_budget() as i64 - old_budget,
             CellOp::AddBudget(delta) => {
                 // The actual delta after clamping
@@ -111,6 +282,70 @@ impl CellMutation {
                 new.signed_budget() as i64 - old_budget
             }
             CellOp::NoOp => 0,
+
+            // === Cell-reference operations ===
+            CellOp::CopyFrom(source) => {
+                let src = state.get(source);
+                src.signed_budget() as i64 - old_budget
+            }
+            CellOp::AddFrom(source) => {
+                let src_val = state.get(source).value();
+                let tgt_val = old.value();
+                let new_val = (src_val + tgt_val) % 96;
+                Res96::new(new_val).signed_budget() as i64 - old_budget
+            }
+            CellOp::SubFrom(source) => {
+                let src_val = state.get(source).value() as i64;
+                let tgt_val = old.value() as i64;
+                let new_val = (tgt_val - src_val).rem_euclid(96) as u64;
+                Res96::new(new_val).signed_budget() as i64 - old_budget
+            }
+            CellOp::MulFrom(source) => {
+                let src_val = state.get(source).value();
+                let tgt_val = old.value();
+                let new_val = (src_val * tgt_val) % 96;
+                Res96::new(new_val).signed_budget() as i64 - old_budget
+            }
+            CellOp::Fma { a, b } => {
+                let a_val = state.get(a).value();
+                let b_val = state.get(b).value();
+                let tgt_val = old.value();
+                let new_val = (tgt_val + a_val * b_val) % 96;
+                Res96::new(new_val).signed_budget() as i64 - old_budget
+            }
+            CellOp::Xor(source) => {
+                let src_crush = state.get(source).value() >= 48;
+                let tgt_crush = old.value() >= 48;
+                if src_crush != tgt_crush {
+                    old.mirror().signed_budget() as i64 - old_budget
+                } else {
+                    0
+                }
+            }
+            CellOp::CarryFrom { source, carry_to } => {
+                let src_val = state.get(source).value();
+                let tgt_val = old.value();
+                let sum = src_val + tgt_val;
+                let new_val = sum % 96;
+                let mut delta = Res96::new(new_val).signed_budget() as i64 - old_budget;
+
+                // Include carry cell's delta if present
+                if let Some(carry_cell) = carry_to {
+                    let carry = sum / 96;
+                    if carry > 0 {
+                        let carry_old = state.get(carry_cell);
+                        let carry_new_val = (carry_old.value() + carry) % 96;
+                        delta += Res96::new(carry_new_val).signed_budget() as i64
+                            - carry_old.signed_budget() as i64;
+                    }
+                }
+                delta
+            }
+            CellOp::MulScalar(scalar) => {
+                let tgt_val = old.value();
+                let new_val = (tgt_val * scalar as u64) % 96;
+                Res96::new(new_val).signed_budget() as i64 - old_budget
+            }
         }
     }
 }
@@ -270,6 +505,11 @@ pub enum ProgMor {
     Composite(Vec<CellMutation>),
     /// Conservation-guaranteed operation
     Conserved(ConservedOp),
+    /// Sequence of two morphisms (applied in order: first, then second)
+    ///
+    /// This enables composition of conserved operations with other morphisms.
+    /// The first morphism is applied, then the second.
+    Sequence(Box<ProgMor>, Box<ProgMor>),
 }
 
 impl ProgMor {
@@ -355,18 +595,25 @@ impl ProgMor {
                 }
             }
             Self::Conserved(op) => op.apply(state),
+            Self::Sequence(first, second) => {
+                first.apply_in_place(state);
+                second.apply_in_place(state);
+            }
         }
     }
 
     /// Compose two morphisms: self ∘ other (apply other first, then self).
+    ///
+    /// For morphisms f and g, `f.compose(&g)` produces a morphism h
+    /// such that `h.apply(s) == f.apply(g.apply(s))` for all states s.
     #[must_use]
     pub fn compose(&self, other: &Self) -> Self {
         match (self, other) {
-            // Identity laws
+            // === Identity laws ===
             (Self::Id, f) => f.clone(),
             (f, Self::Id) => f.clone(),
 
-            // Compose cell mutations
+            // === CellMutation compositions ===
             (Self::CellMutation(m1), Self::CellMutation(m2)) => Self::Composite(vec![*m2, *m1]),
             (Self::CellMutation(m), Self::Composite(ms)) => {
                 let mut result = ms.clone();
@@ -375,20 +622,53 @@ impl ProgMor {
             }
             (Self::Composite(ms), Self::CellMutation(m)) => {
                 let mut result = vec![*m];
-                result.extend(ms.iter().cloned());
+                result.extend(ms.iter().copied());
                 Self::Composite(result)
             }
             (Self::Composite(ms1), Self::Composite(ms2)) => {
                 let mut result = ms2.clone();
-                result.extend(ms1.iter().cloned());
+                result.extend(ms1.iter().copied());
                 Self::Composite(result)
             }
 
-            // Conserved operations become composites
-            (Self::Conserved(_), _) | (_, Self::Conserved(_)) => {
-                // For conserved ops, we need to convert to mutations
-                // This is a simplification - full implementation would track conservation
-                Self::Id // Placeholder - proper implementation would expand
+            // === Conserved operation compositions ===
+            // Conserved ops cannot be converted to CellMutation without state,
+            // so we use Sequence to preserve the composition structure.
+            (Self::Conserved(op1), Self::Conserved(op2)) => {
+                // self ∘ other = apply other first, then self
+                Self::Sequence(
+                    Box::new(Self::Conserved(*op2)),
+                    Box::new(Self::Conserved(*op1)),
+                )
+            }
+            (Self::Conserved(op), Self::CellMutation(m)) => Self::Sequence(
+                Box::new(Self::CellMutation(*m)),
+                Box::new(Self::Conserved(*op)),
+            ),
+            (Self::CellMutation(m), Self::Conserved(op)) => Self::Sequence(
+                Box::new(Self::Conserved(*op)),
+                Box::new(Self::CellMutation(*m)),
+            ),
+            (Self::Conserved(op), Self::Composite(ms)) => Self::Sequence(
+                Box::new(Self::Composite(ms.clone())),
+                Box::new(Self::Conserved(*op)),
+            ),
+            (Self::Composite(ms), Self::Conserved(op)) => Self::Sequence(
+                Box::new(Self::Conserved(*op)),
+                Box::new(Self::Composite(ms.clone())),
+            ),
+
+            // === Sequence compositions ===
+            // Flatten nested sequences where possible
+            (Self::Sequence(f1, f2), other) => {
+                // (f2 ∘ f1) ∘ other = f2 ∘ (f1 ∘ other)
+                let inner = f1.compose(other);
+                f2.compose(&inner)
+            }
+            (this, Self::Sequence(g1, g2)) => {
+                // this ∘ (g2 ∘ g1) = (this ∘ g2) ∘ g1
+                let inner = this.compose(g2);
+                inner.compose(g1)
             }
         }
     }
@@ -403,6 +683,7 @@ impl ProgMor {
             Self::CellMutation(_) => false, // Single mutations may not conserve
             Self::Composite(_) => false,    // Composites may not conserve
             Self::Conserved(op) => op.is_conserving(),
+            Self::Sequence(first, second) => first.is_conserving() && second.is_conserving(),
         }
     }
 
@@ -420,6 +701,7 @@ impl ProgMor {
                 }
             }
             Self::Conserved(_) => 1, // Conserved ops have fixed step index
+            Self::Sequence(first, second) => (first.step_index() + second.step_index()) % 513,
         }
     }
 }

@@ -16,7 +16,7 @@ walkdir.workspace = true
 cc.workspace = true
 
 [features]
-default = []  # No Lean4 by default - must be explicitly enabled
+default = []  # Consumer crates enable lean-ffi explicitly
 lean-ffi = []
 
 [lib]

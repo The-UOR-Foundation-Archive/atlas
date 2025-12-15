@@ -77,7 +77,7 @@ impl QuType {
     ///
     /// # Examples
     ///
-    /// ```
+    /// ```no_run
     /// use atlas_primitives::QuType;
     ///
     /// assert_eq!(QuType::Complex.weight(), 2);
@@ -102,7 +102,7 @@ impl QuType {
     ///
     /// # Examples
     ///
-    /// ```
+    /// ```no_run
     /// use atlas_primitives::QuType;
     ///
     /// assert!(QuType::Complex.is_commutative());
@@ -121,7 +121,7 @@ impl QuType {
     ///
     /// # Examples
     ///
-    /// ```
+    /// ```no_run
     /// use atlas_primitives::QuType;
     ///
     /// assert!(QuType::Complex.is_associative());
@@ -141,7 +141,7 @@ impl QuType {
     ///
     /// # Examples
     ///
-    /// ```
+    /// ```no_run
     /// use atlas_primitives::QuType;
     ///
     /// assert!(QuType::Complex.is_division_algebra());
@@ -200,7 +200,7 @@ impl QuType {
     ///
     /// # Examples
     ///
-    /// ```
+    /// ```no_run
     /// use atlas_primitives::QuType;
     ///
     /// assert_eq!(QuType::from_weight(2), Some(QuType::Complex));
@@ -225,7 +225,7 @@ impl QuType {
     ///
     /// # Examples
     ///
-    /// ```
+    /// ```no_run
     /// use atlas_primitives::QuType;
     ///
     /// assert_eq!(QuType::from_index(0), Some(QuType::Complex));

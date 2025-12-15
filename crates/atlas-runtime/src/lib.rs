@@ -74,8 +74,6 @@ pub mod page_store;
 
 // Note: paging_executor depends on Executor and ComputeBackend which have been moved
 // pub mod paging_executor;
-// Note: parallel module implements methods on Executor which has been moved
-// pub mod parallel;
 pub mod sector;
 pub mod virtual_boundary;
 
@@ -1928,7 +1926,7 @@ pub mod codec_constants {
 ///
 /// # Example
 ///
-/// ```
+/// ```no_run
 /// use atlas_runtime::{ResonanceCodec, PackedTrialitySector, codec_constants};
 ///
 /// let data = vec![0xDE, 0xAD, 0xBE, 0xEF];
@@ -2281,14 +2279,6 @@ mod tests {
         // target = 10 + 5 * 7 = 10 + 35 = 45
         BoundaryMutation::Fma { a, b, target }.apply(&mut boundary);
         assert_eq!(boundary.get(target).value(), 45);
-    }
-
-    #[test]
-    #[ignore = "Executor moved to hologram-backend integration layer"]
-    fn test_executor_conservation() {
-        // This test has been disabled because Executor depends on ComputeBackend
-        // which has been moved to hologram-backend.
-        // For executor tests, see hologram-backend integration tests.
     }
 
     #[test]

@@ -27,7 +27,6 @@
 //! | Complex ops | Composite |
 
 use crate::morphism::{CellMutation, CellOp, ConservedOp, ProgMor};
-use atlas_primitives::Res96;
 use atlas_runtime::BoundaryMutation;
 
 /// Convert a `BoundaryMutation` to a `ProgMor`.
@@ -72,77 +71,50 @@ impl From<BoundaryMutation> for ProgMor {
 
             BoundaryMutation::NoOp => ProgMor::Id,
 
-            // Complex operations become composites
-            BoundaryMutation::Copy { from: _, to } => {
-                // Copy is: target = source (non-conserving set)
-                // We model it as a set to the target's value
-                // Note: This loses the "from" information but captures the mutation
-                ProgMor::CellMutation(CellMutation {
-                    cell: to,
-                    op: CellOp::NoOp, // Placeholder - actual value unknown without state
-                })
-            }
+            // Cell-reference operations
+            BoundaryMutation::Copy { from, to } => ProgMor::CellMutation(CellMutation {
+                cell: to,
+                op: CellOp::CopyFrom(from),
+            }),
 
-            BoundaryMutation::AddFrom { source: _, target } => {
-                // AddFrom: target += source (mod 96)
-                // Without knowing the state, we can only mark the target as modified
-                ProgMor::CellMutation(CellMutation {
-                    cell: target,
-                    op: CellOp::NoOp, // Placeholder - requires state
-                })
-            }
+            BoundaryMutation::AddFrom { source, target } => ProgMor::CellMutation(CellMutation {
+                cell: target,
+                op: CellOp::AddFrom(source),
+            }),
 
-            BoundaryMutation::MulFrom { source: _, target } => {
-                // MulFrom: target *= source (mod 96)
-                ProgMor::CellMutation(CellMutation {
-                    cell: target,
-                    op: CellOp::NoOp, // Placeholder - requires state
-                })
-            }
+            BoundaryMutation::MulFrom { source, target } => ProgMor::CellMutation(CellMutation {
+                cell: target,
+                op: CellOp::MulFrom(source),
+            }),
 
-            BoundaryMutation::SubFrom { source: _, target } => {
-                // SubFrom: target -= source (mod 96)
-                ProgMor::CellMutation(CellMutation {
-                    cell: target,
-                    op: CellOp::NoOp, // Placeholder - requires state
-                })
-            }
+            BoundaryMutation::SubFrom { source, target } => ProgMor::CellMutation(CellMutation {
+                cell: target,
+                op: CellOp::SubFrom(source),
+            }),
 
-            BoundaryMutation::Fma { a: _, b: _, target } => {
-                // FMA: target += a * b (mod 96)
-                ProgMor::CellMutation(CellMutation {
-                    cell: target,
-                    op: CellOp::NoOp, // Placeholder - requires state
-                })
-            }
+            BoundaryMutation::Fma { a, b, target } => ProgMor::CellMutation(CellMutation {
+                cell: target,
+                op: CellOp::Fma { a, b },
+            }),
 
-            BoundaryMutation::Xor { source: _, target } => {
-                // XOR: conditional mirror based on crush comparison
-                ProgMor::CellMutation(CellMutation {
-                    cell: target,
-                    op: CellOp::NoOp, // Placeholder - requires state
-                })
-            }
+            BoundaryMutation::Xor { source, target } => ProgMor::CellMutation(CellMutation {
+                cell: target,
+                op: CellOp::Xor(source),
+            }),
 
             BoundaryMutation::CarryFrom {
-                source: _,
+                source,
                 target,
-                carry_to: _,
-            } => {
-                // CarryFrom: target += source with overflow to carry_to
-                ProgMor::CellMutation(CellMutation {
-                    cell: target,
-                    op: CellOp::NoOp, // Placeholder - requires state
-                })
-            }
+                carry_to,
+            } => ProgMor::CellMutation(CellMutation {
+                cell: target,
+                op: CellOp::CarryFrom { source, carry_to },
+            }),
 
-            BoundaryMutation::Mul { cell, scalar: _ } => {
-                // Mul: cell *= scalar (mod 96)
-                ProgMor::CellMutation(CellMutation {
-                    cell,
-                    op: CellOp::NoOp, // Placeholder - requires state
-                })
-            }
+            BoundaryMutation::Mul { cell, scalar } => ProgMor::CellMutation(CellMutation {
+                cell,
+                op: CellOp::MulScalar(scalar),
+            }),
         }
     }
 }
@@ -156,6 +128,7 @@ impl From<ProgMor> for Vec<BoundaryMutation> {
             ProgMor::Id => vec![],
 
             ProgMor::CellMutation(cm) => match cm.op {
+                // Value operations
                 CellOp::Set(value) => vec![BoundaryMutation::Set {
                     cell: cm.cell,
                     value,
@@ -175,6 +148,53 @@ impl From<ProgMor> for Vec<BoundaryMutation> {
                 }
                 CellOp::Mirror => vec![BoundaryMutation::Mirror { cell: cm.cell }],
                 CellOp::NoOp => vec![BoundaryMutation::NoOp],
+
+                // Cell-reference operations
+                CellOp::CopyFrom(from) => vec![BoundaryMutation::Copy { from, to: cm.cell }],
+                CellOp::AddFrom(source) => {
+                    vec![BoundaryMutation::AddFrom {
+                        source,
+                        target: cm.cell,
+                    }]
+                }
+                CellOp::SubFrom(source) => {
+                    vec![BoundaryMutation::SubFrom {
+                        source,
+                        target: cm.cell,
+                    }]
+                }
+                CellOp::MulFrom(source) => {
+                    vec![BoundaryMutation::MulFrom {
+                        source,
+                        target: cm.cell,
+                    }]
+                }
+                CellOp::Fma { a, b } => {
+                    vec![BoundaryMutation::Fma {
+                        a,
+                        b,
+                        target: cm.cell,
+                    }]
+                }
+                CellOp::Xor(source) => {
+                    vec![BoundaryMutation::Xor {
+                        source,
+                        target: cm.cell,
+                    }]
+                }
+                CellOp::CarryFrom { source, carry_to } => {
+                    vec![BoundaryMutation::CarryFrom {
+                        source,
+                        target: cm.cell,
+                        carry_to,
+                    }]
+                }
+                CellOp::MulScalar(scalar) => {
+                    vec![BoundaryMutation::Mul {
+                        cell: cm.cell,
+                        scalar,
+                    }]
+                }
             },
 
             ProgMor::Composite(mutations) => mutations
@@ -204,50 +224,50 @@ impl From<ProgMor> for Vec<BoundaryMutation> {
                     compensator1,
                     compensator2,
                 } => {
-                    // BalancedSet requires computing compensation
-                    // For now, we emit the primary set; compensation is state-dependent
+                    // BalancedSet: set + two compensation mutations
+                    // Compensation deltas are zero here; use conserved_op_to_mutations() for state-dependent expansion
                     vec![
                         BoundaryMutation::Set {
                             cell: target,
                             value,
                         },
-                        // Compensators would be computed at runtime
-                        BoundaryMutation::NoOp, // Placeholder for compensator1
-                        BoundaryMutation::NoOp, // Placeholder for compensator2
+                        BoundaryMutation::Sub {
+                            cell: compensator1,
+                            delta: 0,
+                        },
+                        BoundaryMutation::Sub {
+                            cell: compensator2,
+                            delta: 0,
+                        },
                     ]
-                    // Note: In practice, the executor should use the ConservedOp directly
-                    .into_iter()
-                    .filter(|m| !matches!(m, BoundaryMutation::NoOp))
-                    .chain(std::iter::once(BoundaryMutation::Set {
-                        cell: compensator1,
-                        value: Res96::new(0), // Placeholder
-                    }))
-                    .chain(std::iter::once(BoundaryMutation::Set {
-                        cell: compensator2,
-                        value: Res96::new(0), // Placeholder
-                    }))
-                    .collect()
                 }
                 ConservedOp::BalancedMirror {
                     cell,
                     compensator1,
                     compensator2,
                 } => {
-                    // Similar to BalancedSet, compensation is state-dependent
+                    // BalancedMirror: mirror + two compensation mutations
+                    // Compensation deltas are zero here; use conserved_op_to_mutations() for state-dependent expansion
                     vec![
                         BoundaryMutation::Mirror { cell },
-                        BoundaryMutation::Set {
+                        BoundaryMutation::Sub {
                             cell: compensator1,
-                            value: Res96::new(0), // Placeholder
+                            delta: 0,
                         },
-                        BoundaryMutation::Set {
+                        BoundaryMutation::Sub {
                             cell: compensator2,
-                            value: Res96::new(0), // Placeholder
+                            delta: 0,
                         },
                     ]
                 }
                 ConservedOp::NoOp => vec![],
             },
+
+            ProgMor::Sequence(first, second) => {
+                let mut result = Vec::<BoundaryMutation>::from(*first);
+                result.extend(Vec::<BoundaryMutation>::from(*second));
+                result
+            }
         }
     }
 }
@@ -271,10 +291,10 @@ impl MutationBridge for ProgMor {
             ProgMor::Id => true,
             ProgMor::CellMutation(cm) => !matches!(cm.op, CellOp::NoOp),
             ProgMor::Composite(cms) => cms.iter().all(|cm| !matches!(cm.op, CellOp::NoOp)),
-            ProgMor::Conserved(op) => matches!(
-                op,
-                ConservedOp::Swap { .. } | ConservedOp::Transfer { .. } | ConservedOp::NoOp
-            ),
+            ProgMor::Conserved(_) => true, // All conserved ops now convert directly
+            ProgMor::Sequence(first, second) => {
+                first.is_direct_conversion() && second.is_direct_conversion()
+            }
         }
     }
 }
@@ -285,16 +305,8 @@ impl MutationBridge for BoundaryMutation {
     }
 
     fn is_direct_conversion(&self) -> bool {
-        matches!(
-            self,
-            BoundaryMutation::Set { .. }
-                | BoundaryMutation::Add { .. }
-                | BoundaryMutation::Sub { .. }
-                | BoundaryMutation::Mirror { .. }
-                | BoundaryMutation::Swap { .. }
-                | BoundaryMutation::Transfer { .. }
-                | BoundaryMutation::NoOp
-        )
+        // All BoundaryMutation variants now have direct CellOp equivalents
+        true
     }
 }
 
@@ -319,6 +331,7 @@ pub fn mutations_to_morphism(mutations: &[BoundaryMutation]) -> ProgMor {
             ProgMor::Id => None,
             ProgMor::Conserved(_) => None, // Conserved ops handled separately
             ProgMor::Composite(cms) => cms.into_iter().next(),
+            ProgMor::Sequence(_, _) => None, // Sequences are composition results, not direct conversions
         })
         .collect();
 
@@ -331,10 +344,100 @@ pub fn mutations_to_morphism(mutations: &[BoundaryMutation]) -> ProgMor {
     }
 }
 
+/// Convert a ConservedOp to BoundaryMutations with proper compensation.
+///
+/// This function requires state access to compute the exact compensation
+/// deltas needed to preserve the total budget.
+///
+/// # Arguments
+///
+/// * `op` - The conserved operation to convert
+/// * `boundary` - Current boundary state for computing deltas
+///
+/// # Returns
+///
+/// A vector of BoundaryMutations that implement the conserved operation
+/// with proper budget compensation.
+#[must_use]
+pub fn conserved_op_to_mutations(
+    op: &ConservedOp,
+    boundary: &atlas_runtime::ToroidalBoundary,
+) -> Vec<BoundaryMutation> {
+    match *op {
+        ConservedOp::Swap { cell_a, cell_b } => {
+            vec![BoundaryMutation::Swap { cell_a, cell_b }]
+        }
+        ConservedOp::Transfer {
+            source,
+            target,
+            amount,
+        } => {
+            vec![BoundaryMutation::Transfer {
+                source,
+                target,
+                amount,
+            }]
+        }
+        ConservedOp::BalancedSet {
+            target,
+            value,
+            compensator1,
+            compensator2,
+        } => {
+            let old_value = boundary.get(target);
+            let delta = value.signed_budget() as i32 - old_value.signed_budget() as i32;
+
+            // Split compensation across two cells for stability
+            let comp1_delta = delta / 2;
+            let comp2_delta = delta - comp1_delta;
+
+            vec![
+                BoundaryMutation::Set {
+                    cell: target,
+                    value,
+                },
+                BoundaryMutation::Sub {
+                    cell: compensator1,
+                    delta: comp1_delta as i8,
+                },
+                BoundaryMutation::Sub {
+                    cell: compensator2,
+                    delta: comp2_delta as i8,
+                },
+            ]
+        }
+        ConservedOp::BalancedMirror {
+            cell,
+            compensator1,
+            compensator2,
+        } => {
+            let old_value = boundary.get(cell);
+            let new_value = old_value.mirror();
+            let delta = new_value.signed_budget() as i32 - old_value.signed_budget() as i32;
+
+            let comp1_delta = delta / 2;
+            let comp2_delta = delta - comp1_delta;
+
+            vec![
+                BoundaryMutation::Mirror { cell },
+                BoundaryMutation::Sub {
+                    cell: compensator1,
+                    delta: comp1_delta as i8,
+                },
+                BoundaryMutation::Sub {
+                    cell: compensator2,
+                    delta: comp2_delta as i8,
+                },
+            ]
+        }
+        ConservedOp::NoOp => vec![],
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use atlas_primitives::Cell;
+    use atlas_primitives::{Cell, Res96};
 
     fn cell(idx: usize) -> Cell {
         Cell::from_index(idx)
@@ -346,7 +449,7 @@ mod tests {
             cell: cell(42),
             value: Res96::new(50),
         };
-        let morphism = ProgMor::from(mutation.clone());
+        let morphism = ProgMor::from(mutation);
         let back: Vec<BoundaryMutation> = morphism.into();
         assert_eq!(back.len(), 1);
         assert!(matches!(

@@ -28,6 +28,7 @@ pub mod boundary;
 pub mod constants;
 pub mod qutype;
 pub mod types;
+pub mod verify;
 
 // Re-export everything for convenience
 pub use atlas::*;

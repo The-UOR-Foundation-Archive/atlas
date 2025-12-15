@@ -21,9 +21,8 @@ keywords = ["lean4", "verified", "computation", "atlas", "category-theory"]
 categories = ["mathematics", "science"]
 
 [dependencies]
-# Internal crates
-# NOTE: lean-ffi is optional to support GPU/WASM backends that can't use Lean4
-atlas-primitives = { path = "crates/atlas-primitives", default-features = false }
+# Internal crates - Lean4 FFI is always enabled (zero overhead in execution paths)
+atlas-primitives = { path = "crates/atlas-primitives" }
 atlas-runtime = { path = "crates/atlas-runtime", default-features = false }
 atlas-api = { path = "crates/atlas-api", default-features = false }
 
@@ -31,10 +30,7 @@ atlas-api = { path = "crates/atlas-api", default-features = false }
 criterion = { workspace = true }
 
 [features]
-# By default, enable lean-ffi for full Lean4 verification
-default = ["lean-ffi", "parallel", "mmap"]
-# Lean4 FFI - enable this for Lean4-verified computations
-lean-ffi = ["atlas-primitives/lean-ffi", "atlas-api/lean-ffi"]
+default = ["parallel", "mmap"]
 parallel = ["atlas-runtime/parallel", "atlas-api/parallel"]
 mmap = ["atlas-runtime/mmap", "atlas-api/mmap"]
 openapi = ["atlas-api/openapi"]

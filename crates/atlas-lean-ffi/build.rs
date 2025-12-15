@@ -22,10 +22,9 @@ fn main() {
 
     if lean_ffi_enabled {
         build_lean_ffi();
-    } else {
-        println!("cargo:warning=Building without Lean4 FFI (lean-ffi feature not enabled)");
-        println!("cargo:warning=Stub implementations will be used instead");
     }
+    // When lean-ffi is disabled, the crate provides empty modules (no FFI bindings)
+    // Consumer crates (atlas-primitives, atlas-runtime) always enable lean-ffi
 }
 
 /// Check if pre-generated C files exist in the IR directory

@@ -28,7 +28,7 @@ fn bench_apply_morphism(c: &mut Criterion) {
 
     c.bench_function("apply_morphism", |b| {
         b.iter_batched(
-            || ProgState::new_atlas(),
+            ProgState::new_atlas,
             |state| morphism.apply(black_box(state)),
             criterion::BatchSize::SmallInput,
         )
@@ -42,7 +42,7 @@ fn bench_trace(c: &mut Criterion) {
 
     c.bench_function("trace_100", |b| {
         b.iter_batched(
-            || ProgState::new_atlas(),
+            ProgState::new_atlas,
             |state| ComputationFunctor::trace(state, black_box(&morphisms)),
             criterion::BatchSize::SmallInput,
         )

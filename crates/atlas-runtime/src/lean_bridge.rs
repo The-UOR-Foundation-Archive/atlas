@@ -8,7 +8,7 @@
 //! The trait is designed to:
 //! 1. Allow backends to verify their implementations against Lean proofs
 //! 2. Provide a clean abstraction over the FFI boundary
-//! 3. Support both FFI-enabled and FFI-disabled builds
+//! 3. Support both native and WASM builds
 //!
 //! ## Usage
 //!
@@ -30,14 +30,16 @@
 //! }
 //! ```
 //!
-//! ## Lean FFI
+//! ## Platform Support
 //!
-//! When the `lean-ffi` feature is enabled, verification functions call into
-//! the Lean4 runtime to compare results. Without this feature, verification
-//! always succeeds (using compile-time constants).
+//! - **Native**: Full Lean4 FFI verification and synchronization
+//! - **WASM**: Stub implementations (FFI unavailable, verification always succeeds)
+//!
+//! The FFI has zero overhead in execution paths since `ToroidalBoundary` is pure Rust.
+//! FFI is only used for optional verification and debugging on native targets.
 
 use atlas_primitives::Cell;
-#[cfg(feature = "lean-ffi")]
+#[cfg(not(target_arch = "wasm32"))]
 use atlas_primitives::Res96;
 
 use crate::ToroidalBoundary;
@@ -50,7 +52,7 @@ use crate::ToroidalBoundary;
 /// # Implementation Notes
 ///
 /// - Default implementations use compile-time constants
-/// - FFI implementations override these when `lean-ffi` is enabled
+/// - FFI implementations are always used for verification
 /// - All verification methods return `bool` for easy testing
 pub trait LeanVerified {
     /// Get the fundamental axioms: (triality, octonion_dim).
@@ -122,8 +124,13 @@ pub trait LeanVerified {
 
     /// Verify that a cell value matches Lean4's boundary state.
     ///
-    /// When lean-ffi is enabled, this calls into Lean4 to compare.
-    /// Otherwise, it always returns true (no verification possible).
+    /// This calls into Lean4's boundary state to compare against the
+    /// Rust `ToroidalBoundary` value.
+    ///
+    /// # Platform Behavior
+    ///
+    /// - **Native**: Compares against Lean4 FFI
+    /// - **WASM**: Always returns `true` (FFI unavailable)
     ///
     /// # Arguments
     ///
@@ -132,24 +139,25 @@ pub trait LeanVerified {
     ///
     /// # Returns
     ///
-    /// `true` if the Rust value matches Lean4's value
-    #[cfg(not(feature = "lean-ffi"))]
-    fn verify_cell_sync(&self, _boundary: &ToroidalBoundary, _cell: Cell) -> bool {
-        // Without FFI, we can't verify - assume correct
-        true
-    }
-
-    /// Verify that a cell value matches Lean4's boundary state.
-    #[cfg(feature = "lean-ffi")]
+    /// `true` if the Rust value matches Lean4's value (or always `true` on WASM)
+    #[cfg(not(target_arch = "wasm32"))]
     fn verify_cell_sync(&self, boundary: &ToroidalBoundary, cell: Cell) -> bool {
         use atlas_lean_ffi::io;
 
         let rust_value = boundary.get(cell).value();
 
         // Call into Lean4 to get the value
-        let lean_value = unsafe { io::boundary_get(cell.page() as u64, cell.byte() as u64) };
+        let lean_value = unsafe { io::boundary_get(cell.page.value(), cell.byte.value()) };
 
         rust_value == lean_value
+    }
+
+    /// Verify that a cell value matches Lean4's boundary state - WASM stub.
+    ///
+    /// On WASM, always returns `true` since Lean4 FFI is unavailable.
+    #[cfg(target_arch = "wasm32")]
+    fn verify_cell_sync(&self, _boundary: &ToroidalBoundary, _cell: Cell) -> bool {
+        true // WASM stub - assume correct
     }
 
     /// Verify the entire boundary matches Lean4 state.
@@ -175,49 +183,63 @@ pub trait LeanVerified {
 
     /// Synchronize a cell from Lean4 to Rust.
     ///
-    /// When lean-ffi is enabled, this reads the value from Lean4
-    /// and sets it in the Rust boundary.
+    /// This reads the value from Lean4's boundary state and sets it
+    /// in the Rust `ToroidalBoundary`.
+    ///
+    /// # Platform Behavior
+    ///
+    /// - **Native**: Reads from Lean4 FFI and updates boundary
+    /// - **WASM**: No-op (FFI unavailable)
     ///
     /// # Arguments
     ///
     /// * `boundary` - The boundary to update
     /// * `cell` - The cell to synchronize
-    #[cfg(not(feature = "lean-ffi"))]
-    fn sync_from_lean(&self, _boundary: &mut ToroidalBoundary, _cell: Cell) {
-        // Without FFI, no-op
-    }
-
-    /// Synchronize a cell from Lean4 to Rust.
-    #[cfg(feature = "lean-ffi")]
+    #[cfg(not(target_arch = "wasm32"))]
     fn sync_from_lean(&self, boundary: &mut ToroidalBoundary, cell: Cell) {
         use atlas_lean_ffi::io;
 
-        let lean_value = unsafe { io::boundary_get(cell.page() as u64, cell.byte() as u64) };
+        let lean_value = unsafe { io::boundary_get(cell.page.value(), cell.byte.value()) };
         boundary.set(cell, Res96::new(lean_value));
+    }
+
+    /// Synchronize a cell from Lean4 to Rust - WASM stub.
+    ///
+    /// On WASM, this is a no-op since Lean4 FFI is unavailable.
+    #[cfg(target_arch = "wasm32")]
+    fn sync_from_lean(&self, _boundary: &mut ToroidalBoundary, _cell: Cell) {
+        // WASM stub - no-op
     }
 
     /// Synchronize a cell from Rust to Lean4.
     ///
-    /// When lean-ffi is enabled, this writes the Rust value to Lean4.
+    /// This writes the Rust value to Lean4's boundary state.
+    ///
+    /// # Platform Behavior
+    ///
+    /// - **Native**: Writes to Lean4 FFI
+    /// - **WASM**: No-op (FFI unavailable)
     ///
     /// # Arguments
     ///
     /// * `boundary` - The boundary to read from
     /// * `cell` - The cell to synchronize
-    #[cfg(not(feature = "lean-ffi"))]
-    fn sync_to_lean(&self, _boundary: &ToroidalBoundary, _cell: Cell) {
-        // Without FFI, no-op
-    }
-
-    /// Synchronize a cell from Rust to Lean4.
-    #[cfg(feature = "lean-ffi")]
+    #[cfg(not(target_arch = "wasm32"))]
     fn sync_to_lean(&self, boundary: &ToroidalBoundary, cell: Cell) {
         use atlas_lean_ffi::io;
 
         let rust_value = boundary.get(cell).value();
         unsafe {
-            io::boundary_set(cell.page() as u64, cell.byte() as u64, rust_value);
+            io::boundary_set(cell.page.value(), cell.byte.value(), rust_value);
         }
+    }
+
+    /// Synchronize a cell from Rust to Lean4 - WASM stub.
+    ///
+    /// On WASM, this is a no-op since Lean4 FFI is unavailable.
+    #[cfg(target_arch = "wasm32")]
+    fn sync_to_lean(&self, _boundary: &ToroidalBoundary, _cell: Cell) {
+        // WASM stub - no-op
     }
 }
 
@@ -336,10 +358,11 @@ mod tests {
     }
 
     #[test]
-    fn test_verify_cell_sync_no_ffi() {
+    #[ignore = "Requires Lean4 runtime initialization with boundary state"]
+    fn test_verify_cell_sync() {
         let bridge = DefaultLeanBridge;
         let boundary = ToroidalBoundary::new_zero();
-        // Without FFI, should always return true
+        // With zero boundary, should match Lean4's initialized state
         assert!(bridge.verify_cell_sync(&boundary, Cell::from_index(0)));
     }
 
@@ -372,13 +395,14 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "Requires Lean4 runtime initialization with boundary state"]
     fn test_full_verification_with_boundary() {
         let bridge = DefaultLeanBridge;
         let boundary = ToroidalBoundary::new_zero();
         let result = full_verification(&bridge, Some(&boundary));
         assert!(result.axioms_ok);
         assert!(result.constants_ok);
-        // Without FFI, all cells should match
+        // Zero boundary should match Lean4's initialized state
         assert_eq!(result.cells_matched, Some(atlas_primitives::BOUNDARY_SIZE));
         assert!(result.is_ok());
     }

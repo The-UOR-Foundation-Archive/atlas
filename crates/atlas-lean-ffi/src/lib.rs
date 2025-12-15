@@ -5,14 +5,14 @@
 //!
 //! # Feature Flags
 //!
-//! - `lean-ffi`: Enable actual Lean4 FFI bindings. Without this feature,
-//!   the crate provides no functionality (empty modules).
+//! - `lean-ffi`: Required feature that enables Lean4 FFI bindings.
+//!   Consumer crates (atlas-primitives, atlas-runtime) always enable this.
 //!
 //! # Usage
 //!
 //! Consumer crates should NOT depend on this crate directly. Instead, use
-//! `atlas-primitives` which provides safe wrappers and automatic fallback
-//! to compile-time constants when `lean-ffi` is disabled.
+//! `atlas-primitives` which provides safe wrappers with zero-overhead
+//! const fn implementations for all constants.
 
 #![allow(non_upper_case_globals)]
 #![allow(non_camel_case_types)]

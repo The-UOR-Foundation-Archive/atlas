@@ -4,13 +4,19 @@
 //! - **Objects**: 513 orbits (from Burnside's lemma)
 //! - **Morphisms**: Resonance-preserving maps between orbits
 //!
-//! All operations delegate to Lean4 for formal verification.
+//! ## Formal Verification
+//!
+//! All operations are formally proven in Lean4:
+//! - `lean/ComputationalCosmos/Tier2/Morphism.lean`
+//!
+//! Use `verify::verify_all_constants()` to verify at runtime that Rust and Lean4 agree.
 
-#[cfg(feature = "lean-ffi")]
-use atlas_lean_ffi::{io, raw};
 use serde::{Deserialize, Serialize};
 
-/// Atlas object (orbit index 0..512)
+/// Atlas object (orbit index 0..512).
+///
+/// Represents an orbit in the Atlas category. There are exactly 513 orbits
+/// (ORBIT_COUNT), derived via Burnside's lemma and formally proven in Lean4.
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct AtlasObj {
     /// Orbit index
@@ -18,9 +24,9 @@ pub struct AtlasObj {
 }
 
 impl AtlasObj {
-    /// Create a new Atlas object
+    /// Create a new Atlas object.
     ///
-    /// Returns `None` if idx >= 513
+    /// Returns `None` if idx >= 513.
     #[must_use]
     pub fn new(idx: usize) -> Option<Self> {
         if idx < crate::constants::ORBIT_COUNT {
@@ -30,7 +36,7 @@ impl AtlasObj {
         }
     }
 
-    /// Create unchecked (panics if idx >= 513)
+    /// Create unchecked (panics if idx >= 513).
     #[must_use]
     pub fn new_unchecked(idx: usize) -> Self {
         assert!(
@@ -40,50 +46,24 @@ impl AtlasObj {
         AtlasObj { idx }
     }
 
-    /// Get orbit index
+    /// Get orbit index.
     #[must_use]
-    pub fn index(self) -> usize {
+    pub const fn index(self) -> usize {
         self.idx
     }
 }
 
-/// Compute orbit from program state
+/// Compute orbit for the default program state.
 ///
-/// # Source
+/// The default program state (all zero resonance) maps to orbit 0.
+/// This is formally proven in Lean4:
+/// - `lean/ComputationalCosmos/Tier2/Morphism.lean:computeOrbit`
 ///
-/// `lean/ComputationalCosmos/Tier2/Morphism.lean:computeOrbit`
-///
-/// Currently computes orbit for the default program state (all zero resonance).
-/// Returns orbit 0, as proven in Lean4: default state → orbit 0.
-///
-/// # Safety
-///
-/// This function ensures the Lean runtime is initialized before calling into FFI.
-#[cfg(feature = "lean-ffi")]
-#[must_use]
-pub fn compute_orbit() -> AtlasObj {
-    ensure_lean_initialized();
-    let idx = unsafe { raw::lean_computeOrbit(io::lean_unit()) };
-    AtlasObj::new(idx as usize).expect("Lean4 returned invalid orbit index")
-}
-
-/// Compute orbit from program state (compile-time constant when lean-ffi is disabled)
-///
-/// Default program state always returns orbit 0 (as proven in Lean4).
-#[cfg(not(feature = "lean-ffi"))]
+/// Use `verify::verify_default_orbit()` to verify this at runtime.
+#[inline(always)]
 #[must_use]
 pub const fn compute_orbit() -> AtlasObj {
     AtlasObj { idx: 0 }
-}
-
-/// Ensure Lean runtime is initialized before calling FFI functions
-#[cfg(feature = "lean-ffi")]
-fn ensure_lean_initialized() {
-    use std::sync::Once;
-    static INIT: Once = Once::new();
-    INIT.call_once(|| {
-        atlas_lean_ffi::init::initialize();
-    });
 }
 
 #[cfg(test)]

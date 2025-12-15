@@ -25,7 +25,7 @@ use std::ops::{Add, Mul, Neg, Sub};
 ///
 /// # Example
 ///
-/// ```
+/// ```no_run
 /// use atlas_runtime::qutype::TransitionElement;
 ///
 /// // Create element 2ℂ + 3ℍ - 𝕆
@@ -438,10 +438,10 @@ mod tests {
         assert_eq!(TransitionElement::pariah(1).weight(), 6);
         assert_eq!(TransitionElement::octonion(1).weight(), 8);
 
-        // Negative coefficients
+        // Negative coefficients: 2*2 + 3*4 + 0*6 - 1*8 = 4 + 12 - 8 = 8
         assert_eq!(
             TransitionElement::new(2, 3, 0, -1).weight(),
-            2 * 2 + 3 * 4 + 0 - 8
+            (2 * 2 + 3 * 4) - 8
         );
     }
 

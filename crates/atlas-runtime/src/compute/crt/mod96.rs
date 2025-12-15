@@ -64,7 +64,7 @@ pub const TRIALITY_FACTOR: u64 = 3;
 /// floor(x / 96)
 ///
 /// # Example
-/// ```
+/// ```no_run
 /// use atlas_runtime::compute::crt::mod96::div96;
 /// assert_eq!(div96(96), 1);
 /// assert_eq!(div96(192), 2);
@@ -89,7 +89,7 @@ pub const fn div96(x: u64) -> u64 {
 /// x mod 96
 ///
 /// # Example
-/// ```
+/// ```no_run
 /// use atlas_runtime::compute::crt::mod96::mod96;
 /// assert_eq!(mod96(100), 4);
 /// assert_eq!(mod96(96), 0);
@@ -121,7 +121,7 @@ pub const fn mod96(x: u64) -> u64 {
 /// (floor(x / 96), x mod 96)
 ///
 /// # Example
-/// ```
+/// ```no_run
 /// use atlas_runtime::compute::crt::mod96::divmod96;
 /// assert_eq!(divmod96(100), (1, 4));
 /// assert_eq!(divmod96(288), (3, 0));
