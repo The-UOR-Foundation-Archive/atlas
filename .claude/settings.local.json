@@ -83,7 +83,13 @@
       "Bash(RUSTDOCFLAGS=\"-D warnings\" cargo doc:*)",
       "Bash(export LD_LIBRARY_PATH=\"$HOME/.elan/toolchains/leanprover--lean4---v4.13.0/lib/lean:$LD_LIBRARY_PATH\")",
       "Bash(cargo doc:*)",
-      "Bash(cargo tree --depth 1)"
+      "Bash(cargo tree --depth 1)",
+      "Bash(RUSTFLAGS=\"-C target-cpu=native\" cargo bench:*)",
+      "Bash(export LD_LIBRARY_PATH:*)",
+      "Bash(RUSTFLAGS=\"-C target-cpu=native\" cargo build:*)",
+      "Bash(RUSTFLAGS=\"-C target-cpu=native\" cargo test:*)",
+      "Bash(export LD_LIBRARY_PATH=\"/root/.elan/toolchains/leanprover-lean4-v4.16.0/lib/lean4/linux64:$LD_LIBRARY_PATH\":*)",
+      "Bash(LD_LIBRARY_PATH=\"/home/vscode/.elan/toolchains/leanprover--lean4---v4.13.0/lib/lean:$LD_LIBRARY_PATH\" RUSTFLAGS=\"-C target-cpu=native\" cargo bench:*)"
     ]
   }
 }

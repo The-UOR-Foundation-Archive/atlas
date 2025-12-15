@@ -91,7 +91,81 @@ pub use atlas_runtime::fusion::{
     TANH_MAP,
 };
 
+// =============================================================================
+// Categorical Computer API (Phase 5+)
+// =============================================================================
+
+/// Categorical execution system for backend-agnostic program execution.
+///
+/// This module provides the core traits and types for implementing
+/// categorical execution backends.
+pub mod categorical {
+    // Core execution traits
+    pub use atlas_runtime::backend::{AtlasBackend, ScalarBackend};
+    pub use atlas_runtime::executor::{CategoricalExecutor, ProgramResult};
+
+    // Program types
+    pub use atlas_runtime::builder::ProgramBuilder;
+    pub use atlas_runtime::program::{ElementwiseOp, FusedOp, Instruction, Program, ReductionOp};
+
+    // Boundary mutations
+    pub use atlas_runtime::{BoundaryMutation, ExecutionError, ExecutionResult};
+
+    // Sector-based parallel execution utilities (for external backends)
+    // These functions enable backends to implement true parallel execution
+    // by operating on independent triality sectors with rayon::join()
+    pub use atlas_runtime::{
+        apply_mutation_to_sector, apply_to_sector, SectorAccess, SectorPartition, SectorPattern,
+    };
+
+    // QuTypes algebraic system
+    pub use atlas_primitives::QuType;
+    pub use atlas_runtime::qutype::{algebra::TransitionElement, mapping::QuTypeCRT};
+
+    // Program category types from atlas-program
+    pub use atlas_program::{
+        // Atlas category
+        AtlasMor,
+        AtlasObj as ProgramAtlasObj,
+        CellMutation,
+        // Computation functor
+        ComputationFunctor,
+        ConservationError,
+        ConservationValidator,
+        ConservedOp,
+        // Conservation system
+        ConservedPath,
+        CrushOp,
+        DefaultValidator,
+        // L/R/κ operators
+        LiftOp,
+        // Program morphisms
+        ProgMor,
+        // Program state
+        ProgState,
+        // Error types
+        ProgramError,
+        RestrictOp,
+        CONSERVATION_PERIOD,
+    };
+
+    // Re-export functor submodule for ComputationPath
+    pub use atlas_program::functor::ComputationPath;
+
+    // Re-export operators constants (Griess algebra dimensions)
+    pub use atlas_program::operators::{
+        BOUNDARY_SIZE as OPERATORS_BOUNDARY_SIZE, CORRECTION_SECTOR,
+        GRIESS_DIM as OPERATORS_GRIESS_DIM, OCTONION_EXTENSION, TRIALITY_EXTENSION,
+    };
+}
+
+// Re-export key categorical types at top level for convenience
+pub use categorical::{
+    AtlasBackend, CategoricalExecutor, Program, ProgramBuilder, ProgramResult, ScalarBackend,
+};
+
 /// Prelude module for convenient imports
 pub mod prelude {
+    pub use super::categorical::*;
     pub use super::*;
 }

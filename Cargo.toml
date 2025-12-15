@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/atlas-lean-ffi",      # Raw FFI bindings to Lean4
     "crates/atlas-primitives",    # Lean4-backed primitives
+    "crates/atlas-program",       # Categorical program representation
     "crates/atlas-runtime",       # SIMD runtime
     "crates/atlas-api",
     "crates/atlas-memory",        # High-level API with OpenAPI
@@ -71,6 +72,7 @@ repository = "https://github.com/UOR-Foundation/atlas"
 # Internal crates
 atlas-lean-ffi = { path = "crates/atlas-lean-ffi" }
 atlas-primitives = { path = "crates/atlas-primitives" }
+atlas-program = { path = "crates/atlas-program" }
 atlas-runtime = { path = "crates/atlas-runtime" }
 atlas-api = { path = "crates/atlas-api" }
 atlas-memory = { path = "crates/atlas-memory" }

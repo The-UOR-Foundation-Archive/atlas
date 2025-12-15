@@ -26,6 +26,7 @@ pub mod atlas;
 pub mod axioms;
 pub mod boundary;
 pub mod constants;
+pub mod qutype;
 pub mod types;
 
 // Re-export everything for convenience
@@ -33,4 +34,5 @@ pub use atlas::*;
 pub use axioms::*;
 pub use boundary::*;
 pub use constants::*;
+pub use qutype::*;
 pub use types::*;

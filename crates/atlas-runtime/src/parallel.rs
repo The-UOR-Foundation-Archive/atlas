@@ -230,22 +230,49 @@ fn detect_homogeneous_sector(mutations: &[BoundaryMutation]) -> Option<TrialityI
     Some(first_sector)
 }
 
-/// Apply mutations to a sector slice
+/// Apply mutations to a sector slice (for external backend use).
 ///
-/// This is a helper function for parallel execution. It applies mutations
-/// to a sector slice using local indexing (offset subtracted).
+/// This function applies a batch of mutations to a sector slice using local
+/// indexing. External backends can use this with `rayon::join()` to achieve
+/// true parallel execution across triality sectors.
+///
+/// # Arguments
+///
+/// * `sector` - Mutable slice of Res96 values (one triality sector)
+/// * `mutations` - Mutations to apply (must be sector-local)
+/// * `offset` - Cell index offset for this sector (V=0, S=4096, C=8192)
+///
+/// # Example (External Backend)
+///
+/// ```ignore
+/// let (sector_v, sector_s, sector_c) = boundary.sectors_mut();
+/// rayon::join(
+///     || rayon::join(
+///         || apply_to_sector(&mut sector_v.cells, &partition.sector_v, 0),
+///         || apply_to_sector(&mut sector_s.cells, &partition.sector_s, CELLS_PER_SECTOR),
+///     ),
+///     || apply_to_sector(&mut sector_c.cells, &partition.sector_c, 2 * CELLS_PER_SECTOR),
+/// );
+/// ```
 #[cfg(feature = "parallel")]
-#[allow(dead_code)]
-fn apply_to_sector(sector: &mut [Res96], mutations: &[BoundaryMutation], offset: usize) {
+pub fn apply_to_sector(sector: &mut [Res96], mutations: &[BoundaryMutation], offset: usize) {
     for mutation in mutations {
         apply_mutation_to_sector(sector, mutation, offset);
     }
 }
 
-/// Apply a single mutation to a sector slice
+/// Apply a single mutation to a sector slice.
+///
+/// Low-level function for applying individual mutations to a sector.
+/// Used by `apply_to_sector` and available for fine-grained control.
+///
+/// # Arguments
+///
+/// * `sector` - Mutable slice of Res96 values
+/// * `mutation` - Single mutation to apply
+/// * `offset` - Cell index offset for this sector
 #[cfg(feature = "parallel")]
-#[allow(dead_code)]
-fn apply_mutation_to_sector(sector: &mut [Res96], mutation: &BoundaryMutation, offset: usize) {
+pub fn apply_mutation_to_sector(sector: &mut [Res96], mutation: &BoundaryMutation, offset: usize) {
     match *mutation {
         BoundaryMutation::Set { cell, value } => {
             if let Some(idx) = cell.index().checked_sub(offset) {

@@ -14,7 +14,14 @@ pub mod boundary {
     }
 
     impl CellRange {
-        pub fn new(start: CellCoord, end: CellCoord) -> Self {
+        /// Create a range from start cell and count of cells.
+        pub fn new(start: CellCoord, count: usize) -> Self {
+            let end = CellCoord::from_index(start.index() + count.saturating_sub(1));
+            Self { start, end }
+        }
+
+        /// Create a range from start and end cells (inclusive).
+        pub fn from_cells(start: CellCoord, end: CellCoord) -> Self {
             Self { start, end }
         }
 

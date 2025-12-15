@@ -1,0 +1,32 @@
+[package]
+name = "atlas-program"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Categorical program representation and computation functor for Atlas"
+keywords = ["atlas", "category-theory", "computation", "functor"]
+categories = ["mathematics", "science"]
+
+[dependencies]
+# Internal crates
+atlas-primitives = { workspace = true }
+atlas-runtime = { workspace = true }
+
+# Error handling
+thiserror = { workspace = true }
+
+# Optional serialization
+serde = { workspace = true, optional = true }
+
+[features]
+default = []
+serde = ["dep:serde"]
+
+[dev-dependencies]
+criterion = { workspace = true }
+
+[[bench]]
+name = "functor_bench"
+harness = false

@@ -27,11 +27,13 @@
 
 pub mod mod3;
 pub mod mod32;
+pub mod mod96;
 pub mod reconstruct;
 
 // Re-export commonly used functions
 pub use mod3::{mod3_arith, mod3_table, mul_mod3, mul_mod3_full};
 pub use mod32::{add_mod32, mod32, mul_mod32};
+pub use mod96::{div96, divmod96, extract_digit96_fast, mod96};
 pub use reconstruct::{mult_via_crt, reconstruct};
 
 #[cfg(target_arch = "x86_64")]

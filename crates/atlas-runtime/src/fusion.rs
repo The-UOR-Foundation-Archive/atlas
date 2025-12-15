@@ -5,6 +5,40 @@
 //! dense f32 values, operations work on resonance classes (0-95),
 //! allowing multiple activations to be composed into a single lookup.
 //!
+//! # ⚠️ Non-Categorical Extension
+//!
+//! **This module is a non-categorical extension to the Atlas framework.**
+//!
+//! The core Atlas categorical computer operates exclusively in ℤ/96ℤ
+//! (the resonance ring). All categorical operations are morphisms that
+//! transform boundary state via modular arithmetic only.
+//!
+//! This module bridges between:
+//! - **External f32 domain**: IEEE floating-point values from neural networks
+//! - **Categorical domain**: Resonance classes (0-95) in ℤ/96ℤ
+//!
+//! The bridge is implemented via **precomputed lookup tables** that map
+//! resonance classes through activation functions. Once values are in
+//! the resonance class domain, all operations are purely categorical.
+//!
+//! ## Why This Exists
+//!
+//! Neural network activations (sigmoid, tanh, ReLU, GELU) are inherently
+//! floating-point operations. Rather than executing these at runtime,
+//! we:
+//! 1. Precompute the mapping from input class → output class for each activation
+//! 2. Store these as 96-element lookup tables
+//! 3. Compose multiple activations into a single fused lookup table
+//!
+//! This allows O(1) activation with no floating-point at inference time.
+//!
+//! ## Categorical Purity
+//!
+//! The f32 computations in this module are **initialization-time only**.
+//! They compute the `SIGMOID_MAP`, `TANH_MAP`, etc. lookup tables.
+//! At execution time, only table lookups occur - these are purely categorical
+//! operations on ℤ/96ℤ indices.
+//!
 //! # Source of Truth
 //!
 //! This is the authoritative implementation of the resonance class system.
@@ -20,6 +54,7 @@
 //! let fused = compose_class_maps(&*SIGMOID_MAP, &*TANH_MAP);
 //!
 //! // Now fused[class] gives the result of both activations in O(1)
+//! // This lookup is purely categorical - no f32 at execution time
 //! ```
 
 use std::sync::LazyLock;

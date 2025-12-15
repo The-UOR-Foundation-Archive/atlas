@@ -10,6 +10,7 @@ description = "High-level user API for Atlas"
 [dependencies]
 atlas-primitives = { workspace = true }
 atlas-runtime = { workspace = true }
+atlas-program = { workspace = true }
 serde = { workspace = true }
 thiserror = { workspace = true }
 anyhow = { workspace = true }

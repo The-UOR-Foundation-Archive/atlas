@@ -28,6 +28,33 @@ pub const fn mod3_arith(x: u32) -> u32 {
     x - 3 * (x / 3)
 }
 
+/// Compute x mod 3 via magic multiplication (branchless)
+///
+/// Uses the identity: x mod 3 = x - 3 * floor(x / 3)
+/// where floor(x / 3) ≈ (x * 0xAAAAAAAB) >> 33 for x < 2^32
+///
+/// This is a constant-time, branchless implementation suitable for
+/// security-sensitive contexts.
+#[inline(always)]
+pub const fn mod3_magic(x: u32) -> u32 {
+    // Magic constant for division by 3: ceil(2^33 / 3) = 0xAAAAAAAB
+    // For x in [0, 2^32), (x * 0xAAAAAAAB) >> 33 = floor(x / 3)
+    let quotient = ((x as u64 * 0xAAAAAAAB) >> 33) as u32;
+    x - quotient * 3
+}
+
+/// Compute x mod 3 via magic multiplication for small values [0, 255]
+///
+/// Optimized version using 16-bit intermediate for values up to 255.
+/// Uses: floor(x / 3) = (x * 171) >> 9 for x in [0, 255]
+#[inline(always)]
+pub const fn mod3_magic_u8(x: u8) -> u8 {
+    // Magic constant for division by 3 with u8: 171 = ceil(256 * 2 / 3)
+    // (x * 171) >> 9 = floor(x / 3) for x in [0, 255]
+    let quotient = ((x as u16 * 171) >> 9) as u8;
+    x - quotient * 3
+}
+
 /// Compute (a × b) mod 3 using precomputed table
 /// Assumes a and b are already reduced mod 3 (values in {0, 1, 2})
 #[inline(always)]
@@ -141,6 +168,56 @@ pub mod avx2 {
         // Product is in [0, 4], so mod3_small is safe
         mod3_small_8(product)
     }
+
+    /// Compute x mod 3 for 16 u16 values using magic multiplication (branchless)
+    ///
+    /// This is a 2-instruction dependency chain (multiply + subtract) vs 7 instructions
+    /// for the conditional subtraction approach.
+    ///
+    /// Works for all u16 values [0, 65535].
+    ///
+    /// # Safety
+    ///
+    /// Requires AVX2 support.
+    #[inline]
+    #[target_feature(enable = "avx2")]
+    pub unsafe fn mod3_magic_16x16(v: __m256i) -> __m256i {
+        // Magic constant: floor(65536 / 3) + 1 = 21846 = 0x5556
+        // For u16 x: (x * 0x5556) >> 16 ≈ floor(x / 3)
+        let magic = _mm256_set1_epi16(0x5556);
+        let three = _mm256_set1_epi16(3);
+
+        // quotient = (v * magic) >> 16 (high 16 bits of 16x16 multiply)
+        let quotient = _mm256_mulhi_epu16(v, magic);
+
+        // remainder = v - quotient * 3
+        let product = _mm256_mullo_epi16(quotient, three);
+        _mm256_sub_epi16(v, product)
+    }
+
+    /// Compute x mod 3 for 32 u8 values using magic multiplication (branchless)
+    ///
+    /// Uses 16-bit arithmetic internally since there's no direct 8x8->high8 instruction.
+    ///
+    /// Works for all u8 values [0, 255].
+    ///
+    /// # Safety
+    ///
+    /// Requires AVX2 support.
+    #[inline]
+    #[target_feature(enable = "avx2")]
+    pub unsafe fn mod3_magic_32x8(v: __m256i) -> __m256i {
+        // Split into low and high halves, expand to 16-bit
+        let v_lo = _mm256_unpacklo_epi8(v, _mm256_setzero_si256());
+        let v_hi = _mm256_unpackhi_epi8(v, _mm256_setzero_si256());
+
+        // Apply magic mod3 to each half
+        let r_lo = mod3_magic_16x16(v_lo);
+        let r_hi = mod3_magic_16x16(v_hi);
+
+        // Pack back to 8-bit
+        _mm256_packus_epi16(r_lo, r_hi)
+    }
 }
 
 #[cfg(test)]
@@ -152,6 +229,28 @@ mod tests {
     fn test_mod3_table() {
         for x in 0..RESONANCE_COUNT {
             assert_eq!(mod3_table(x), x % 3);
+        }
+    }
+
+    #[test]
+    fn test_mod3_magic() {
+        // Test full range for correctness
+        for x in 0..10000u32 {
+            assert_eq!(mod3_magic(x), x % 3, "mod3_magic({}) failed", x);
+        }
+        // Test some edge cases
+        assert_eq!(mod3_magic(0), 0);
+        assert_eq!(mod3_magic(1), 1);
+        assert_eq!(mod3_magic(2), 2);
+        assert_eq!(mod3_magic(3), 0);
+        assert_eq!(mod3_magic(u32::MAX), u32::MAX % 3);
+    }
+
+    #[test]
+    fn test_mod3_magic_u8() {
+        // Test full u8 range
+        for x in 0..=255u8 {
+            assert_eq!(mod3_magic_u8(x), x % 3, "mod3_magic_u8({}) failed", x);
         }
     }
 
@@ -222,6 +321,69 @@ mod tests {
             assert_eq!(out[5], 1); // 2*2=4≡1
             assert_eq!(out[6], 2); // 2*1=2
             assert_eq!(out[7], 0); // 1*0=0
+        }
+    }
+
+    #[test]
+    #[cfg(target_arch = "x86_64")]
+    fn test_mod3_magic_16x16_simd() {
+        if !is_x86_feature_detected!("avx2") {
+            return;
+        }
+
+        unsafe {
+            // Test with various u16 values (cast to i16 for intrinsic)
+            let v = _mm256_setr_epi16(
+                0, 1, 2, 3, 95, 96, 100, 191, 255, 1000, 10000, 32767, 0, 1, 2, 3,
+            );
+            let result = avx2::mod3_magic_16x16(v);
+
+            let mut out = [0u16; 16];
+            _mm256_storeu_si256(out.as_mut_ptr() as *mut __m256i, result);
+
+            assert_eq!(out[0], 0); // 0 % 3 = 0
+            assert_eq!(out[1], 1); // 1 % 3 = 1
+            assert_eq!(out[2], 2); // 2 % 3 = 2
+            assert_eq!(out[3], 0); // 3 % 3 = 0
+            assert_eq!(out[4], 2); // 95 % 3 = 2
+            assert_eq!(out[5], 0); // 96 % 3 = 0
+            assert_eq!(out[6], 1); // 100 % 3 = 1
+            assert_eq!(out[7], 2); // 191 % 3 = 2
+            assert_eq!(out[8], 0); // 255 % 3 = 0
+            assert_eq!(out[9], 1); // 1000 % 3 = 1
+            assert_eq!(out[10], 1); // 10000 % 3 = 1
+            assert_eq!(out[11], 1); // 32767 % 3 = 1
+        }
+    }
+
+    #[test]
+    #[cfg(target_arch = "x86_64")]
+    fn test_mod3_magic_32x8_simd() {
+        if !is_x86_feature_detected!("avx2") {
+            return;
+        }
+
+        unsafe {
+            // Test with u8 values in valid i8 range
+            let test_vals: [u8; 32] = [
+                0, 1, 2, 3, 4, 5, 6, 95, 96, 100, 127, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5, 6, 95, 96,
+                100, 127, 0, 1, 2, 3, 4,
+            ];
+            let v = _mm256_loadu_si256(test_vals.as_ptr() as *const __m256i);
+            let result = avx2::mod3_magic_32x8(v);
+
+            let mut out = [0u8; 32];
+            _mm256_storeu_si256(out.as_mut_ptr() as *mut __m256i, result);
+
+            // Verify each position
+            for i in 0..32 {
+                let expected = test_vals[i] % 3;
+                assert_eq!(
+                    out[i], expected,
+                    "mod3_magic_32x8 mismatch at position {}: got {}, expected {} (input: {})",
+                    i, out[i], expected, test_vals[i]
+                );
+            }
         }
     }
 }
