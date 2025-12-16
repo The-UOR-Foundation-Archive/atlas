@@ -7,6 +7,8 @@
 //! - `Cosmos::matmul_large()` at various matrix sizes
 
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
+#[cfg(target_arch = "x86_64")]
+use criterion::{BenchmarkId, Throughput};
 
 use atlas::Cosmos;
 
