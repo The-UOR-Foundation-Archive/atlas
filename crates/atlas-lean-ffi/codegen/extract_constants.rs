@@ -158,7 +158,7 @@ fn generate_axioms_file(constants: &[Constant]) {
 
         let fn_name = to_snake_case(constant.name);
         output.push_str(&format!("/// Get {} value.\n", constant.name));
-        output.push_str(&format!("///\n"));
+        output.push_str("///\n");
         output.push_str(&format!(
             "/// Returns {} (formally proven in Lean4).\n",
             constant.value
@@ -238,13 +238,13 @@ fn generate_constants_file(constants: &[Constant]) {
             _ => "Other Constants",
         };
 
-        output.push_str(&format!(
-            "// ============================================================================\n"
-        ));
+        output.push_str(
+            "// ============================================================================\n",
+        );
         output.push_str(&format!("// {}\n", level_name));
-        output.push_str(&format!(
-            "// ============================================================================\n\n"
-        ));
+        output.push_str(
+            "// ============================================================================\n\n",
+        );
 
         for constant in level_constants {
             let const_name = to_screaming_snake_case(constant.name);

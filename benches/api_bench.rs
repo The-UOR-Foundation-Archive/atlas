@@ -6,7 +6,7 @@
 //! - `Cosmos::constants()` retrieval
 //! - `Cosmos::matmul_large()` at various matrix sizes
 
-use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
+use criterion::{black_box, criterion_group, criterion_main, Criterion};
 
 use atlas::Cosmos;
 
