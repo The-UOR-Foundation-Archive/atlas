@@ -7,7 +7,7 @@
 //!
 //! ## Key Concepts
 //!
-//! - **Total Budget:** Σ budgetInt(cell[i]) across all 12,288 cells
+//! - **Total Budget:** Σ budgetInt(cell\[i\]) across all 12,288 cells
 //! - **Flux:** Budget change at each computation step
 //! - **C768:** Total flux over the conservation period (768 steps)
 //! - **Conservation Period:** 768 = LCM(48, 256)

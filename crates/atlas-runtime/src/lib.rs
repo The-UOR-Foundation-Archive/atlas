@@ -477,7 +477,7 @@ impl PackedTrialitySector {
         self.fma_scalar(a, k);
     }
 
-    /// Scalar FMA: target[i] += a[i] * k (mod 96)
+    /// Scalar FMA: target\[i\] += a\[i\] * k (mod 96)
     pub fn fma_scalar(&mut self, a: &PackedTrialitySector, k: ResCRTPacked) {
         let k_r32 = k.r32() as u16;
         let k_r3 = k.r3() as u16;

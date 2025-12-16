@@ -253,7 +253,7 @@ impl Instruction {
 pub enum FusedOp {
     /// Matrix multiplication in ℤ/96ℤ.
     ///
-    /// C[i,j] += Σ A[i,k] * B[k,j] (mod 96)
+    /// C\[i,j\] += Σ A\[i,k\] * B\[k,j\] (mod 96)
     MatMul {
         /// Start cell for matrix A
         a_start: Cell,
@@ -271,7 +271,7 @@ pub enum FusedOp {
 
     /// Elementwise operation in ℤ/96ℤ.
     ///
-    /// output[i] = op(input[i]) (mod 96)
+    /// output\[i\] = op(input\[i\]) (mod 96)
     Elementwise {
         /// Input cell range
         input: CellRange,

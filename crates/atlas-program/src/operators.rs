@@ -2,8 +2,8 @@
 //!
 //! Three operators connect the boundary to the higher-dimensional Griess algebra.
 //!
-//! - **L (Lift):** Boundary → Griess[196,884]
-//! - **R (Restrict):** Griess[196,884] → Boundary
+//! - **L (Lift):** Boundary → Griess\[196,884\]
+//! - **R (Restrict):** Griess\[196,884\] → Boundary
 //! - **κ (Crush):** Res96 → Bool
 //!
 //! ## Mathematical Background
@@ -40,7 +40,7 @@ pub const OCTONION_EXTENSION: usize = 147_456;
 /// Correction sector (C(24,2) = 276)
 pub const CORRECTION_SECTOR: usize = 276;
 
-/// Lift Operator: L: Boundary → Griess[196,884]
+/// Lift Operator: L: Boundary → Griess\[196,884\]
 ///
 /// Embeds boundary cells into the 196,884-dimensional Griess space.
 ///
@@ -106,7 +106,7 @@ impl LiftOp {
     }
 }
 
-/// Restrict Operator: R: Griess[196,884] → Boundary
+/// Restrict Operator: R: Griess\[196,884\] → Boundary
 ///
 /// Projects bulk states back to the boundary.
 ///
