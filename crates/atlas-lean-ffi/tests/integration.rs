@@ -134,6 +134,7 @@ mod ffi_tests {
     fn test_axiom_constants() {
         ensure_initialized();
 
+        let _lock = init::LeanLock::new();
         unsafe {
             let unit = io::lean_unit();
 
@@ -150,6 +151,7 @@ mod ffi_tests {
     fn test_derived_constants_level1() {
         ensure_initialized();
 
+        let _lock = init::LeanLock::new();
         unsafe {
             let unit = io::lean_unit();
 
@@ -162,6 +164,7 @@ mod ffi_tests {
     fn test_derived_constants_level2() {
         ensure_initialized();
 
+        let _lock = init::LeanLock::new();
         unsafe {
             let unit = io::lean_unit();
 
@@ -180,6 +183,7 @@ mod ffi_tests {
     fn test_derived_constants_level3() {
         ensure_initialized();
 
+        let _lock = init::LeanLock::new();
         unsafe {
             let unit = io::lean_unit();
 
@@ -201,6 +205,7 @@ mod ffi_tests {
     fn test_derived_constants_level4() {
         ensure_initialized();
 
+        let _lock = init::LeanLock::new();
         unsafe {
             let unit = io::lean_unit();
 
@@ -213,6 +218,7 @@ mod ffi_tests {
     fn test_compute_orbit() {
         ensure_initialized();
 
+        let _lock = init::LeanLock::new();
         unsafe {
             let unit = io::lean_unit();
 
@@ -226,6 +232,7 @@ mod ffi_tests {
     fn test_boundary_operations_basic() {
         ensure_initialized();
 
+        let _lock = init::LeanLock::new();
         unsafe {
             // Test basic set and get
             io::boundary_set(0, 0, 42);
@@ -247,6 +254,7 @@ mod ffi_tests {
     fn test_boundary_operations_all_pages() {
         ensure_initialized();
 
+        let _lock = init::LeanLock::new();
         unsafe {
             // Test first and last valid pages
             io::boundary_set(0, 0, 11);
@@ -261,6 +269,7 @@ mod ffi_tests {
     fn test_boundary_operations_modulo_96() {
         ensure_initialized();
 
+        let _lock = init::LeanLock::new();
         unsafe {
             // Values should be taken modulo 96
             io::boundary_set(0, 0, 96);
@@ -281,6 +290,7 @@ mod ffi_tests {
         const NUM_THREADS: usize = 10;
         const READS_PER_THREAD: usize = 100;
 
+        let _lock = init::LeanLock::new();
         unsafe {
             // Set up test values
             for page in 0..10 {
@@ -323,6 +333,7 @@ mod ffi_tests {
         const NUM_THREADS: usize = 10;
         const WRITES_PER_THREAD: usize = 50;
 
+        let _lock = init::LeanLock::new();
         unsafe {
             // Each thread writes to its own page
             let barrier = Arc::new(Barrier::new(NUM_THREADS));
@@ -355,6 +366,7 @@ mod ffi_tests {
         const NUM_THREADS: usize = 20;
         const OPS_PER_THREAD: usize = 100;
 
+        let _lock = init::LeanLock::new();
         unsafe {
             // Initialize a test value
             io::boundary_set(10, 0, 50);
@@ -400,6 +412,7 @@ mod ffi_tests {
     fn test_lean_lock_guard_sequential() {
         ensure_initialized();
 
+        let _lock = init::LeanLock::new();
         unsafe {
             // Test sequential lock acquisitions
             {
@@ -448,6 +461,7 @@ mod ffi_tests {
     fn test_constants_are_consistent() {
         ensure_initialized();
 
+        let _lock = init::LeanLock::new();
         unsafe {
             let unit = io::lean_unit();
 

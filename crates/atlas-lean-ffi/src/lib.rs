@@ -145,6 +145,12 @@ pub mod init {
     /// Use this instead of manually calling lock/unlock.
     pub struct LeanLock;
 
+    impl Default for LeanLock {
+        fn default() -> Self {
+            Self::new()
+        }
+    }
+
     impl LeanLock {
         /// Acquire the Lean runtime lock
         ///
