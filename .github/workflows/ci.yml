@@ -244,7 +244,9 @@ jobs:
       - name: Run benchmarks
         run: |
           export LD_LIBRARY_PATH="$HOME/.elan/toolchains/leanprover--lean4---v4.13.0/lib/lean:$LD_LIBRARY_PATH"
-          cargo bench --all-features
+          RUSTFLAGS="-C target-cpu=native" cargo bench --all-features
+        env:
+          RUSTFLAGS: "-C target-cpu=native"
 
       - name: Upload benchmark results
         uses: actions/upload-artifact@v4
