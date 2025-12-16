@@ -187,7 +187,10 @@ mod ffi_tests {
             let unit = io::lean_unit();
 
             let conservation_period = raw::lean_conservationPeriod(unit);
-            assert_eq!(conservation_period, 768, "Conservation period must equal 768");
+            assert_eq!(
+                conservation_period, 768,
+                "Conservation period must equal 768"
+            );
 
             let boundary_aut_order = raw::lean_boundaryAutOrder(unit);
             assert_eq!(
@@ -235,7 +238,6 @@ mod ffi_tests {
         let _lock = init::LeanLock::new();
         // Lock released automatically when _lock goes out of scope
     }
-
 
     #[test]
     fn test_lean_lock_try_timeout() {
