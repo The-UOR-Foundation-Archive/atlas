@@ -9,6 +9,7 @@ on:
 env:
   RUST_BACKTRACE: 1
   CARGO_TERM_COLOR: always
+  RUSTFLAGS: "-C target-cpu=native"
 
 jobs:
   build-and-package:
@@ -25,6 +26,8 @@ jobs:
 
       - name: Build atlas workspace
         run: cargo build --workspace --release --all-features
+        env:
+          RUSTFLAGS: "-C target-cpu=native"
 
       - name: Build hologram-backend workspace
         run: cargo build --workspace --release --all-features

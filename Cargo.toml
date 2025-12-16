@@ -30,7 +30,7 @@ atlas-api = { path = "crates/atlas-api", default-features = false }
 criterion = { workspace = true }
 
 [features]
-default = ["parallel", "mmap"]
+default = ["parallel", "mmap", "simd"]
 parallel = ["atlas-runtime/parallel", "atlas-api/parallel"]
 mmap = ["atlas-runtime/mmap", "atlas-api/mmap"]
 openapi = ["atlas-api/openapi"]

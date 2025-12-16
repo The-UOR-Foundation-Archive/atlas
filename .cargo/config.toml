@@ -1,10 +1,11 @@
 # Cargo configuration for the Atlas workspace
 #
-# Runtime library path for Lean4 shared libraries
-# This rpath ensures libleanshared.so can be found at runtime
+# Performance: Enable native CPU features (AVX2/AVX-512) for optimal SIMD performance
+# Runtime library path for Lean4 shared libraries (rpath ensures libleanshared.so is found)
 
 [target.'cfg(not(target_arch = "wasm32"))']
 rustflags = [
+    "-C", "target-cpu=native",
     "-C", "link-arg=-Wl,-rpath,/home/vscode/.elan/toolchains/leanprover--lean4---v4.13.0/lib/lean",
 ]
 
