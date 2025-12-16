@@ -41,24 +41,14 @@ jobs:
           RUSTFLAGS: "-C target-cpu=native"
           LD_LIBRARY_PATH: "$HOME/.elan/toolchains/leanprover--lean4---v4.13.0/lib/lean"
 
-      - name: Build hologram-backend workspace
-        run: cargo build --workspace --release --all-features
-        working-directory: hologram-backend
-
       - name: Package atlas crates
         run: cargo package --workspace --all-features --allow-dirty
-
-      - name: Package hologram-backend crates
-        run: cargo package --workspace --all-features --allow-dirty
-        working-directory: hologram-backend
 
       - name: Create artifacts directory
         run: mkdir -p artifacts
 
       - name: Copy package artifacts
-        run: |
-          find target/package -name '*.crate' -exec cp {} artifacts/ \;
-          find hologram-backend/target/package -name '*.crate' -exec cp {} artifacts/ \; || true
+        run: find target/package -name '*.crate' -exec cp {} artifacts/ \;
 
       - name: Upload package artifacts
         uses: actions/upload-artifact@v6
