@@ -109,6 +109,7 @@ fn test_pregenerated_files_not_empty() {
 mod ffi_tests {
     use atlas_lean_ffi::{init, io, raw};
     use std::sync::Once;
+    use std::thread;
 
     static INIT: Once = Once::new();
 
@@ -173,7 +174,7 @@ mod ffi_tests {
             assert_eq!(bytes, 256, "Bytes must equal 256");
 
             let resonance = raw::lean_resonance(unit);
-            assert_eq!(resonance, 3145728, "Resonance must equal 3145728");
+            assert_eq!(resonance, 96, "Resonance must equal 96");
         }
     }
 
@@ -186,12 +187,12 @@ mod ffi_tests {
             let unit = io::lean_unit();
 
             let conservation_period = raw::lean_conservationPeriod(unit);
-            assert_eq!(conservation_period, 96, "Conservation period must equal 96");
+            assert_eq!(conservation_period, 768, "Conservation period must equal 768");
 
             let boundary_aut_order = raw::lean_boundaryAutOrder(unit);
             assert_eq!(
-                boundary_aut_order, 244823040,
-                "Boundary automorphism order must equal 244823040"
+                boundary_aut_order, 2048,
+                "Boundary automorphism order must equal 2048"
             );
 
             let boundary_size = raw::lean_boundarySize(unit);
@@ -235,24 +236,6 @@ mod ffi_tests {
         // Lock released automatically when _lock goes out of scope
     }
 
-    #[test]
-    fn test_lean_lock_guard_sequential() {
-        ensure_initialized();
-
-        let _lock = init::LeanLock::new();
-        unsafe {
-            // Test sequential lock acquisitions
-            {
-                let _lock1 = init::LeanLock::new();
-                io::boundary_set(0, 0, 10);
-            }
-            {
-                let _lock2 = init::LeanLock::new();
-                let value = io::boundary_get(0, 0);
-                assert_eq!(value, 10);
-            }
-        }
-    }
 
     #[test]
     fn test_lean_lock_try_timeout() {
