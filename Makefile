@@ -1,5 +1,5 @@
 # Makefile for Atlas main workspace
-.PHONY: help build test fmt clippy clean lean no-lean
+.PHONY: help build test fmt clippy clean lean no-lean lean-rebuild lean-check lean-clean
 
 # Default target shows help
 .DEFAULT_GOAL := help
@@ -10,13 +10,18 @@ help:
 	@echo "════════════════════════════════════════════════════════════"
 	@echo ""
 	@echo "Building:"
+	@echo "  make build        - Build all workspace crates (uses pre-generated C files)"
 	@echo "  make lean         - Build WITH Lean4 (requires Lean4 installed)"
 	@echo "  make no-lean      - Build WITHOUT Lean4 (GPU/WASM compatible)"
-	@echo "  make build        - Build with default features"
 	@echo ""
 	@echo "Testing:"
 	@echo "  make test         - Run tests WITHOUT Lean4"
 	@echo "  make test-lean    - Run tests WITH Lean4"
+	@echo ""
+	@echo "Lean4 FFI Development:"
+	@echo "  make lean-rebuild - Rebuild C files from Lean sources (after editing .lean files)"
+	@echo "  make lean-check   - Verify pre-generated C files are current (CI use)"
+	@echo "  make lean-clean   - Clean Lean build artifacts"
 	@echo ""
 	@echo "Development:"
 	@echo "  make fmt          - Format all code"
@@ -59,3 +64,54 @@ clippy:
 # Clean
 clean:
 	cargo clean
+
+# Rebuild Lean FFI (main developer workflow)
+lean-rebuild:
+	@echo "=== Rebuilding Lean4 FFI ==="
+	@command -v lean >/dev/null 2>&1 || { \
+		echo "Error: Lean4 not found. Install with:"; \
+		echo "  curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh"; \
+		exit 1; \
+	}
+	@echo "Building Lean4 sources..."
+	cd lean && lake build
+	@echo "Copying generated C files..."
+	ATLAS_REBUILD_LEAN=1 cargo build -p atlas-lean-ffi
+	@echo ""
+	@echo "=== Changes to commit ==="
+	@git status crates/atlas-lean-ffi/lean_generated/
+	@FILE_COUNT=$$(find crates/atlas-lean-ffi/lean_generated -name "*.c" 2>/dev/null | wc -l); \
+	echo ""; \
+	echo "Total C files: $$FILE_COUNT (expected: 28)"; \
+	if [ "$$FILE_COUNT" -ne 28 ]; then \
+		echo "WARNING: File count mismatch!"; \
+		exit 1; \
+	fi
+	@echo ""
+	@echo "Next steps:"
+	@echo "  1. Review: git diff crates/atlas-lean-ffi/lean_generated/"
+	@echo "  2. Commit: git add lean/ crates/atlas-lean-ffi/lean_generated/"
+	@echo "  3. Commit: git commit -m 'chore: update Lean formalization'"
+
+# Check if pre-generated files match Lean sources (CI use)
+lean-check:
+	@echo "Verifying pre-generated C files are current..."
+	@command -v lean >/dev/null 2>&1 || { \
+		echo "Error: Lean4 not found (required for verification)"; \
+		exit 1; \
+	}
+	cd lean && lake build
+	ATLAS_REBUILD_LEAN=1 cargo build -p atlas-lean-ffi
+	@if ! git diff --quiet crates/atlas-lean-ffi/lean_generated/; then \
+		echo "Error: Pre-generated C files are out of date!"; \
+		echo "Run: make lean-rebuild"; \
+		git diff --stat crates/atlas-lean-ffi/lean_generated/; \
+		exit 1; \
+	fi
+	@echo "✓ Pre-generated C files are current"
+
+# Clean Lean build artifacts
+lean-clean:
+	@echo "Cleaning Lean build artifacts..."
+	cd lean && lake clean
+	rm -rf lean/.lake/build

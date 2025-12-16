@@ -9,6 +9,11 @@ description = "Raw FFI bindings to Lean4-compiled ComputationalCosmos library"
 
 [dependencies]
 thiserror.workspace = true
+regex = { workspace = true, optional = true }
+walkdir = { workspace = true, optional = true }
+
+[dev-dependencies]
+walkdir.workspace = true
 
 [build-dependencies]
 bindgen.workspace = true
@@ -18,10 +23,16 @@ cc.workspace = true
 [features]
 default = []  # Consumer crates enable lean-ffi explicitly
 lean-ffi = []
+codegen = ["dep:regex", "dep:walkdir"]  # For extracting constants from C
 
 [lib]
 name = "atlas_lean_ffi"
 path = "src/lib.rs"
+
+[[bin]]
+name = "extract-lean-constants"
+path = "codegen/extract_constants.rs"
+required-features = ["codegen"]
 
 # This crate is internal-only, not meant for direct use
 [package.metadata.docs.rs]

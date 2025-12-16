@@ -9,6 +9,9 @@ Cargo.lock
 *.olean
 .*.trace
 
+# Note: crates/atlas-lean-ffi/lean_generated/ is NOT ignored - these pre-generated
+# C files are committed to the repository so builds work without Lean4 installed
+
 # LaTeX
 /latex/build/
 *.aux

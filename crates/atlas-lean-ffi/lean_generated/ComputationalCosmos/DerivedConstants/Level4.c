@@ -1,0 +1,582 @@
+// Lean compiler output
+// Module: ComputationalCosmos.DerivedConstants.Level4
+// Imports: Init ComputationalCosmos.DerivedConstants.Level3 ComputationalCosmos.GroupTheory.Burnside
+#include <lean/lean.h>
+#if defined(__clang__)
+#pragma clang diagnostic ignored "-Wunused-parameter"
+#pragma clang diagnostic ignored "-Wunused-label"
+#elif defined(__GNUC__) && !defined(__CLANG__)
+#pragma GCC diagnostic ignored "-Wunused-parameter"
+#pragma GCC diagnostic ignored "-Wunused-label"
+#pragma GCC diagnostic ignored "-Wunused-but-set-variable"
+#endif
+#ifdef __cplusplus
+extern "C" {
+#endif
+extern lean_object* l_ComputationalCosmos_DerivedConstants_L2_bytesPerPage;
+static uint8_t l_ComputationalCosmos_DerivedConstants_L4_orbit__central__product___nativeDecide__1___closed__2;
+extern lean_object* l_ComputationalCosmos_DerivedConstants_L0_triality;
+static uint8_t l_ComputationalCosmos_DerivedConstants_L4_near__boundary___nativeDecide__1___closed__2;
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_near__boundary___nativeDecide__1;
+extern lean_object* l_ComputationalCosmos_DerivedConstants_L1_centralCharge;
+static lean_object* l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__1;
+LEAN_EXPORT lean_object* l_ComputationalCosmos_DerivedConstants_L4_jordanDim;
+static lean_object* l_ComputationalCosmos_DerivedConstants_L4_orbit__central__product___nativeDecide__1___closed__1;
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_resonance__term___nativeDecide__1;
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_orbitCount__val___nativeDecide__1;
+static lean_object* l_ComputationalCosmos_DerivedConstants_L4_near__boundary___nativeDecide__1___closed__1;
+static uint8_t l_ComputationalCosmos_DerivedConstants_L4_jordan__triality___nativeDecide__1___closed__1;
+static uint8_t l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1___closed__2;
+static uint8_t l_ComputationalCosmos_DerivedConstants_L4_orbitCount__val___nativeDecide__1___closed__1;
+static lean_object* l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__2;
+static lean_object* l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__3;
+static uint8_t l_ComputationalCosmos_DerivedConstants_L4_orbit__period__relation___nativeDecide__1___closed__2;
+static lean_object* l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__1;
+static uint8_t l_ComputationalCosmos_DerivedConstants_L4_correction__term___nativeDecide__1___closed__2;
+LEAN_EXPORT uint64_t lean_orbitCount(lean_object*);
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_master__expanded___nativeDecide__1;
+LEAN_EXPORT lean_object* l_ComputationalCosmos_DerivedConstants_L4_constants;
+lean_object* lean_nat_div(lean_object*, lean_object*);
+extern lean_object* l_ComputationalCosmos_DerivedConstants_L3_boundarySize;
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_orbit__period__relation___nativeDecide__1;
+static uint8_t l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__4;
+static lean_object* l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1___closed__1;
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_orbit__unique__constraints___nativeDecide__1;
+static uint8_t l_ComputationalCosmos_DerivedConstants_L4_complement__255___nativeDecide__1___closed__2;
+static uint8_t l_ComputationalCosmos_DerivedConstants_L4_resonance__term___nativeDecide__1___closed__1;
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1;
+static uint8_t l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__3;
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_orbit__factorization___nativeDecide__1;
+extern lean_object* l_ComputationalCosmos_GroupTheory_boundaryFixedPointSum;
+static lean_object* l_ComputationalCosmos_DerivedConstants_L4_constants___closed__1;
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1;
+LEAN_EXPORT lean_object* l_ComputationalCosmos_DerivedConstants_L4_orbitCount;
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_correction__term___nativeDecide__1;
+lean_object* lean_nat_pow(lean_object*, lean_object*);
+extern lean_object* l_ComputationalCosmos_GroupTheory_boundaryAutOrder;
+uint8_t lean_nat_dec_eq(lean_object*, lean_object*);
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1;
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_jordan__triality___nativeDecide__1;
+static lean_object* l_ComputationalCosmos_DerivedConstants_L4_orbit__period__relation___nativeDecide__1___closed__1;
+lean_object* lean_nat_sub(lean_object*, lean_object*);
+lean_object* lean_nat_mul(lean_object*, lean_object*);
+LEAN_EXPORT lean_object* l_ComputationalCosmos_DerivedConstants_L4_orbitCountFFI___boxed(lean_object*);
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_jordanDim__necessity;
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_complement__255___nativeDecide__1;
+static lean_object* l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__2;
+static lean_object* l_ComputationalCosmos_DerivedConstants_L4_correction__term___nativeDecide__1___closed__1;
+extern lean_object* l_ComputationalCosmos_DerivedConstants_L3_conservationPeriod;
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_orbit__central__product___nativeDecide__1;
+LEAN_EXPORT uint8_t l_ComputationalCosmos_DerivedConstants_L4_orbitCount__necessity;
+lean_object* lean_nat_add(lean_object*, lean_object*);
+static lean_object* l_ComputationalCosmos_DerivedConstants_L4_orbitCount___closed__1;
+static lean_object* l_ComputationalCosmos_DerivedConstants_L4_constants___closed__2;
+static lean_object* l_ComputationalCosmos_DerivedConstants_L4_complement__255___nativeDecide__1___closed__1;
+extern lean_object* l_ComputationalCosmos_DerivedConstants_L2_resonanceCount;
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_orbitCount___closed__1() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; lean_object* x_3; 
+x_1 = l_ComputationalCosmos_GroupTheory_boundaryFixedPointSum;
+x_2 = l_ComputationalCosmos_GroupTheory_boundaryAutOrder;
+x_3 = lean_nat_div(x_1, x_2);
+return x_3;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_orbitCount() {
+_start:
+{
+lean_object* x_1; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_orbitCount___closed__1;
+return x_1;
+}
+}
+LEAN_EXPORT uint64_t lean_orbitCount(lean_object* x_1) {
+_start:
+{
+uint64_t x_2; 
+lean_dec(x_1);
+x_2 = 513;
+return x_2;
+}
+}
+LEAN_EXPORT lean_object* l_ComputationalCosmos_DerivedConstants_L4_orbitCountFFI___boxed(lean_object* x_1) {
+_start:
+{
+uint64_t x_2; lean_object* x_3; 
+x_2 = lean_orbitCount(x_1);
+x_3 = lean_box_uint64(x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_orbitCount__val___nativeDecide__1___closed__1() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; uint8_t x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_orbitCount;
+x_2 = lean_unsigned_to_nat(513u);
+x_3 = lean_nat_dec_eq(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_orbitCount__val___nativeDecide__1() {
+_start:
+{
+uint8_t x_1; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_orbitCount__val___nativeDecide__1___closed__1;
+return x_1;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_orbitCount__necessity() {
+_start:
+{
+uint8_t x_1; 
+x_1 = 3;
+return x_1;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__factorization___nativeDecide__1() {
+_start:
+{
+uint8_t x_1; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_orbitCount__val___nativeDecide__1___closed__1;
+return x_1;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1___closed__1() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; lean_object* x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L0_triality;
+x_2 = lean_unsigned_to_nat(3u);
+x_3 = lean_nat_pow(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1___closed__2() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; uint8_t x_3; 
+x_1 = lean_unsigned_to_nat(27u);
+x_2 = l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1___closed__1;
+x_3 = lean_nat_dec_eq(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1() {
+_start:
+{
+uint8_t x_1; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1___closed__2;
+return x_1;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_jordanDim() {
+_start:
+{
+lean_object* x_1; 
+x_1 = lean_unsigned_to_nat(27u);
+return x_1;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_jordanDim__necessity() {
+_start:
+{
+uint8_t x_1; 
+x_1 = 1;
+return x_1;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_jordan__triality___nativeDecide__1___closed__1() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; uint8_t x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_jordanDim;
+x_2 = l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1___closed__1;
+x_3 = lean_nat_dec_eq(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_jordan__triality___nativeDecide__1() {
+_start:
+{
+uint8_t x_1; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_jordan__triality___nativeDecide__1___closed__1;
+return x_1;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__1() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; lean_object* x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_orbitCount;
+x_2 = lean_unsigned_to_nat(17u);
+x_3 = lean_nat_mul(x_1, x_2);
+return x_3;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__2() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; lean_object* x_3; 
+x_1 = lean_unsigned_to_nat(90u);
+x_2 = l_ComputationalCosmos_DerivedConstants_L2_resonanceCount;
+x_3 = lean_nat_mul(x_1, x_2);
+return x_3;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__3() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; lean_object* x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__2;
+x_2 = lean_unsigned_to_nat(81u);
+x_3 = lean_nat_add(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__4() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; uint8_t x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__1;
+x_2 = l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__3;
+x_3 = lean_nat_dec_eq(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1() {
+_start:
+{
+uint8_t x_1; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__4;
+return x_1;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_master__expanded___nativeDecide__1() {
+_start:
+{
+uint8_t x_1; 
+x_1 = 1;
+return x_1;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_resonance__term___nativeDecide__1___closed__1() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; uint8_t x_3; 
+x_1 = lean_unsigned_to_nat(8640u);
+x_2 = l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__2;
+x_3 = lean_nat_dec_eq(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_resonance__term___nativeDecide__1() {
+_start:
+{
+uint8_t x_1; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_resonance__term___nativeDecide__1___closed__1;
+return x_1;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_correction__term___nativeDecide__1___closed__1() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; lean_object* x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L0_triality;
+x_2 = lean_unsigned_to_nat(4u);
+x_3 = lean_nat_pow(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_correction__term___nativeDecide__1___closed__2() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; uint8_t x_3; 
+x_1 = lean_unsigned_to_nat(81u);
+x_2 = l_ComputationalCosmos_DerivedConstants_L4_correction__term___nativeDecide__1___closed__1;
+x_3 = lean_nat_dec_eq(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_correction__term___nativeDecide__1() {
+_start:
+{
+uint8_t x_1; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_correction__term___nativeDecide__1___closed__2;
+return x_1;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__period__relation___nativeDecide__1___closed__1() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; lean_object* x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_orbitCount;
+x_2 = lean_unsigned_to_nat(255u);
+x_3 = lean_nat_add(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__period__relation___nativeDecide__1___closed__2() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; uint8_t x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_orbit__period__relation___nativeDecide__1___closed__1;
+x_2 = l_ComputationalCosmos_DerivedConstants_L3_conservationPeriod;
+x_3 = lean_nat_dec_eq(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__period__relation___nativeDecide__1() {
+_start:
+{
+uint8_t x_1; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_orbit__period__relation___nativeDecide__1___closed__2;
+return x_1;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_complement__255___nativeDecide__1___closed__1() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; lean_object* x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L2_bytesPerPage;
+x_2 = lean_unsigned_to_nat(1u);
+x_3 = lean_nat_sub(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_complement__255___nativeDecide__1___closed__2() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; uint8_t x_3; 
+x_1 = lean_unsigned_to_nat(255u);
+x_2 = l_ComputationalCosmos_DerivedConstants_L4_complement__255___nativeDecide__1___closed__1;
+x_3 = lean_nat_dec_eq(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_complement__255___nativeDecide__1() {
+_start:
+{
+uint8_t x_1; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_complement__255___nativeDecide__1___closed__2;
+return x_1;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__central__product___nativeDecide__1___closed__1() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; lean_object* x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_orbitCount;
+x_2 = l_ComputationalCosmos_DerivedConstants_L1_centralCharge;
+x_3 = lean_nat_mul(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__central__product___nativeDecide__1___closed__2() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; uint8_t x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_orbit__central__product___nativeDecide__1___closed__1;
+x_2 = lean_unsigned_to_nat(12312u);
+x_3 = lean_nat_dec_eq(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__central__product___nativeDecide__1() {
+_start:
+{
+uint8_t x_1; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_orbit__central__product___nativeDecide__1___closed__2;
+return x_1;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_near__boundary___nativeDecide__1___closed__1() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; lean_object* x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L3_boundarySize;
+x_2 = l_ComputationalCosmos_DerivedConstants_L1_centralCharge;
+x_3 = lean_nat_add(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_near__boundary___nativeDecide__1___closed__2() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; uint8_t x_3; 
+x_1 = lean_unsigned_to_nat(12312u);
+x_2 = l_ComputationalCosmos_DerivedConstants_L4_near__boundary___nativeDecide__1___closed__1;
+x_3 = lean_nat_dec_eq(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_near__boundary___nativeDecide__1() {
+_start:
+{
+uint8_t x_1; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_near__boundary___nativeDecide__1___closed__2;
+return x_1;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__1() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; lean_object* x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L3_boundarySize;
+x_2 = l_ComputationalCosmos_DerivedConstants_L1_centralCharge;
+x_3 = lean_nat_div(x_1, x_2);
+return x_3;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__2() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; lean_object* x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__1;
+x_2 = lean_unsigned_to_nat(1u);
+x_3 = lean_nat_add(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__3() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; uint8_t x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_orbitCount;
+x_2 = l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__2;
+x_3 = lean_nat_dec_eq(x_1, x_2);
+return x_3;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1() {
+_start:
+{
+uint8_t x_1; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__3;
+return x_1;
+}
+}
+static uint8_t _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__unique__constraints___nativeDecide__1() {
+_start:
+{
+uint8_t x_1; 
+x_1 = 1;
+return x_1;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_constants___closed__1() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; lean_object* x_3; 
+x_1 = lean_box(0);
+x_2 = l_ComputationalCosmos_DerivedConstants_L4_jordanDim;
+x_3 = lean_alloc_ctor(1, 2, 0);
+lean_ctor_set(x_3, 0, x_2);
+lean_ctor_set(x_3, 1, x_1);
+return x_3;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_constants___closed__2() {
+_start:
+{
+lean_object* x_1; lean_object* x_2; lean_object* x_3; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_orbitCount;
+x_2 = l_ComputationalCosmos_DerivedConstants_L4_constants___closed__1;
+x_3 = lean_alloc_ctor(1, 2, 0);
+lean_ctor_set(x_3, 0, x_1);
+lean_ctor_set(x_3, 1, x_2);
+return x_3;
+}
+}
+static lean_object* _init_l_ComputationalCosmos_DerivedConstants_L4_constants() {
+_start:
+{
+lean_object* x_1; 
+x_1 = l_ComputationalCosmos_DerivedConstants_L4_constants___closed__2;
+return x_1;
+}
+}
+lean_object* initialize_Init(uint8_t builtin, lean_object*);
+lean_object* initialize_ComputationalCosmos_DerivedConstants_Level3(uint8_t builtin, lean_object*);
+lean_object* initialize_ComputationalCosmos_GroupTheory_Burnside(uint8_t builtin, lean_object*);
+static bool _G_initialized = false;
+LEAN_EXPORT lean_object* initialize_ComputationalCosmos_DerivedConstants_Level4(uint8_t builtin, lean_object* w) {
+lean_object * res;
+if (_G_initialized) return lean_io_result_mk_ok(lean_box(0));
+_G_initialized = true;
+res = initialize_Init(builtin, lean_io_mk_world());
+if (lean_io_result_is_error(res)) return res;
+lean_dec_ref(res);
+res = initialize_ComputationalCosmos_DerivedConstants_Level3(builtin, lean_io_mk_world());
+if (lean_io_result_is_error(res)) return res;
+lean_dec_ref(res);
+res = initialize_ComputationalCosmos_GroupTheory_Burnside(builtin, lean_io_mk_world());
+if (lean_io_result_is_error(res)) return res;
+lean_dec_ref(res);
+l_ComputationalCosmos_DerivedConstants_L4_orbitCount___closed__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_orbitCount___closed__1();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_orbitCount___closed__1);
+l_ComputationalCosmos_DerivedConstants_L4_orbitCount = _init_l_ComputationalCosmos_DerivedConstants_L4_orbitCount();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_orbitCount);
+l_ComputationalCosmos_DerivedConstants_L4_orbitCount__val___nativeDecide__1___closed__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_orbitCount__val___nativeDecide__1___closed__1();
+l_ComputationalCosmos_DerivedConstants_L4_orbitCount__val___nativeDecide__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_orbitCount__val___nativeDecide__1();
+l_ComputationalCosmos_DerivedConstants_L4_orbitCount__necessity = _init_l_ComputationalCosmos_DerivedConstants_L4_orbitCount__necessity();
+l_ComputationalCosmos_DerivedConstants_L4_orbit__factorization___nativeDecide__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__factorization___nativeDecide__1();
+l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1___closed__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1___closed__1();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1___closed__1);
+l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1___closed__2 = _init_l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1___closed__2();
+l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_factor__27___nativeDecide__1();
+l_ComputationalCosmos_DerivedConstants_L4_jordanDim = _init_l_ComputationalCosmos_DerivedConstants_L4_jordanDim();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_jordanDim);
+l_ComputationalCosmos_DerivedConstants_L4_jordanDim__necessity = _init_l_ComputationalCosmos_DerivedConstants_L4_jordanDim__necessity();
+l_ComputationalCosmos_DerivedConstants_L4_jordan__triality___nativeDecide__1___closed__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_jordan__triality___nativeDecide__1___closed__1();
+l_ComputationalCosmos_DerivedConstants_L4_jordan__triality___nativeDecide__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_jordan__triality___nativeDecide__1();
+l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__1();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__1);
+l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__2 = _init_l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__2();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__2);
+l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__3 = _init_l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__3();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__3);
+l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__4 = _init_l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1___closed__4();
+l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_master__formula___nativeDecide__1();
+l_ComputationalCosmos_DerivedConstants_L4_master__expanded___nativeDecide__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_master__expanded___nativeDecide__1();
+l_ComputationalCosmos_DerivedConstants_L4_resonance__term___nativeDecide__1___closed__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_resonance__term___nativeDecide__1___closed__1();
+l_ComputationalCosmos_DerivedConstants_L4_resonance__term___nativeDecide__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_resonance__term___nativeDecide__1();
+l_ComputationalCosmos_DerivedConstants_L4_correction__term___nativeDecide__1___closed__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_correction__term___nativeDecide__1___closed__1();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_correction__term___nativeDecide__1___closed__1);
+l_ComputationalCosmos_DerivedConstants_L4_correction__term___nativeDecide__1___closed__2 = _init_l_ComputationalCosmos_DerivedConstants_L4_correction__term___nativeDecide__1___closed__2();
+l_ComputationalCosmos_DerivedConstants_L4_correction__term___nativeDecide__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_correction__term___nativeDecide__1();
+l_ComputationalCosmos_DerivedConstants_L4_orbit__period__relation___nativeDecide__1___closed__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__period__relation___nativeDecide__1___closed__1();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_orbit__period__relation___nativeDecide__1___closed__1);
+l_ComputationalCosmos_DerivedConstants_L4_orbit__period__relation___nativeDecide__1___closed__2 = _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__period__relation___nativeDecide__1___closed__2();
+l_ComputationalCosmos_DerivedConstants_L4_orbit__period__relation___nativeDecide__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__period__relation___nativeDecide__1();
+l_ComputationalCosmos_DerivedConstants_L4_complement__255___nativeDecide__1___closed__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_complement__255___nativeDecide__1___closed__1();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_complement__255___nativeDecide__1___closed__1);
+l_ComputationalCosmos_DerivedConstants_L4_complement__255___nativeDecide__1___closed__2 = _init_l_ComputationalCosmos_DerivedConstants_L4_complement__255___nativeDecide__1___closed__2();
+l_ComputationalCosmos_DerivedConstants_L4_complement__255___nativeDecide__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_complement__255___nativeDecide__1();
+l_ComputationalCosmos_DerivedConstants_L4_orbit__central__product___nativeDecide__1___closed__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__central__product___nativeDecide__1___closed__1();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_orbit__central__product___nativeDecide__1___closed__1);
+l_ComputationalCosmos_DerivedConstants_L4_orbit__central__product___nativeDecide__1___closed__2 = _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__central__product___nativeDecide__1___closed__2();
+l_ComputationalCosmos_DerivedConstants_L4_orbit__central__product___nativeDecide__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__central__product___nativeDecide__1();
+l_ComputationalCosmos_DerivedConstants_L4_near__boundary___nativeDecide__1___closed__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_near__boundary___nativeDecide__1___closed__1();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_near__boundary___nativeDecide__1___closed__1);
+l_ComputationalCosmos_DerivedConstants_L4_near__boundary___nativeDecide__1___closed__2 = _init_l_ComputationalCosmos_DerivedConstants_L4_near__boundary___nativeDecide__1___closed__2();
+l_ComputationalCosmos_DerivedConstants_L4_near__boundary___nativeDecide__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_near__boundary___nativeDecide__1();
+l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__1();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__1);
+l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__2 = _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__2();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__2);
+l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__3 = _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1___closed__3();
+l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__from__boundary___nativeDecide__1();
+l_ComputationalCosmos_DerivedConstants_L4_orbit__unique__constraints___nativeDecide__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_orbit__unique__constraints___nativeDecide__1();
+l_ComputationalCosmos_DerivedConstants_L4_constants___closed__1 = _init_l_ComputationalCosmos_DerivedConstants_L4_constants___closed__1();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_constants___closed__1);
+l_ComputationalCosmos_DerivedConstants_L4_constants___closed__2 = _init_l_ComputationalCosmos_DerivedConstants_L4_constants___closed__2();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_constants___closed__2);
+l_ComputationalCosmos_DerivedConstants_L4_constants = _init_l_ComputationalCosmos_DerivedConstants_L4_constants();
+lean_mark_persistent(l_ComputationalCosmos_DerivedConstants_L4_constants);
+return lean_io_result_mk_ok(lean_box(0));
+}
+#ifdef __cplusplus
+}
+#endif

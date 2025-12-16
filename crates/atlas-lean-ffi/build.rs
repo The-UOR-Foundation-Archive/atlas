@@ -5,6 +5,7 @@ use walkdir::WalkDir;
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-env-changed=ATLAS_REBUILD_LEAN");
 
     // Skip Lean build for WASM and other unsupported targets
     let target = env::var("TARGET").unwrap_or_default();
@@ -27,70 +28,6 @@ fn main() {
     // Consumer crates (atlas-primitives, atlas-runtime) always enable lean-ffi
 }
 
-/// Check if pre-generated C files exist in the IR directory
-fn c_files_exist(lean_ir_path: &PathBuf) -> bool {
-    if !lean_ir_path.exists() {
-        return false;
-    }
-
-    // Check if there's at least one .c file
-    WalkDir::new(lean_ir_path)
-        .into_iter()
-        .filter_map(|e| e.ok())
-        .any(|e| e.path().extension().is_some_and(|ext| ext == "c"))
-}
-
-/// Check if Lean source files are newer than generated C files
-fn lean_sources_changed(lean_dir: &PathBuf, lean_ir_path: &PathBuf) -> bool {
-    // Get the modification time of the newest C file
-    let mut newest_c_time: Option<std::time::SystemTime> = None;
-    for entry in WalkDir::new(lean_ir_path)
-        .into_iter()
-        .filter_map(|e| e.ok())
-        .filter(|e| e.path().extension().is_some_and(|ext| ext == "c"))
-    {
-        if let Ok(metadata) = entry.metadata() {
-            if let Ok(modified) = metadata.modified() {
-                newest_c_time = Some(match newest_c_time {
-                    Some(current) => current.max(modified),
-                    None => modified,
-                });
-            }
-        }
-    }
-
-    let Some(c_time) = newest_c_time else {
-        // No C files found, need to regenerate
-        return true;
-    };
-
-    // Check if any .lean file is newer than the C files
-    for entry in WalkDir::new(lean_dir)
-        .into_iter()
-        .filter_map(|e| e.ok())
-        .filter(|e| e.path().extension().is_some_and(|ext| ext == "lean"))
-    {
-        // Skip .lake directory
-        if entry.path().to_string_lossy().contains(".lake") {
-            continue;
-        }
-
-        if let Ok(metadata) = entry.metadata() {
-            if let Ok(modified) = metadata.modified() {
-                if modified > c_time {
-                    println!(
-                        "cargo:warning=Lean source file changed: {}",
-                        entry.path().display()
-                    );
-                    return true;
-                }
-            }
-        }
-    }
-
-    false
-}
-
 fn build_lean_ffi() {
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let workspace_root = manifest_dir
@@ -99,34 +36,62 @@ fn build_lean_ffi() {
         .expect("Failed to find workspace root");
 
     let lean_dir = workspace_root.join("lean");
-    let lean_ir_path = lean_dir.join(".lake/build/ir");
 
-    // Only trigger rerun if lean sources change (not always)
-    for entry in WalkDir::new(&lean_dir)
-        .max_depth(5)
-        .into_iter()
-        .filter_map(|e| e.ok())
-        .filter(|e| e.path().extension().is_some_and(|ext| ext == "lean"))
-    {
-        // Skip .lake directory
-        if !entry.path().to_string_lossy().contains(".lake") {
-            println!("cargo:rerun-if-changed={}", entry.path().display());
+    // Check if manual rebuild requested
+    if env::var("ATLAS_REBUILD_LEAN").is_ok() {
+        println!("cargo:warning=ATLAS_REBUILD_LEAN set: Rebuilding from Lean sources");
+
+        // Run lake build
+        run_lake_build(&lean_dir);
+
+        // Copy generated files to lean_generated/
+        let source = lean_dir.join(".lake/build/ir/ComputationalCosmos");
+        let dest = manifest_dir.join("lean_generated/ComputationalCosmos");
+        copy_generated_files(&source, &dest);
+
+        println!("cargo:warning=Generated C files updated in lean_generated/");
+        println!("cargo:warning=Please commit: git add crates/atlas-lean-ffi/lean_generated/");
+    } else {
+        println!("cargo:warning=Using pre-generated Lean C files (no rebuild)");
+    }
+
+    // Always compile from lean_generated/ (whether just copied or existing)
+    let c_source_path = manifest_dir.join("lean_generated");
+    compile_lean_c_files(&c_source_path);
+}
+
+fn copy_generated_files(source: &PathBuf, dest: &PathBuf) {
+    use std::fs;
+
+    println!("cargo:warning=Copying generated files from {} to {}", source.display(), dest.display());
+
+    if dest.exists() {
+        fs::remove_dir_all(dest).expect("Failed to remove old generated files");
+    }
+
+    // Recursive copy
+    for entry in WalkDir::new(source).into_iter().filter_map(|e| e.ok()) {
+        let rel_path = entry.path().strip_prefix(source).unwrap();
+        let target = dest.join(rel_path);
+
+        if entry.file_type().is_dir() {
+            fs::create_dir_all(&target).ok();
+        } else {
+            if let Some(parent) = target.parent() {
+                fs::create_dir_all(parent).ok();
+            }
+            fs::copy(entry.path(), &target).expect("Failed to copy file");
         }
     }
 
-    // Check if we need to regenerate C files
-    let need_rebuild =
-        !c_files_exist(&lean_ir_path) || lean_sources_changed(&lean_dir, &lean_ir_path);
+    // Count files
+    let file_count = WalkDir::new(dest)
+        .into_iter()
+        .filter_map(|e| e.ok())
+        .filter(|e| e.path().extension().is_some_and(|ext| ext == "c"))
+        .count();
 
-    if need_rebuild {
-        println!("cargo:warning=Lean4 C files need regeneration, running lake build...");
-        run_lake_build(&lean_dir);
-    } else {
-        println!("cargo:warning=Using pre-generated Lean4 C files (no changes detected)");
-    }
-
-    // Now compile the C files (this always happens)
-    compile_lean_c_files(&lean_ir_path);
+    println!("cargo:warning=Copied {} C files to lean_generated/", file_count);
 }
 
 fn run_lake_build(lean_dir: &PathBuf) {

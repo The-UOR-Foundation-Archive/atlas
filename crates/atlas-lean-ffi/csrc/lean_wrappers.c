@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <pthread.h>
+#include <time.h>
 
 // Forward declarations for Lean runtime initialization
 // These are exported from libleanshared.so
@@ -45,6 +46,10 @@ lean_object* lean_box_wrapper(size_t n) {
 static pthread_once_t lean_init_once = PTHREAD_ONCE_INIT;
 static bool lean_runtime_initialized = false;
 
+// Global mutex to protect all Lean4 runtime calls
+// Lean4 runtime is single-threaded, so we must serialize all FFI calls
+static pthread_mutex_t lean_runtime_mutex = PTHREAD_MUTEX_INITIALIZER;
+
 // Internal initialization function called exactly once
 static void lean_do_initialize(void) {
     // Step 1: Initialize Lean runtime memory management
@@ -82,4 +87,32 @@ void lean_initialize_runtime_safe(void) {
 // Check if we've initialized the runtime
 bool lean_is_runtime_initialized(void) {
     return lean_runtime_initialized;
+}
+
+// Lock the Lean runtime mutex before calling any Lean functions
+// Call this before ANY lean_* function that accesses mutable state
+void lean_runtime_lock(void) {
+    pthread_mutex_lock(&lean_runtime_mutex);
+}
+
+// Unlock the Lean runtime mutex after calling Lean functions
+// Call this after ALL lean_* functions complete
+void lean_runtime_unlock(void) {
+    pthread_mutex_unlock(&lean_runtime_mutex);
+}
+
+// Try to lock with timeout (for debugging deadlocks)
+// Returns 1 if locked, 0 if timeout
+int lean_runtime_try_lock_timeout_ms(int timeout_ms) {
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    ts.tv_sec += timeout_ms / 1000;
+    ts.tv_nsec += (timeout_ms % 1000) * 1000000;
+    if (ts.tv_nsec >= 1000000000) {
+        ts.tv_sec++;
+        ts.tv_nsec -= 1000000000;
+    }
+
+    int result = pthread_mutex_timedlock(&lean_runtime_mutex, &ts);
+    return (result == 0) ? 1 : 0;
 }

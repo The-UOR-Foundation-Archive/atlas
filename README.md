@@ -62,41 +62,103 @@ Atlas is the Rust implementation providing a zero-copy, conservation-preserving 
 
 ### Prerequisites
 
+**For Building and Running:**
 - **Rust**: See `rust-toolchain.toml` (nightly)
-- **Lean4** with elan: https://leanprover.github.io/lean4/doc/setup.html
+- **No Lean4 required**: Atlas uses pure Rust at runtime (no FFI overhead)
+
+**For Lean Development (optional):**
+- **Lean4 Toolchain**: Only needed if modifying `.lean` sources or running CI verification
+  ```bash
+  curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
+  ```
+
+**For LaTeX (optional):**
 - **LaTeX**: TeX Live or equivalent distribution
-- **Git hooks**: `git config core.hooksPath .githooks`
 
 ### Building
 
+#### Quick Build (No Lean4 Required)
+
+Atlas uses pure Rust for execution - no Lean4 FFI at runtime:
+
+```bash
+# Using Makefile (recommended)
+make build          # Build all workspace crates
+make test           # Run all tests
+make help           # Show all available targets
+
+# Or using cargo directly
+cargo build --workspace
+cargo test --workspace --lib
+```
+
+**Lean4 Integration:** Rust constants are formally verified in CI to match Lean4 proofs, but FFI is not used at runtime. This provides formal correctness guarantees while maintaining zero FFI overhead and supporting all platforms (CPU, CUDA, WASM, WebGPU).
+
+#### Development Workflow
+
 **Rust:**
 ```bash
-cargo build --workspace
-cargo test --workspace
-cargo clippy --workspace --all-targets -- -D warnings
-cargo fmt --all
+make build          # Build all crates
+make test           # Run tests
+make fmt            # Format code
+make clippy         # Run linter
+make clean          # Clean artifacts
 ```
 
-**Lean4:**
+**Lean4 Development** (only if modifying `.lean` sources):
+```bash
+# Edit Lean sources in lean/
+vim lean/ComputationalCosmos/Foundation/Axioms.lean
+
+# Rebuild C files and update Rust constants
+make lean-rebuild
+vim crates/atlas-primitives/src/axioms.rs  # Update if values changed
+
+# Optional: Verify locally (requires Lean4 runtime)
+cargo test -p atlas-primitives --features ffi
+
+# Review and commit changes
+git diff lean/ crates/atlas-primitives/
+git add lean/ crates/atlas-primitives/ crates/atlas-lean-ffi/lean_generated/
+git commit -m "feat: update Lean formalization"
+```
+
+CI automatically verifies that Rust constants match Lean4 proofs.
+
+**Lean4 Formalization** (verification only):
 ```bash
 cd lean
-lake update
-lake build
-lake test
+lake build          # Build Lean proofs
+lake test           # Run Lean tests
 ```
 
-**LaTeX:**
+**LaTeX Documentation:**
 ```bash
 cd latex
-make all      # Builds all 12 documents
-make tier1    # Builds foundation docs (1-4)
-make tier2    # Builds foundation + semantics (1-8)
-make tier3    # Builds all documents (1-12)
+make all            # Builds all 12 documents
+make tier1          # Builds foundation docs (1-4)
+make tier2          # Builds foundation + semantics (1-8)
+make tier3          # Builds all documents (1-12)
 ```
 
-### Development Commands
+### Makefile Targets
 
-Using [just](https://github.com/casey/just):
+| Target | Description |
+|--------|-------------|
+| `make build` | Build all workspace crates (uses pre-generated C files) |
+| `make test` | Run all tests |
+| `make fmt` | Format all code |
+| `make clippy` | Run clippy linter |
+| `make clean` | Clean build artifacts |
+| **Lean4 FFI Targets** | |
+| `make lean-rebuild` | Rebuild C files from Lean sources (requires Lean4) |
+| `make lean-check` | Verify pre-generated files are current (CI use) |
+| `make lean-clean` | Clean Lean build artifacts |
+| `make help` | Show all available targets |
+
+### Development with just
+
+Using [just](https://github.com/casey/just) (optional):
 ```bash
 just build-all    # Build all components (Rust + Lean + LaTeX)
 just test-all     # Test all components

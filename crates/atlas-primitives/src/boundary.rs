@@ -2,12 +2,10 @@
 //!
 //! The toroidal boundary T² = ℤ/48 × ℤ/256 with 12,288 cells.
 //!
-//! ## Platform Behavior
+//! ## Implementation
 //!
-//! | Feature | Backend | Thread Safety |
-//! |---------|---------|---------------|
-//! | `ffi` enabled | Lean4 FFI | Lean4 runtime |
-//! | `ffi` disabled | Pure Rust | Lock-free atomics |
+//! **Pure Rust**: All platforms use lock-free atomic operations (no FFI at runtime)
+//! **Verification**: CI tests with FFI feature enabled verify Rust matches Lean4
 //!
 //! ## Zero-Copy Compliance
 //!
@@ -26,25 +24,16 @@
 //!
 //! - `lean/ComputationalCosmos/Tier1/Boundary.lean`
 
-use crate::constants::BYTES;
+use crate::constants::{BOUNDARY_SIZE, BYTES};
 use crate::types::{Byte, Cell, Page, Res96};
-
-#[cfg(all(feature = "ffi", not(target_arch = "wasm32")))]
-use atlas_lean_ffi::io;
-
-#[cfg(any(not(feature = "ffi"), target_arch = "wasm32"))]
-use crate::constants::BOUNDARY_SIZE;
-
-#[cfg(any(not(feature = "ffi"), target_arch = "wasm32"))]
 use core::sync::atomic::{AtomicU8, Ordering};
 
 // ============================================================================
-// Pure Rust Global Boundary State (when FFI is disabled)
+// Pure Rust Global Boundary State
 // ============================================================================
 
-/// Cache-aligned global boundary state for pure Rust mode.
+/// Cache-aligned global boundary state.
 ///
-/// Mirrors Lean4's global boundary state when FFI is disabled.
 /// Uses `AtomicU8` for lock-free thread-safe access (required for rayon compatibility).
 ///
 /// # Zero-Copy Compliance
@@ -53,13 +42,11 @@ use core::sync::atomic::{AtomicU8, Ordering};
 /// - Cache-line aligned (64 bytes) for optimal memory access
 /// - Lock-free atomics for parallel verification
 /// - Res96 values \[0,95\] fit in u8 (no conversion overhead)
-#[cfg(any(not(feature = "ffi"), target_arch = "wasm32"))]
 #[repr(C, align(64))]
 struct GlobalBoundary {
     cells: [AtomicU8; BOUNDARY_SIZE],
 }
 
-#[cfg(any(not(feature = "ffi"), target_arch = "wasm32"))]
 impl GlobalBoundary {
     /// Create a new zero-initialized global boundary.
     ///
@@ -76,7 +63,6 @@ impl GlobalBoundary {
     }
 }
 
-#[cfg(any(not(feature = "ffi"), target_arch = "wasm32"))]
 static RUST_BOUNDARY: GlobalBoundary = GlobalBoundary::new();
 
 /// Compute linear index from (page, byte) coordinates.
@@ -84,31 +70,12 @@ static RUST_BOUNDARY: GlobalBoundary = GlobalBoundary::new();
 /// # Branch-Free
 ///
 /// Uses direct arithmetic, no bounds checking (Page/Byte are always valid).
-#[cfg(any(not(feature = "ffi"), target_arch = "wasm32"))]
 #[inline(always)]
 const fn boundary_index(page: u64, byte: u64) -> usize {
     (page * BYTES + byte) as usize
 }
 
-/// Get resonance value at (page, byte) from Lean4 global state.
-///
-/// # Platform Behavior
-///
-/// - **With FFI**: Reads from Lean4's global boundary state
-/// - **Without FFI**: Reads from pure Rust global state
-///
-/// # Source
-///
-/// `lean/ComputationalCosmos/Tier1/Boundary.lean:boundaryGetFFI`
-#[cfg(all(feature = "ffi", not(target_arch = "wasm32")))]
-#[inline]
-#[must_use]
-pub fn boundary_get(page: Page, byte: Byte) -> Res96 {
-    let value = unsafe { io::boundary_get(page.value(), byte.value()) };
-    Res96::new(value)
-}
-
-/// Get resonance value at (page, byte) - pure Rust version.
+/// Get resonance value at (page, byte) from global state.
 ///
 /// # Zero-Copy Compliance
 ///
@@ -116,7 +83,10 @@ pub fn boundary_get(page: Page, byte: Byte) -> Res96 {
 /// - Single atomic load (Relaxed ordering)
 /// - Branch-free index computation
 /// - Stack-allocated return (Res96 is Copy)
-#[cfg(any(not(feature = "ffi"), target_arch = "wasm32"))]
+///
+/// # Source
+///
+/// `lean/ComputationalCosmos/Tier1/Boundary.lean:boundaryGetFFI`
 #[inline]
 #[must_use]
 pub fn boundary_get(page: Page, byte: Byte) -> Res96 {
@@ -129,31 +99,16 @@ pub fn boundary_get(page: Page, byte: Byte) -> Res96 {
 
 /// Set resonance value at (page, byte) in global state.
 ///
-/// # Platform Behavior
-///
-/// - **With FFI**: Writes to Lean4's global boundary state
-/// - **Without FFI**: Writes to pure Rust global state
-///
-/// # Source
-///
-/// `lean/ComputationalCosmos/Tier1/Boundary.lean:boundarySetFFI`
-#[cfg(all(feature = "ffi", not(target_arch = "wasm32")))]
-#[inline]
-pub fn boundary_set(page: Page, byte: Byte, value: Res96) {
-    unsafe {
-        io::boundary_set(page.value(), byte.value(), value.value());
-    }
-}
-
-/// Set resonance value at (page, byte) - pure Rust version.
-///
 /// # Zero-Copy Compliance
 ///
 /// - No heap allocation
 /// - Single atomic store (Relaxed ordering)
 /// - Branch-free index computation
 /// - No return value (unit)
-#[cfg(any(not(feature = "ffi"), target_arch = "wasm32"))]
+///
+/// # Source
+///
+/// `lean/ComputationalCosmos/Tier1/Boundary.lean:boundarySetFFI`
 #[inline]
 pub fn boundary_set(page: Page, byte: Byte, value: Res96) {
     let idx = boundary_index(page.value(), byte.value());
@@ -165,24 +120,10 @@ pub fn boundary_set(page: Page, byte: Byte, value: Res96) {
 /// Reset the global boundary state to all zeros.
 ///
 /// Useful for testing to ensure deterministic state.
-///
-/// # Platform Behavior
-///
-/// - **With FFI**: No-op (cannot reset Lean4 state)
-/// - **Without FFI**: Resets all 12,288 cells to zero
-#[cfg(any(not(feature = "ffi"), target_arch = "wasm32"))]
 pub fn boundary_reset() {
     for cell in &RUST_BOUNDARY.cells {
         cell.store(0, Ordering::Relaxed);
     }
-}
-
-/// Reset the global boundary state - FFI version (no-op).
-///
-/// Cannot reset Lean4's global state from Rust.
-#[cfg(all(feature = "ffi", not(target_arch = "wasm32")))]
-pub fn boundary_reset() {
-    // No-op - cannot reset Lean4's global state
 }
 
 /// Get resonance value at cell from global state.

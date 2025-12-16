@@ -11,7 +11,7 @@ members = [
 
 [package]
 name = "atlas"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 authors = ["UOR Foundation <atlas@uor.foundation>"]
 license = "MIT OR Apache-2.0"
@@ -59,7 +59,7 @@ name = "fusion_bench"
 harness = false
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 authors = ["UOR Foundation <atlas@uor.foundation>"]
 license = "MIT OR Apache-2.0"
@@ -92,6 +92,9 @@ memmap2 = "0.9"
 bindgen = "0.70"
 walkdir = "2.4"
 cc = "1.0"
+
+# Code generation (for extracting Lean4 constants)
+regex = "1.10"
 
 # OpenAPI documentation
 utoipa = { version = "5.3", features = ["yaml"] }
