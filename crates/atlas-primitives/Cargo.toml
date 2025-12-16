@@ -10,13 +10,11 @@ description = "Lean4-backed primitives for Atlas computational framework"
 [dependencies]
 thiserror.workspace = true
 serde = { workspace = true }
-
-# Lean4 FFI only available on native targets (not WASM)
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-atlas-lean-ffi = { workspace = true, features = ["lean-ffi"] }
+atlas-lean-ffi = { workspace = true, features = ["lean-ffi"], optional = true }
 
 [features]
 default = []
+ffi = ["atlas-lean-ffi"]
 
 [lib]
 name = "atlas_primitives"

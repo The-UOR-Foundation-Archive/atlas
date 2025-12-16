@@ -35,6 +35,7 @@ parallel = ["atlas-runtime/parallel", "atlas-api/parallel"]
 mmap = ["atlas-runtime/mmap", "atlas-api/mmap"]
 openapi = ["atlas-api/openapi"]
 simd = ["atlas-runtime/simd"]
+ffi = ["atlas-runtime/ffi"]  # Optional Lean4 FFI verification (requires Lean4 toolchain)
 
 [lib]
 name = "atlas"
