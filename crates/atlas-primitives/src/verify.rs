@@ -216,39 +216,6 @@ pub fn verify_all_constants_checked() -> VerificationResult {
     VerificationResult::default()
 }
 
-/// Verify the default orbit computation matches Lean4.
-///
-/// # Platform Behavior
-///
-/// - **Native**: Calls Lean4 FFI, panics on mismatch
-/// - **WASM**: No-op (compile-time constants are verified)
-///
-/// # Panics
-///
-/// When FFI is enabled, panics if the default orbit doesn't match Lean4's computation.
-///
-/// # Safety
-///
-/// When FFI is enabled, requires Lean4 runtime to be initialized.
-#[cfg(all(feature = "ffi", not(target_arch = "wasm32")))]
-pub fn verify_default_orbit() {
-    let unit = io::lean_unit();
-    let lean_orbit = unsafe { raw::lean_computeOrbit(unit) };
-    assert_eq!(
-        lean_orbit, 0,
-        "Default orbit mismatch: expected 0, got {}",
-        lean_orbit
-    );
-}
-
-/// Verify the default orbit computation - stub version.
-///
-/// When FFI is disabled or on WASM, this is a no-op since Lean4 FFI is unavailable.
-#[cfg(any(not(feature = "ffi"), target_arch = "wasm32"))]
-pub fn verify_default_orbit() {
-    // Stub - no-op when FFI is disabled
-}
-
 /// Tests that work on all targets
 #[cfg(test)]
 mod tests {
@@ -267,7 +234,6 @@ mod tests {
         verify_all_constants();
         let result = verify_all_constants_checked();
         assert!(result.is_ok());
-        verify_default_orbit();
     }
 }
 
@@ -302,11 +268,5 @@ mod ffi_tests {
         ensure_lean_initialized();
         // Should not panic if constants are correct
         verify_all_constants();
-    }
-
-    #[test]
-    fn test_verify_default_orbit() {
-        ensure_lean_initialized();
-        verify_default_orbit();
     }
 }

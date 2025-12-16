@@ -54,9 +54,6 @@ pub mod raw {
         // Level 4 constants
         pub fn lean_orbitCount(unit: *mut lean_object) -> u64;
 
-        // Atlas operations
-        pub fn lean_computeOrbit(unit: *mut lean_object) -> u64;
-
         // Boundary operations (IO-based, require world token)
         pub fn lean_boundaryGet(page: u64, byte: u64, world: *mut lean_object) -> *mut lean_object;
         pub fn lean_boundarySet(

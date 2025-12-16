@@ -245,9 +245,6 @@ fn compile_lean_c_files(lean_ir_path: &PathBuf) {
             // Level 4 constants
             extern uint64_t lean_orbitCount(lean_object*);
 
-            // Atlas operations
-            extern uint64_t lean_computeOrbit(lean_object*);
-
             // Boundary operations (IO-based)
             extern lean_object* lean_boundaryGet(uint64_t page, uint64_t byte, lean_object* world);
             extern lean_object* lean_boundarySet(uint64_t page, uint64_t byte, uint64_t value, lean_object* world);

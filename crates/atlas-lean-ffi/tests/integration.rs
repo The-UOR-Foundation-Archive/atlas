@@ -217,21 +217,6 @@ mod ffi_tests {
     }
 
     #[test]
-    #[ignore = "Causes SIGSEGV - needs investigation of Tier2 module initialization"]
-    fn test_compute_orbit() {
-        ensure_initialized();
-
-        let _lock = init::LeanLock::new();
-        unsafe {
-            let unit = io::lean_unit();
-
-            let orbit = raw::lean_computeOrbit(unit);
-            // The orbit computation should return a value derived from axioms
-            assert!(orbit > 0, "Computed orbit must be positive");
-        }
-    }
-
-    #[test]
     fn test_lean_lock_guard_basic() {
         ensure_initialized();
 
