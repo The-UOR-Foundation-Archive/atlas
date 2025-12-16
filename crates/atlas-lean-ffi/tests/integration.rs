@@ -107,10 +107,8 @@ fn test_pregenerated_files_not_empty() {
 
 #[cfg(feature = "lean-ffi")]
 mod ffi_tests {
-    use super::*;
     use atlas_lean_ffi::{init, io, raw};
-    use std::sync::{Arc, Barrier, Once};
-    use std::thread;
+    use std::sync::Once;
 
     static INIT: Once = Once::new();
 
