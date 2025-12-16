@@ -21,10 +21,10 @@ keywords = ["lean4", "verified", "computation", "atlas", "category-theory"]
 categories = ["mathematics", "science"]
 
 [dependencies]
-# Internal crates - Lean4 FFI is always enabled (zero overhead in execution paths)
-atlas-primitives = { path = "crates/atlas-primitives" }
-atlas-runtime = { path = "crates/atlas-runtime", default-features = false }
-atlas-api = { path = "crates/atlas-api", default-features = false }
+# Internal crates - use workspace versions for cargo package compatibility
+atlas-primitives.workspace = true
+atlas-runtime = { workspace = true, default-features = false }
+atlas-api = { workspace = true, default-features = false }
 
 [dev-dependencies]
 criterion = { workspace = true }
