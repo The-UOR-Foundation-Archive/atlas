@@ -90,7 +90,11 @@
       "Bash(RUSTFLAGS=\"-C target-cpu=native\" cargo test:*)",
       "Bash(export LD_LIBRARY_PATH=\"/root/.elan/toolchains/leanprover-lean4-v4.16.0/lib/lean4/linux64:$LD_LIBRARY_PATH\":*)",
       "Bash(LD_LIBRARY_PATH=\"/home/vscode/.elan/toolchains/leanprover--lean4---v4.13.0/lib/lean:$LD_LIBRARY_PATH\" RUSTFLAGS=\"-C target-cpu=native\" cargo bench:*)",
-      "Bash(rustup target add:*)"
+      "Bash(rustup target add:*)",
+      "Bash(git -C /workspace status --porcelain /workspace/lean/.lake/)",
+      "Bash(du -h:*)",
+      "Bash(git -C /workspace log --oneline --all --graph --decorate)",
+      "Bash(du:*)"
     ]
   }
 }
