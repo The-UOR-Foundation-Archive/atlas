@@ -6,16 +6,18 @@
 //!
 //! ## Usage
 //!
-//! ```no_run
+//! ```ignore
+//! // With `ffi` feature enabled:
 //! use atlas_primitives::verify;
 //!
-//! // On native targets, initialize Lean4 runtime first
-//! #[cfg(not(target_arch = "wasm32"))]
+//! // Initialize Lean4 runtime first (requires ffi feature)
 //! atlas_lean_ffi::init::initialize();
 //!
 //! // Verify all constants match Lean4 proofs
 //! verify::verify_all_constants();
 //! ```
+//!
+//! Without the `ffi` feature, `verify_all_constants()` is a no-op.
 //!
 //! ## Architecture
 //!
@@ -30,12 +32,12 @@
 //! This provides the best of both worlds: optimal execution performance with
 //! formal verification guarantees on native, and full API compatibility on WASM.
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(feature = "ffi", not(target_arch = "wasm32")))]
 use atlas_lean_ffi::{io, raw};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(feature = "ffi", not(target_arch = "wasm32")))]
 use crate::axioms::{OCTONION_DIM, TRIALITY};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(feature = "ffi", not(target_arch = "wasm32")))]
 use crate::constants::{
     BOUNDARY_AUT_ORDER, BOUNDARY_SIZE, BYTES, CENTRAL_CHARGE, CONSERVATION_PERIOD, ORBIT_COUNT,
     PAGES, RESONANCE,
@@ -75,21 +77,21 @@ impl VerificationResult {
 ///
 /// # Panics
 ///
-/// On native targets, panics if any Rust constant doesn't match the Lean4 formal proof.
+/// On native targets with FFI enabled, panics if any Rust constant doesn't match the Lean4 formal proof.
 ///
 /// # Safety
 ///
-/// On native targets, requires Lean4 runtime to be initialized via
+/// When FFI is enabled, requires Lean4 runtime to be initialized via
 /// `atlas_lean_ffi::init::initialize()`.
 ///
 /// # Example
 ///
 /// ```no_run
-/// #[cfg(not(target_arch = "wasm32"))]
+/// #[cfg(all(feature = "ffi", not(target_arch = "wasm32")))]
 /// atlas_lean_ffi::init::initialize();
 /// atlas_primitives::verify::verify_all_constants();
 /// ```
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(feature = "ffi", not(target_arch = "wasm32")))]
 pub fn verify_all_constants() {
     let result = verify_all_constants_checked();
     if !result.is_ok() {
@@ -104,14 +106,14 @@ pub fn verify_all_constants() {
     }
 }
 
-/// Verify all Rust constants match Lean4 proven values - WASM stub.
+/// Verify all Rust constants match Lean4 proven values - stub version.
 ///
-/// On WASM, this is a no-op since constants are compile-time values and
-/// Lean4 FFI is unavailable. The constants have been verified during native
-/// development builds.
-#[cfg(target_arch = "wasm32")]
+/// When FFI is disabled or on WASM, this is a no-op since constants are
+/// compile-time values and Lean4 FFI is unavailable. The constants have
+/// been verified during FFI-enabled development builds.
+#[cfg(any(not(feature = "ffi"), target_arch = "wasm32"))]
 pub fn verify_all_constants() {
-    // WASM stub - constants are compile-time values, no runtime verification available
+    // Stub - constants are compile-time values, no runtime verification when FFI disabled
 }
 
 /// Verify all constants and return detailed results without panicking.
@@ -126,9 +128,9 @@ pub fn verify_all_constants() {
 ///
 /// # Safety
 ///
-/// On native targets, requires Lean4 runtime to be initialized via
+/// When FFI is enabled, requires Lean4 runtime to be initialized via
 /// `atlas_lean_ffi::init::initialize()`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(feature = "ffi", not(target_arch = "wasm32")))]
 #[must_use]
 pub fn verify_all_constants_checked() -> VerificationResult {
     let mut result = VerificationResult::default();
@@ -204,11 +206,11 @@ pub fn verify_all_constants_checked() -> VerificationResult {
     result
 }
 
-/// Verify all constants and return detailed results - WASM stub.
+/// Verify all constants and return detailed results - stub version.
 ///
-/// On WASM, always returns success since constants are compile-time values
-/// and Lean4 FFI is unavailable.
-#[cfg(target_arch = "wasm32")]
+/// When FFI is disabled or on WASM, always returns success since constants
+/// are compile-time values and Lean4 FFI is unavailable.
+#[cfg(any(not(feature = "ffi"), target_arch = "wasm32"))]
 #[must_use]
 pub fn verify_all_constants_checked() -> VerificationResult {
     VerificationResult::default()
@@ -223,12 +225,12 @@ pub fn verify_all_constants_checked() -> VerificationResult {
 ///
 /// # Panics
 ///
-/// On native targets, panics if the default orbit doesn't match Lean4's computation.
+/// When FFI is enabled, panics if the default orbit doesn't match Lean4's computation.
 ///
 /// # Safety
 ///
-/// On native targets, requires Lean4 runtime to be initialized.
-#[cfg(not(target_arch = "wasm32"))]
+/// When FFI is enabled, requires Lean4 runtime to be initialized.
+#[cfg(all(feature = "ffi", not(target_arch = "wasm32")))]
 pub fn verify_default_orbit() {
     let unit = io::lean_unit();
     let lean_orbit = unsafe { raw::lean_computeOrbit(unit) };
@@ -239,12 +241,12 @@ pub fn verify_default_orbit() {
     );
 }
 
-/// Verify the default orbit computation - WASM stub.
+/// Verify the default orbit computation - stub version.
 ///
-/// On WASM, this is a no-op since Lean4 FFI is unavailable.
-#[cfg(target_arch = "wasm32")]
+/// When FFI is disabled or on WASM, this is a no-op since Lean4 FFI is unavailable.
+#[cfg(any(not(feature = "ffi"), target_arch = "wasm32"))]
 pub fn verify_default_orbit() {
-    // WASM stub - no-op
+    // Stub - no-op when FFI is disabled
 }
 
 /// Tests that work on all targets
@@ -269,8 +271,8 @@ mod tests {
     }
 }
 
-/// Tests for native target only (require Lean4 FFI)
-#[cfg(all(test, not(target_arch = "wasm32")))]
+/// Tests for FFI-enabled builds only (require Lean4 FFI)
+#[cfg(all(test, feature = "ffi", not(target_arch = "wasm32")))]
 mod ffi_tests {
     use super::*;
     use std::sync::Once;

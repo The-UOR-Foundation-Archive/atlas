@@ -94,7 +94,10 @@
       "Bash(git -C /workspace status --porcelain /workspace/lean/.lake/)",
       "Bash(du -h:*)",
       "Bash(git -C /workspace log --oneline --all --graph --decorate)",
-      "Bash(du:*)"
+      "Bash(du:*)",
+      "Bash(unset:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run:*)"
     ]
   }
 }
