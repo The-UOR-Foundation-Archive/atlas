@@ -100,7 +100,8 @@
       "Bash(gh run:*)",
       "Bash(git fetch:*)",
       "Bash(git stash pop:*)",
-      "Bash(make codegen-check:*)"
+      "Bash(make codegen-check:*)",
+      "Bash(git tag -a v0.1.1 -m \"$(cat <<''EOF''\nv0.1.1 - Performance Optimizations\n\n## Changes\n- Enable native CPU features (AVX2/AVX-512) via RUSTFLAGS in CI\n- Add [profile.bench] section with release optimizations\n- Enable fat LTO and panic=abort for release builds\n- Enable simd feature by default\n- Add target-cpu=native to .cargo/config.toml\n- Fix deprecated criterion::black_box warnings\n- Reduce Dependabot frequency to monthly\n\n## Performance Improvements\n- 10-50% improvement on SIMD-heavy operations\n- 5-10% general improvement from fat LTO\n- 2-5% from smaller binaries with panic=abort\nEOF\n)\")"
     ]
   }
 }
