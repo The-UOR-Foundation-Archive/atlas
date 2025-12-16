@@ -66,13 +66,13 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/UOR-Foundation/atlas"
 
 [workspace.dependencies]
-# Internal crates
-atlas-lean-ffi = { path = "crates/atlas-lean-ffi" }
-atlas-primitives = { path = "crates/atlas-primitives" }
-atlas-program = { path = "crates/atlas-program" }
-atlas-runtime = { path = "crates/atlas-runtime" }
-atlas-api = { path = "crates/atlas-api" }
-atlas-memory = { path = "crates/atlas-memory" }
+# Internal crates (version required for cargo package)
+atlas-lean-ffi = { path = "crates/atlas-lean-ffi", version = "0.1.1" }
+atlas-primitives = { path = "crates/atlas-primitives", version = "0.1.1" }
+atlas-program = { path = "crates/atlas-program", version = "0.1.1" }
+atlas-runtime = { path = "crates/atlas-runtime", version = "0.1.1" }
+atlas-api = { path = "crates/atlas-api", version = "0.1.1" }
+atlas-memory = { path = "crates/atlas-memory", version = "0.1.1" }
 
 # Error handling
 thiserror = "2.0"
