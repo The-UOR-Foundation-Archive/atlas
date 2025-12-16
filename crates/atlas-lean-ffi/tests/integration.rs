@@ -105,8 +105,7 @@ fn test_pregenerated_files_not_empty() {
     }
 }
 
-// TEMPORARILY DISABLED FOR DEBUGGING
-#[cfg(all(feature = "lean-ffi", feature = "disabled-for-debugging"))]
+#[cfg(feature = "lean-ffi")]
 mod ffi_tests {
     use atlas_lean_ffi::{init, io, raw};
     use std::sync::Once;
