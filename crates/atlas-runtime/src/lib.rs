@@ -97,6 +97,9 @@ pub use program::{ElementwiseOp, FusedOp, Instruction, Program, ReductionOp};
 // Import Lean4-backed primitives
 pub use atlas_primitives::{Byte, Cell, Page, Res96, BOUNDARY_SIZE, BYTES, PAGES, RESONANCE};
 
+// Serde for serialization
+use serde::Serialize;
+
 // Type alias for backward compatibility
 pub type CellCoord = Cell;
 /// Resonance count constant for backward compatibility
@@ -120,6 +123,21 @@ pub const CELLS_PER_SECTOR: usize = 4096;
 pub struct TrialitySector {
     /// The 4,096 resonance cells in this sector
     pub cells: [Res96; CELLS_PER_SECTOR],
+}
+
+impl Serialize for TrialitySector {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        // Serialize cells as a sequence (works for any size array)
+        use serde::ser::SerializeSeq;
+        let mut seq = serializer.serialize_seq(Some(CELLS_PER_SECTOR))?;
+        for cell in &self.cells {
+            seq.serialize_element(cell)?;
+        }
+        seq.end()
+    }
 }
 
 impl std::fmt::Debug for TrialitySector {
@@ -661,7 +679,7 @@ impl TrialityIndex {
 /// ├── sectors[1]: TrialitySector [S]  - cells 4096..8192 (32KB)
 /// └── sectors[2]: TrialitySector [C]  - cells 8192..12288 (32KB)
 /// ```
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct ToroidalBoundary {
     /// All three triality sectors in contiguous memory (V, S, C)
     ///
