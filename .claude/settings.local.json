@@ -99,7 +99,8 @@
       "Bash(gh run list:*)",
       "Bash(gh run:*)",
       "Bash(git fetch:*)",
-      "Bash(git stash pop:*)"
+      "Bash(git stash pop:*)",
+      "Bash(make codegen-check:*)"
     ]
   }
 }

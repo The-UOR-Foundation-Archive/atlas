@@ -133,7 +133,7 @@ codegen:
 	@echo "Building FFI with Lean4..."
 	cargo build -p atlas-lean-ffi --features lean-ffi
 	@echo "Extracting constants from Lean4..."
-	cargo run --bin extract-lean-constants --features codegen,lean-ffi
+	cargo run -p atlas-lean-ffi --bin extract-lean-constants --features codegen,lean-ffi
 	@echo ""
 	@echo "=== Generated Files ==="
 	@ls -lh crates/atlas-primitives/src/axioms_generated.rs
@@ -161,7 +161,7 @@ codegen-check:
 	@mkdir -p /tmp/atlas-codegen-check
 	@cp crates/atlas-primitives/src/axioms_generated.rs /tmp/atlas-codegen-check/axioms_generated.rs.old
 	@cp crates/atlas-primitives/src/constants_generated.rs /tmp/atlas-codegen-check/constants_generated.rs.old
-	cargo run --bin extract-lean-constants --features codegen,lean-ffi
+	cargo run -p atlas-lean-ffi --bin extract-lean-constants --features codegen,lean-ffi
 	@if ! diff -q /tmp/atlas-codegen-check/axioms_generated.rs.old crates/atlas-primitives/src/axioms_generated.rs >/dev/null 2>&1; then \
 		echo "Error: axioms_generated.rs is out of date!"; \
 		echo "Run: make codegen"; \
