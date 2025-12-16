@@ -8,7 +8,8 @@
 //! - Packed boundary operations
 //! - ResonanceCodec encode/decode operations
 
-use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
+use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
+use std::hint::black_box;
 
 use atlas::prelude::{Cell, Res96, ToroidalBoundary};
 use atlas::runtime::{

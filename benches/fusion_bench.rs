@@ -8,7 +8,8 @@
 //! - LazyLock initialization overhead
 //! - Fusion chain composition at various depths
 
-use criterion::{black_box, criterion_group, criterion_main, Criterion, Throughput};
+use criterion::{criterion_group, criterion_main, Criterion, Throughput};
+use std::hint::black_box;
 
 use atlas::{
     apply_class_map, class_representative, compose_class_maps, extract_class_from_f32,
