@@ -1,5 +1,5 @@
 # Makefile for Atlas main workspace
-.PHONY: help build test fmt clippy clean lean no-lean lean-rebuild lean-check lean-clean
+.PHONY: help build test fmt clippy clean lean no-lean lean-rebuild lean-check lean-clean codegen codegen-check
 
 # Default target shows help
 .DEFAULT_GOAL := help
@@ -22,6 +22,10 @@ help:
 	@echo "  make lean-rebuild - Rebuild C files from Lean sources (after editing .lean files)"
 	@echo "  make lean-check   - Verify pre-generated C files are current (CI use)"
 	@echo "  make lean-clean   - Clean Lean build artifacts"
+	@echo ""
+	@echo "Codegen (Rust Constants from Lean4):"
+	@echo "  make codegen      - Regenerate Rust constants from Lean4 (requires Lean4)"
+	@echo "  make codegen-check - Verify Rust constants match Lean4 (CI use)"
 	@echo ""
 	@echo "Development:"
 	@echo "  make fmt          - Format all code"
@@ -115,3 +119,60 @@ lean-clean:
 	@echo "Cleaning Lean build artifacts..."
 	cd lean && lake clean
 	rm -rf lean/.lake/build
+
+# Regenerate Rust constants from Lean4 (developer workflow)
+codegen:
+	@echo "=== Regenerating Rust Constants from Lean4 ==="
+	@command -v lean >/dev/null 2>&1 || { \
+		echo "Error: Lean4 not found. Install with:"; \
+		echo "  curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh"; \
+		exit 1; \
+	}
+	@echo "Ensuring Lean4 sources are built..."
+	cd lean && lake build
+	@echo "Building FFI with Lean4..."
+	cargo build -p atlas-lean-ffi --features lean-ffi
+	@echo "Extracting constants from Lean4..."
+	cargo run --bin extract-lean-constants --features codegen,lean-ffi
+	@echo ""
+	@echo "=== Generated Files ==="
+	@ls -lh crates/atlas-primitives/src/axioms_generated.rs
+	@ls -lh crates/atlas-primitives/src/constants_generated.rs
+	@echo ""
+	@echo "=== Changes to commit ==="
+	@git status crates/atlas-primitives/src/axioms_generated.rs crates/atlas-primitives/src/constants_generated.rs
+	@echo ""
+	@echo "Next steps:"
+	@echo "  1. Review: git diff crates/atlas-primitives/src/*_generated.rs"
+	@echo "  2. Test: cargo test --workspace"
+	@echo "  3. Commit: git add crates/atlas-primitives/src/*_generated.rs"
+	@echo "  4. Commit: git commit -m 'chore: regenerate Rust constants from Lean4'"
+
+# Verify Rust constants match Lean4 (CI use)
+codegen-check:
+	@echo "Verifying Rust constants match Lean4..."
+	@command -v lean >/dev/null 2>&1 || { \
+		echo "Error: Lean4 not found (required for verification)"; \
+		exit 1; \
+	}
+	cd lean && lake build
+	cargo build -p atlas-lean-ffi --features lean-ffi
+	@echo "Extracting constants to temporary files..."
+	@mkdir -p /tmp/atlas-codegen-check
+	@cp crates/atlas-primitives/src/axioms_generated.rs /tmp/atlas-codegen-check/axioms_generated.rs.old
+	@cp crates/atlas-primitives/src/constants_generated.rs /tmp/atlas-codegen-check/constants_generated.rs.old
+	cargo run --bin extract-lean-constants --features codegen,lean-ffi
+	@if ! diff -q /tmp/atlas-codegen-check/axioms_generated.rs.old crates/atlas-primitives/src/axioms_generated.rs >/dev/null 2>&1; then \
+		echo "Error: axioms_generated.rs is out of date!"; \
+		echo "Run: make codegen"; \
+		diff -u /tmp/atlas-codegen-check/axioms_generated.rs.old crates/atlas-primitives/src/axioms_generated.rs || true; \
+		exit 1; \
+	fi
+	@if ! diff -q /tmp/atlas-codegen-check/constants_generated.rs.old crates/atlas-primitives/src/constants_generated.rs >/dev/null 2>&1; then \
+		echo "Error: constants_generated.rs is out of date!"; \
+		echo "Run: make codegen"; \
+		diff -u /tmp/atlas-codegen-check/constants_generated.rs.old crates/atlas-primitives/src/constants_generated.rs || true; \
+		exit 1; \
+	fi
+	@rm -rf /tmp/atlas-codegen-check
+	@echo "✓ Rust constants match Lean4"

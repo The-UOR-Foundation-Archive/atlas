@@ -110,20 +110,25 @@ make clean          # Clean artifacts
 # Edit Lean sources in lean/
 vim lean/ComputationalCosmos/Foundation/Axioms.lean
 
-# Rebuild C files and update Rust constants
+# Rebuild C files (if you changed Lean code structure)
 make lean-rebuild
-vim crates/atlas-primitives/src/axioms.rs  # Update if values changed
 
-# Optional: Verify locally (requires Lean4 runtime)
-cargo test -p atlas-primitives --features ffi
+# Regenerate Rust constants from Lean4
+make codegen
+
+# Test that everything works
+cargo test --workspace
+
+# Optional: Verify constants match Lean4 locally
+make codegen-check
 
 # Review and commit changes
 git diff lean/ crates/atlas-primitives/
 git add lean/ crates/atlas-primitives/ crates/atlas-lean-ffi/lean_generated/
-git commit -m "feat: update Lean formalization"
+git commit -m "feat: update Lean formalization and regenerate constants"
 ```
 
-CI automatically verifies that Rust constants match Lean4 proofs.
+CI automatically verifies that Rust constants match Lean4 proofs using `make codegen-check`.
 
 **Lean4 Formalization** (verification only):
 ```bash
@@ -154,6 +159,9 @@ make tier3          # Builds all documents (1-12)
 | `make lean-rebuild` | Rebuild C files from Lean sources (requires Lean4) |
 | `make lean-check` | Verify pre-generated files are current (CI use) |
 | `make lean-clean` | Clean Lean build artifacts |
+| **Codegen Targets** | |
+| `make codegen` | Regenerate Rust constants from Lean4 (requires Lean4) |
+| `make codegen-check` | Verify Rust constants match Lean4 (CI use) |
 | `make help` | Show all available targets |
 
 ### Development with just

@@ -136,18 +136,30 @@ Contains all derived constants, organized by hierarchy level:
 # 1. Edit Lean4 sources
 vim lean/ComputationalCosmos/Foundation/Axioms.lean
 
-# 2. Rebuild Lean4 C files
+# 2. Rebuild Lean4 C files (if you changed Lean4 code structure)
 make lean-rebuild
 
-# 3. Extract new constant values
-cargo run --bin extract-lean-constants --features codegen,lean-ffi
+# 3. Extract new constant values from Lean4
+make codegen
 
 # 4. Verify changes look correct
 git diff crates/atlas-primitives/src/{axioms,constants}_generated.rs
 
-# 5. Commit both Lean4 and generated Rust files
+# 5. Test everything still works
+cargo test --workspace
+
+# 6. Commit both Lean4 and generated Rust files
 git add lean/ crates/atlas-primitives/src/
 git commit -m "Update Lean4 axioms and regenerate Rust constants"
+```
+
+**Or manually:**
+
+```bash
+# Manual approach (same as `make codegen`)
+cd lean && lake build
+cargo build -p atlas-lean-ffi --features lean-ffi
+cargo run --bin extract-lean-constants --features codegen,lean-ffi
 ```
 
 ### Regular Development (No Lean4 Required)
@@ -160,23 +172,30 @@ cargo test --workspace
 
 **No Lean4 installation needed** for regular development!
 
-## CI Verification (Future)
+## CI Verification
 
-CI will verify Rust constants match Lean4:
+CI verifies Rust constants match Lean4 using `make codegen-check`:
 
 ```yaml
 verify-lean-constants:
   runs-on: ubuntu-latest
   steps:
     - name: Install Lean4
-      run: curl ... | sh
+      run: |
+        curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+        ./elan-init -y --default-toolchain none
+        echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-    - name: Build with FFI
-      run: cargo build -p atlas-lean-ffi --features lean-ffi
+    - name: Verify constants match Lean4
+      run: make codegen-check
+      # Regenerates constants and compares with committed files
+```
 
-    - name: Run verification tests
-      run: cargo test -p atlas-primitives --features ffi
-      # Calls verify::verify_all_constants() which panics on mismatch
+**Local verification:**
+
+```bash
+# Check if your committed constants match Lean4
+make codegen-check
 ```
 
 ## Runtime Characteristics
