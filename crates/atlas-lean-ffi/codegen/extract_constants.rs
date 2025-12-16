@@ -45,7 +45,10 @@ fn main() {
 
         println!("\n✓ Generated files:");
         println!("  - axioms.rs (2 axioms)");
-        println!("  - constants.rs ({} derived constants)", constants.len().saturating_sub(2));
+        println!(
+            "  - constants.rs ({} derived constants)",
+            constants.len().saturating_sub(2)
+        );
     }
 }
 
@@ -133,9 +136,7 @@ fn extract_constants_from_lean() -> Vec<Constant> {
 
 #[cfg(feature = "lean-ffi")]
 fn generate_axioms_file(constants: &[Constant]) {
-    let axioms: Vec<_> = constants.iter()
-        .filter(|c| c.category == "axiom")
-        .collect();
+    let axioms: Vec<_> = constants.iter().filter(|c| c.category == "axiom").collect();
 
     let mut output = String::new();
     output.push_str("//! The Two Irreducible Axioms\n");
@@ -150,12 +151,18 @@ fn generate_axioms_file(constants: &[Constant]) {
         let const_name = to_screaming_snake_case(constant.name);
 
         output.push_str(&format!("/// {}\n", constant.doc));
-        output.push_str(&format!("pub const {}: u64 = {};\n\n", const_name, constant.value));
+        output.push_str(&format!(
+            "pub const {}: u64 = {};\n\n",
+            const_name, constant.value
+        ));
 
         let fn_name = to_snake_case(constant.name);
         output.push_str(&format!("/// Get {} value.\n", constant.name));
         output.push_str(&format!("///\n"));
-        output.push_str(&format!("/// Returns {} (formally proven in Lean4).\n", constant.value));
+        output.push_str(&format!(
+            "/// Returns {} (formally proven in Lean4).\n",
+            constant.value
+        ));
         output.push_str("#[inline(always)]\n");
         output.push_str("#[must_use]\n");
         output.push_str(&format!("pub const fn {}() -> u64 {{\n", fn_name));
@@ -171,7 +178,10 @@ fn generate_axioms_file(constants: &[Constant]) {
     output.push_str("    fn test_axiom_values() {\n");
     for constant in &axioms {
         let fn_name = to_snake_case(constant.name);
-        output.push_str(&format!("        assert_eq!({}(), {});\n", fn_name, constant.value));
+        output.push_str(&format!(
+            "        assert_eq!({}(), {});\n",
+            fn_name, constant.value
+        ));
     }
     output.push_str("    }\n\n");
     output.push_str("    #[test]\n");
@@ -179,13 +189,17 @@ fn generate_axioms_file(constants: &[Constant]) {
     for constant in &axioms {
         let const_name = to_screaming_snake_case(constant.name);
         let fn_name = to_snake_case(constant.name);
-        output.push_str(&format!("        assert_eq!({}(), {});\n", fn_name, const_name));
+        output.push_str(&format!(
+            "        assert_eq!({}(), {});\n",
+            fn_name, const_name
+        ));
     }
     output.push_str("    }\n");
     output.push_str("}\n");
 
     let output_path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent().unwrap()
+        .parent()
+        .unwrap()
         .join("atlas-primitives/src/axioms_generated.rs");
 
     fs::write(&output_path, output).unwrap();
@@ -194,9 +208,7 @@ fn generate_axioms_file(constants: &[Constant]) {
 
 #[cfg(feature = "lean-ffi")]
 fn generate_constants_file(constants: &[Constant]) {
-    let derived: Vec<_> = constants.iter()
-        .filter(|c| c.category != "axiom")
-        .collect();
+    let derived: Vec<_> = constants.iter().filter(|c| c.category != "axiom").collect();
 
     let mut output = String::new();
     output.push_str("//! Derived Constants from Lean4\n");
@@ -204,15 +216,15 @@ fn generate_constants_file(constants: &[Constant]) {
     output.push_str("//! **AUTO-GENERATED** from Lean4 FFI by extract-lean-constants.\n");
     output.push_str("//! DO NOT EDIT MANUALLY - run `make lean-rebuild` to regenerate.\n");
     output.push_str("//!\n");
-    output.push_str("//! ALL constants in this module are computed by Lean4 from the two axioms.\n\n");
+    output.push_str(
+        "//! ALL constants in this module are computed by Lean4 from the two axioms.\n\n",
+    );
 
     output.push_str("use crate::axioms::{TRIALITY, OCTONION_DIM};\n\n");
 
     // Group by level
     for level in &["level1", "level2", "level3", "level4"] {
-        let level_constants: Vec<_> = derived.iter()
-            .filter(|c| c.category == *level)
-            .collect();
+        let level_constants: Vec<_> = derived.iter().filter(|c| c.category == *level).collect();
 
         if level_constants.is_empty() {
             continue;
@@ -226,9 +238,13 @@ fn generate_constants_file(constants: &[Constant]) {
             _ => "Other Constants",
         };
 
-        output.push_str(&format!("// ============================================================================\n"));
+        output.push_str(&format!(
+            "// ============================================================================\n"
+        ));
         output.push_str(&format!("// {}\n", level_name));
-        output.push_str(&format!("// ============================================================================\n\n"));
+        output.push_str(&format!(
+            "// ============================================================================\n\n"
+        ));
 
         for constant in level_constants {
             let const_name = to_screaming_snake_case(constant.name);
@@ -239,7 +255,10 @@ fn generate_constants_file(constants: &[Constant]) {
             };
 
             output.push_str(&format!("/// {}\n", constant.doc));
-            output.push_str(&format!("pub const {}: {} = {};\n\n", const_name, const_type, constant.value));
+            output.push_str(&format!(
+                "pub const {}: {} = {};\n\n",
+                const_name, const_type, constant.value
+            ));
         }
     }
 
@@ -258,7 +277,8 @@ fn generate_constants_file(constants: &[Constant]) {
     output.push_str("}\n");
 
     let output_path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent().unwrap()
+        .parent()
+        .unwrap()
         .join("atlas-primitives/src/constants_generated.rs");
 
     fs::write(&output_path, output).unwrap();

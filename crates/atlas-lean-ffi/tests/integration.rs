@@ -87,8 +87,7 @@ fn test_pregenerated_files_not_empty() {
         .filter_map(|e| e.ok())
         .filter(|e| e.path().extension().is_some_and(|ext| ext == "c"))
     {
-        let metadata = std::fs::metadata(entry.path())
-            .expect("Failed to read file metadata");
+        let metadata = std::fs::metadata(entry.path()).expect("Failed to read file metadata");
 
         assert!(
             metadata.len() > 0,
@@ -124,10 +123,7 @@ mod ffi_tests {
     #[test]
     fn test_initialization() {
         init::initialize();
-        assert!(
-            init::is_initialized(),
-            "Lean runtime should be initialized"
-        );
+        assert!(init::is_initialized(), "Lean runtime should be initialized");
 
         // Safe to call multiple times
         init::initialize();
@@ -188,10 +184,7 @@ mod ffi_tests {
             let unit = io::lean_unit();
 
             let conservation_period = raw::lean_conservationPeriod(unit);
-            assert_eq!(
-                conservation_period, 96,
-                "Conservation period must equal 96"
-            );
+            assert_eq!(conservation_period, 96, "Conservation period must equal 96");
 
             let boundary_aut_order = raw::lean_boundaryAutOrder(unit);
             assert_eq!(
@@ -543,8 +536,7 @@ fn test_threading_doc_exists() {
         threading_md.display()
     );
 
-    let content = std::fs::read_to_string(&threading_md)
-        .expect("Failed to read THREADING.md");
+    let content = std::fs::read_to_string(&threading_md).expect("Failed to read THREADING.md");
 
     // Verify key sections exist
     assert!(content.contains("Thread Safety"));

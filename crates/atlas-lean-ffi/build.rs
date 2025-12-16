@@ -63,7 +63,11 @@ fn build_lean_ffi() {
 fn copy_generated_files(source: &PathBuf, dest: &PathBuf) {
     use std::fs;
 
-    println!("cargo:warning=Copying generated files from {} to {}", source.display(), dest.display());
+    println!(
+        "cargo:warning=Copying generated files from {} to {}",
+        source.display(),
+        dest.display()
+    );
 
     if dest.exists() {
         fs::remove_dir_all(dest).expect("Failed to remove old generated files");
@@ -91,7 +95,10 @@ fn copy_generated_files(source: &PathBuf, dest: &PathBuf) {
         .filter(|e| e.path().extension().is_some_and(|ext| ext == "c"))
         .count();
 
-    println!("cargo:warning=Copied {} C files to lean_generated/", file_count);
+    println!(
+        "cargo:warning=Copied {} C files to lean_generated/",
+        file_count
+    );
 }
 
 fn run_lake_build(lean_dir: &PathBuf) {
