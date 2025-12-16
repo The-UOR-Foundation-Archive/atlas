@@ -232,8 +232,8 @@ mod ffi_tests {
     fn test_boundary_operations_basic() {
         ensure_initialized();
 
-        let _lock = init::LeanLock::new();
         unsafe {
+            // boundary_set and boundary_get handle locking internally
             // Test basic set and get
             io::boundary_set(0, 0, 42);
             let value = io::boundary_get(0, 0);
@@ -254,8 +254,8 @@ mod ffi_tests {
     fn test_boundary_operations_all_pages() {
         ensure_initialized();
 
-        let _lock = init::LeanLock::new();
         unsafe {
+            // boundary_set and boundary_get handle locking internally
             // Test first and last valid pages
             io::boundary_set(0, 0, 11);
             io::boundary_set(47, 255, 22);
@@ -269,8 +269,8 @@ mod ffi_tests {
     fn test_boundary_operations_modulo_96() {
         ensure_initialized();
 
-        let _lock = init::LeanLock::new();
         unsafe {
+            // boundary_set and boundary_get handle locking internally
             // Values should be taken modulo 96
             io::boundary_set(0, 0, 96);
             assert_eq!(io::boundary_get(0, 0), 0, "96 mod 96 = 0");

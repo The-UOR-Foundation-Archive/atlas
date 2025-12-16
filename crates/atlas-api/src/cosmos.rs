@@ -102,75 +102,65 @@ impl Cosmos {
         instrument(level = "info", skip(self), fields(m, n))
     )]
     pub fn matmul_large(&self, m: usize, n: usize) -> Vec<u64> {
-        #[cfg(target_arch = "x86_64")]
-        {
-            use atlas_runtime::fma_scalar_crt_batch;
+        use atlas_runtime::fma_scalar_crt_batch;
 
-            // Create test matrices in CRT form with deterministic values
-            let a: Vec<atlas_runtime::ResCRT> = (0..m * m)
-                .map(|i| {
-                    let val = ((i as u32 * 13 + 17) * 31) % atlas_runtime::RESONANCE_COUNT as u32;
-                    atlas_runtime::ResCRT::from_val(val)
-                })
-                .collect();
+        // Create test matrices in CRT form with deterministic values
+        let a: Vec<atlas_runtime::ResCRT> = (0..m * m)
+            .map(|i| {
+                let val = ((i as u32 * 13 + 17) * 31) % atlas_runtime::RESONANCE_COUNT as u32;
+                atlas_runtime::ResCRT::from_val(val)
+            })
+            .collect();
 
-            let b: Vec<atlas_runtime::ResCRT> = (0..m * n)
-                .map(|i| {
-                    let val = ((i as u32 * 37 + 17) * 31) % atlas_runtime::RESONANCE_COUNT as u32;
-                    atlas_runtime::ResCRT::from_val(val)
-                })
-                .collect();
+        let b: Vec<atlas_runtime::ResCRT> = (0..m * n)
+            .map(|i| {
+                let val = ((i as u32 * 37 + 17) * 31) % atlas_runtime::RESONANCE_COUNT as u32;
+                atlas_runtime::ResCRT::from_val(val)
+            })
+            .collect();
 
-            let mut c = vec![atlas_runtime::ResCRT::ZERO; m * n];
+        let mut c = vec![atlas_runtime::ResCRT::ZERO; m * n];
 
-            // Execute matmul using primitives (C = A × B)
-            // Zero output
-            c.iter_mut().for_each(|x| *x = atlas_runtime::ResCRT::ZERO);
+        // Execute matmul using primitives (C = A × B)
+        // Zero output
+        c.iter_mut().for_each(|x| *x = atlas_runtime::ResCRT::ZERO);
 
-            // 4× unrolled inner loop
-            let k4 = m / 4 * 4;
+        // 4× unrolled inner loop
+        let k4 = m / 4 * 4;
 
-            for i in 0..m {
-                let c_row = &mut c[i * n..(i + 1) * n];
-                let a_row_start = i * m;
+        for i in 0..m {
+            let c_row = &mut c[i * n..(i + 1) * n];
+            let a_row_start = i * m;
 
-                // Process 4 k-values per iteration
-                for kk in (0..k4).step_by(4) {
-                    let a_ik0 = a[a_row_start + kk];
-                    let a_ik1 = a[a_row_start + kk + 1];
-                    let a_ik2 = a[a_row_start + kk + 2];
-                    let a_ik3 = a[a_row_start + kk + 3];
+            // Process 4 k-values per iteration
+            for kk in (0..k4).step_by(4) {
+                let a_ik0 = a[a_row_start + kk];
+                let a_ik1 = a[a_row_start + kk + 1];
+                let a_ik2 = a[a_row_start + kk + 2];
+                let a_ik3 = a[a_row_start + kk + 3];
 
-                    let b_row0 = &b[kk * n..(kk + 1) * n];
-                    let b_row1 = &b[(kk + 1) * n..(kk + 2) * n];
-                    let b_row2 = &b[(kk + 2) * n..(kk + 3) * n];
-                    let b_row3 = &b[(kk + 3) * n..(kk + 4) * n];
+                let b_row0 = &b[kk * n..(kk + 1) * n];
+                let b_row1 = &b[(kk + 1) * n..(kk + 2) * n];
+                let b_row2 = &b[(kk + 2) * n..(kk + 3) * n];
+                let b_row3 = &b[(kk + 3) * n..(kk + 4) * n];
 
-                    // 4× FMA using atlas-runtime primitives
-                    fma_scalar_crt_batch(c_row, b_row0, a_ik0);
-                    fma_scalar_crt_batch(c_row, b_row1, a_ik1);
-                    fma_scalar_crt_batch(c_row, b_row2, a_ik2);
-                    fma_scalar_crt_batch(c_row, b_row3, a_ik3);
-                }
-
-                // Remainder
-                for kk in k4..m {
-                    let a_ik = a[a_row_start + kk];
-                    let b_row = &b[kk * n..(kk + 1) * n];
-                    fma_scalar_crt_batch(c_row, b_row, a_ik);
-                }
+                // 4× FMA using atlas-runtime primitives
+                fma_scalar_crt_batch(c_row, b_row0, a_ik0);
+                fma_scalar_crt_batch(c_row, b_row1, a_ik1);
+                fma_scalar_crt_batch(c_row, b_row2, a_ik2);
+                fma_scalar_crt_batch(c_row, b_row3, a_ik3);
             }
 
-            // Convert result back to scalar form
-            c.iter().map(|&crt| crt.to_val() as u64).collect()
+            // Remainder
+            for kk in k4..m {
+                let a_ik = a[a_row_start + kk];
+                let b_row = &b[kk * n..(kk + 1) * n];
+                fma_scalar_crt_batch(c_row, b_row, a_ik);
+            }
         }
 
-        #[cfg(not(target_arch = "x86_64"))]
-        {
-            // Fallback for non-x86_64 architectures - return zeros
-            let _ = (m, n);
-            vec![0; m * n]
-        }
+        // Convert result back to scalar form
+        c.iter().map(|&crt| crt.to_val() as u64).collect()
     }
 }
 
