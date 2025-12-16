@@ -97,7 +97,9 @@
       "Bash(du:*)",
       "Bash(unset:*)",
       "Bash(gh run list:*)",
-      "Bash(gh run:*)"
+      "Bash(gh run:*)",
+      "Bash(git fetch:*)",
+      "Bash(git stash pop:*)"
     ]
   }
 }
