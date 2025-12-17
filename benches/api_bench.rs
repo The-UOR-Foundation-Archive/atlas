@@ -1,8 +1,6 @@
 //! Benchmarks for the Cosmos API
 //!
 //! Measures performance of:
-//! - `Cosmos::new()` initialization
-//! - `Cosmos::axioms()` retrieval
 //! - `Cosmos::constants()` retrieval
 //! - `Cosmos::matmul_large()` at various matrix sizes
 
@@ -10,17 +8,6 @@ use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion, Through
 use std::hint::black_box;
 
 use atlas::Cosmos;
-
-/// Benchmark `Cosmos::new()` initialization
-fn bench_cosmos_new(c: &mut Criterion) {
-    c.bench_function("cosmos_new", |b| b.iter(|| black_box(Cosmos::new())));
-}
-
-/// Benchmark `Cosmos::axioms()`
-fn bench_cosmos_axioms(c: &mut Criterion) {
-    let cosmos = Cosmos::new();
-    c.bench_function("cosmos_axioms", |b| b.iter(|| black_box(cosmos.axioms())));
-}
 
 /// Benchmark `Cosmos::constants()`
 fn bench_cosmos_constants(c: &mut Criterion) {
@@ -81,8 +68,6 @@ fn bench_tracing_overhead(c: &mut Criterion) {
 
 criterion_group!(
     benches,
-    bench_cosmos_new,
-    bench_cosmos_axioms,
     bench_cosmos_constants,
     bench_matmul_large,
     bench_tracing_overhead,
