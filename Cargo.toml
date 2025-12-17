@@ -11,7 +11,7 @@ members = [
 
 [package]
 name = "atlas"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 authors = ["UOR Foundation <atlas@uor.foundation>"]
 license = "MIT OR Apache-2.0"
@@ -59,7 +59,7 @@ name = "fusion_bench"
 harness = false
 
 [workspace.package]
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 authors = ["UOR Foundation <atlas@uor.foundation>"]
 license = "MIT OR Apache-2.0"
@@ -67,12 +67,12 @@ repository = "https://github.com/UOR-Foundation/atlas"
 
 [workspace.dependencies]
 # Internal crates (version required for cargo package)
-atlas-lean-ffi = { path = "crates/atlas-lean-ffi", version = "0.1.1" }
-atlas-primitives = { path = "crates/atlas-primitives", version = "0.1.1" }
-atlas-program = { path = "crates/atlas-program", version = "0.1.1" }
-atlas-runtime = { path = "crates/atlas-runtime", version = "0.1.1", default-features = false }
-atlas-api = { path = "crates/atlas-api", version = "0.1.1", default-features = false }
-atlas-memory = { path = "crates/atlas-memory", version = "0.1.1" }
+atlas-lean-ffi = { path = "crates/atlas-lean-ffi", version = "0.1.2" }
+atlas-primitives = { path = "crates/atlas-primitives", version = "0.1.2" }
+atlas-program = { path = "crates/atlas-program", version = "0.1.2" }
+atlas-runtime = { path = "crates/atlas-runtime", version = "0.1.2", default-features = false }
+atlas-api = { path = "crates/atlas-api", version = "0.1.2", default-features = false }
+atlas-memory = { path = "crates/atlas-memory", version = "0.1.2" }
 
 # Error handling
 thiserror = "2.0"
