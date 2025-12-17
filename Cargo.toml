@@ -70,8 +70,8 @@ repository = "https://github.com/UOR-Foundation/atlas"
 atlas-lean-ffi = { path = "crates/atlas-lean-ffi", version = "0.1.1" }
 atlas-primitives = { path = "crates/atlas-primitives", version = "0.1.1" }
 atlas-program = { path = "crates/atlas-program", version = "0.1.1" }
-atlas-runtime = { path = "crates/atlas-runtime", version = "0.1.1" }
-atlas-api = { path = "crates/atlas-api", version = "0.1.1" }
+atlas-runtime = { path = "crates/atlas-runtime", version = "0.1.1", default-features = false }
+atlas-api = { path = "crates/atlas-api", version = "0.1.1", default-features = false }
 atlas-memory = { path = "crates/atlas-memory", version = "0.1.1" }
 
 # Error handling

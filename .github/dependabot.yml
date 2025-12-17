@@ -10,9 +10,11 @@ updates:
       rust-dependencies:
         patterns:
           - "*"
-    # Ignore dev-dependencies like criterion (benchmarks don't need frequent updates)
+    # Ignore dev/build dependencies (benchmarks and codegen don't need frequent updates)
     ignore:
       - dependency-name: "criterion"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "bindgen"
         update-types: ["version-update:semver-minor", "version-update:semver-patch"]
 
   - package-ecosystem: "github-actions"
