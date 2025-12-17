@@ -5,7 +5,7 @@
 //! large tensors are paged through the physical 12,288-cell boundary.
 
 use crate::atlas_core::generated::{Res96, BYTES_PER_PAGE};
-use std::collections::{HashMap, HashSet};
+use ahash::{AHashMap, AHashSet};
 use std::io;
 use std::path::Path;
 
@@ -86,24 +86,24 @@ pub trait PageStore {
 
 /// In-memory page store
 ///
-/// Stores pages in a HashMap. Suitable for testing and small datasets.
+/// Stores pages in a HashMap with fast AHash hasher. Suitable for testing and small datasets.
 #[derive(Clone, Debug, Default)]
 pub struct MemoryPageStore {
-    pages: HashMap<u64, Vec<Res96>>,
+    pages: AHashMap<u64, Vec<Res96>>,
 }
 
 impl MemoryPageStore {
     /// Create a new empty memory page store
     pub fn new() -> Self {
         Self {
-            pages: HashMap::new(),
+            pages: AHashMap::new(),
         }
     }
 
     /// Create with pre-allocated capacity
     pub fn with_capacity(num_pages: usize) -> Self {
         Self {
-            pages: HashMap::with_capacity(num_pages),
+            pages: AHashMap::with_capacity(num_pages),
         }
     }
 
@@ -225,8 +225,8 @@ pub const PAGE_SIZE_BYTES: usize = BYTES_PER_PAGE as usize * 8;
 pub struct MmapPageStore {
     /// Memory-mapped file
     mmap: MmapMut,
-    /// Set of pages that have been written
-    allocated_pages: HashSet<u64>,
+    /// Set of pages that have been written (uses fast AHash)
+    allocated_pages: AHashSet<u64>,
     /// Maximum number of pages supported
     max_pages: u64,
 }
@@ -258,7 +258,7 @@ impl MmapPageStore {
 
         Ok(Self {
             mmap,
-            allocated_pages: HashSet::new(),
+            allocated_pages: AHashSet::new(),
             max_pages,
         })
     }
@@ -277,7 +277,7 @@ impl MmapPageStore {
         let mmap = unsafe { MmapMut::map_mut(&file)? };
 
         // Scan to find allocated pages (non-zero pages)
-        let mut allocated_pages = HashSet::new();
+        let mut allocated_pages = AHashSet::new();
         for page in 0..max_pages {
             let offset = page as usize * PAGE_SIZE_BYTES;
             let page_bytes = &mmap[offset..offset + PAGE_SIZE_BYTES];

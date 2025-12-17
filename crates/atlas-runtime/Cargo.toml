@@ -17,6 +17,8 @@ memmap2 = { workspace = true, optional = true }
 thiserror = { workspace = true }
 anyhow = { workspace = true }
 tracing = { workspace = true, optional = true }
+ahash = { workspace = true }
+mimalloc = { workspace = true, optional = true }
 
 [dev-dependencies]
 criterion = { workspace = true }
@@ -32,3 +34,4 @@ simd = []  # Enable SIMD optimizations (AVX2/AVX-512)
 tracing = ["dep:tracing"]
 tracing-detail = ["tracing"]  # Enable TRACE-level spans in hot paths
 ffi = ["atlas-lean-ffi/lean-ffi", "atlas-primitives/ffi"]  # Enable Lean4 FFI verification
+mimalloc = ["dep:mimalloc"]  # Use mimalloc global allocator for improved performance

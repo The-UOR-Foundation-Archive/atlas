@@ -103,6 +103,11 @@ utoipa = { version = "5.3", features = ["yaml"] }
 criterion = "0.5"
 tempfile = "3.10"
 
+# Performance optimization
+ahash = "0.8"
+mimalloc = { version = "0.1", default-features = false }
+arrayvec = "0.7"
+
 # Optional (from template, kept for future use)
 tokio = { version = "1.39", features = ["full"] }
 tracing = "0.1"

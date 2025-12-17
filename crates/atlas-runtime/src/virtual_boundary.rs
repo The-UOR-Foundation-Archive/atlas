@@ -7,7 +7,7 @@
 use crate::atlas_core::generated::{Res96, PAGE_COUNT};
 use crate::atlas_core::r#virtual::{VirtualAddress, VirtualRange};
 use crate::page_store::{CachedPage, PageResult, PageStore};
-use std::collections::HashMap;
+use ahash::AHashMap;
 
 /// Maximum pages that can be cached (physical boundary size / page size)
 pub const MAX_CACHED_PAGES: usize = PAGE_COUNT as usize;
@@ -23,10 +23,10 @@ struct LruEntry {
 pub struct VirtualBoundary<S: PageStore> {
     /// The backing page store
     store: S,
-    /// Currently cached pages (page number -> cached page)
-    cache: HashMap<u64, CachedPage>,
-    /// LRU linked list entries (page -> entry with prev/next)
-    lru_entries: HashMap<u64, LruEntry>,
+    /// Currently cached pages (page number -> cached page, uses fast AHash)
+    cache: AHashMap<u64, CachedPage>,
+    /// LRU linked list entries (page -> entry with prev/next, uses fast AHash)
+    lru_entries: AHashMap<u64, LruEntry>,
     /// Head of LRU list (least recently used)
     lru_head: Option<u64>,
     /// Tail of LRU list (most recently used)
@@ -40,8 +40,8 @@ impl<S: PageStore> VirtualBoundary<S> {
     pub fn new(store: S, total_cells: u64) -> Self {
         Self {
             store,
-            cache: HashMap::with_capacity(MAX_CACHED_PAGES),
-            lru_entries: HashMap::with_capacity(MAX_CACHED_PAGES),
+            cache: AHashMap::with_capacity(MAX_CACHED_PAGES),
+            lru_entries: AHashMap::with_capacity(MAX_CACHED_PAGES),
             lru_head: None,
             lru_tail: None,
             total_cells,

@@ -15,8 +15,8 @@
 
 use crate::atlas_core::boundary::CellRange;
 use crate::BoundaryMutation;
+use ahash::AHashMap;
 use atlas_primitives::{Cell, Res96};
-use std::collections::HashMap;
 
 /// Compiled program - immutable after construction.
 ///
@@ -28,10 +28,10 @@ pub struct Program {
     name: String,
     /// Instructions to execute
     instructions: Vec<Instruction>,
-    /// Named input cell ranges
-    inputs: HashMap<String, CellRange>,
-    /// Named output cell ranges
-    outputs: HashMap<String, CellRange>,
+    /// Named input cell ranges (uses fast AHash)
+    inputs: AHashMap<String, CellRange>,
+    /// Named output cell ranges (uses fast AHash)
+    outputs: AHashMap<String, CellRange>,
     /// Expected budget delta (must be 0 for conservation)
     expected_budget_delta: i64,
 }
@@ -48,8 +48,8 @@ impl Program {
         Self {
             name: name.into(),
             instructions,
-            inputs: HashMap::new(),
-            outputs: HashMap::new(),
+            inputs: AHashMap::new(),
+            outputs: AHashMap::new(),
             expected_budget_delta: 0,
         }
     }
@@ -68,13 +68,13 @@ impl Program {
 
     /// Get named inputs.
     #[must_use]
-    pub fn inputs(&self) -> &HashMap<String, CellRange> {
+    pub fn inputs(&self) -> &AHashMap<String, CellRange> {
         &self.inputs
     }
 
     /// Get named outputs.
     #[must_use]
-    pub fn outputs(&self) -> &HashMap<String, CellRange> {
+    pub fn outputs(&self) -> &AHashMap<String, CellRange> {
         &self.outputs
     }
 

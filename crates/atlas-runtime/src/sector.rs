@@ -13,7 +13,7 @@ use crate::atlas_core::boundary::CellCoord;
 use crate::atlas_core::generated::{Res96, TrialityIndex, CELLS_PER_SECTOR, RESONANCE_COUNT};
 
 use crate::BoundaryMutation;
-use std::collections::HashSet;
+use ahash::AHashSet;
 
 // ============================================================================
 // Allocation-Free Sector Pattern Analysis
@@ -240,13 +240,13 @@ impl BoundaryMutation {
 // Legacy SectorAccess (kept for compatibility)
 // ============================================================================
 
-/// Sector access pattern for a mutation - allocating version
+/// Sector access pattern for a mutation - allocating version (uses fast AHash)
 #[derive(Clone, Debug, Default)]
 pub struct SectorAccess {
     /// Sectors read from
-    pub reads: HashSet<TrialityIndex>,
+    pub reads: AHashSet<TrialityIndex>,
     /// Sectors written to
-    pub writes: HashSet<TrialityIndex>,
+    pub writes: AHashSet<TrialityIndex>,
 }
 
 impl SectorAccess {

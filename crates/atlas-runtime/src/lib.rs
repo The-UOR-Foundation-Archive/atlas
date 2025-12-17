@@ -52,6 +52,16 @@
 //! ```
 //!
 //! See the [docs/TRACING.md](../../../docs/TRACING.md) guide for more details.
+//!
+//! # Performance
+//!
+//! When the `mimalloc` feature is enabled, this crate uses the mimalloc allocator
+//! for improved performance in multi-threaded workloads.
+
+// Optional mimalloc global allocator for improved performance
+#[cfg(feature = "mimalloc")]
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 // Compatibility shim for atlas_core
 pub mod atlas_core;
