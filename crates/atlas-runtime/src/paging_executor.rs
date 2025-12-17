@@ -125,9 +125,9 @@ impl<S: PageStore> PagingExecutor<S> {
                 .min(remaining_physical);
 
             // Load page data into reusable buffer (zero-allocation)
-            self.page_buffer.fill(Res96::ZERO);
-            if self.store.has_page(page) {
-                self.store.load_page(page, &mut self.page_buffer)?;
+            // Use try_load_page for single HashMap lookup; zero-fill only if page doesn't exist
+            if !self.store.try_load_page(page, &mut self.page_buffer)? {
+                self.page_buffer.fill(Res96::ZERO);
             }
 
             // Bulk copy to physical boundary using slice operations
@@ -161,9 +161,9 @@ impl<S: PageStore> PagingExecutor<S> {
             let count = chunk.count as usize;
 
             // Load existing page into reusable buffer (zero-allocation)
-            self.page_buffer.fill(Res96::ZERO);
-            if self.store.has_page(page) {
-                self.store.load_page(page, &mut self.page_buffer)?;
+            // Use try_load_page for single HashMap lookup; zero-fill only if page doesn't exist
+            if !self.store.try_load_page(page, &mut self.page_buffer)? {
+                self.page_buffer.fill(Res96::ZERO);
             }
 
             // Bulk copy from physical boundary using slice operations

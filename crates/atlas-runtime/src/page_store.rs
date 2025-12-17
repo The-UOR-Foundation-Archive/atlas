@@ -57,6 +57,21 @@ pub trait PageStore {
     /// The buffer must have at least BYTES_PER_PAGE elements.
     fn load_page(&self, page: u64, buffer: &mut [Res96]) -> PageResult<()>;
 
+    /// Try to load a page, returning true if loaded, false if page doesn't exist.
+    /// This avoids the double HashMap lookup of `has_page()` + `load_page()`.
+    ///
+    /// Default implementation calls `has_page()` then `load_page()`, but
+    /// implementations can override for O(1) single-lookup behavior.
+    #[inline]
+    fn try_load_page(&self, page: u64, buffer: &mut [Res96]) -> PageResult<bool> {
+        if self.has_page(page) {
+            self.load_page(page, buffer)?;
+            Ok(true)
+        } else {
+            Ok(false)
+        }
+    }
+
     /// Store a page from buffer to storage
     ///
     /// The buffer must have at least BYTES_PER_PAGE elements.
@@ -116,6 +131,18 @@ impl PageStore for MemoryPageStore {
         let len = buffer.len().min(data.len());
         buffer[..len].copy_from_slice(&data[..len]);
         Ok(())
+    }
+
+    /// Optimized single-lookup try_load_page for MemoryPageStore
+    #[inline]
+    fn try_load_page(&self, page: u64, buffer: &mut [Res96]) -> PageResult<bool> {
+        if let Some(data) = self.pages.get(&page) {
+            let len = buffer.len().min(data.len());
+            buffer[..len].copy_from_slice(&data[..len]);
+            Ok(true)
+        } else {
+            Ok(false)
+        }
     }
 
     fn store_page(&mut self, page: u64, buffer: &[Res96]) -> PageResult<()> {
