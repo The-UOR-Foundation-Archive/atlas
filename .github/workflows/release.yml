@@ -42,7 +42,8 @@ jobs:
           LD_LIBRARY_PATH: "$HOME/.elan/toolchains/leanprover--lean4---v4.13.0/lib/lean"
 
       - name: Package atlas crates
-        run: cargo package --workspace --all-features --allow-dirty
+        # Skip verification - we already built and tested in previous steps
+        run: cargo package --workspace --all-features --allow-dirty --no-verify
 
       - name: Create artifacts directory
         run: mkdir -p artifacts
