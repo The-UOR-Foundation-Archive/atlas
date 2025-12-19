@@ -565,12 +565,12 @@ mod tests {
     fn test_abs_map() {
         let abs = &*ABS_MAP;
         // Values <= 48 should map to themselves
-        for i in 0..=48 {
-            assert_eq!(abs[i], i as u8);
+        for (i, &val) in abs.iter().enumerate().take(49) {
+            assert_eq!(val, i as u8);
         }
         // Values > 48 should map symmetrically
-        for i in 49..RESONANCE_CLASSES {
-            assert_eq!(abs[i], (96 - i) as u8);
+        for (i, &val) in abs.iter().enumerate().take(RESONANCE_CLASSES).skip(49) {
+            assert_eq!(val, (96 - i) as u8);
         }
     }
 
