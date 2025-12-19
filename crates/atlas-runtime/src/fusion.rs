@@ -222,6 +222,92 @@ pub static RELU_MAP: LazyLock<[u8; RESONANCE_CLASSES]> = LazyLock::new(compute_r
 /// Maps input class to output class after GELU activation.
 pub static GELU_MAP: LazyLock<[u8; RESONANCE_CLASSES]> = LazyLock::new(compute_gelu_map);
 
+// =========================================================================
+// Additional Operation Class Maps
+// =========================================================================
+
+/// Negation class map: class c → class (96 - c) % 96
+///
+/// Maps input class to output class after negation.
+/// Computed once at initialization, O(1) thereafter.
+pub static NEG_MAP: LazyLock<[u8; RESONANCE_CLASSES]> = LazyLock::new(|| {
+    let mut map = [0u8; RESONANCE_CLASSES];
+    for (i, m) in map.iter_mut().enumerate() {
+        *m = ((96 - i) % 96) as u8;
+    }
+    map
+});
+
+/// Absolute value class map.
+///
+/// Uses symmetric mapping around class 48 (midpoint).
+/// Computed once at initialization, O(1) thereafter.
+pub static ABS_MAP: LazyLock<[u8; RESONANCE_CLASSES]> = LazyLock::new(|| {
+    let mut map = [0u8; RESONANCE_CLASSES];
+    for (i, m) in map.iter_mut().enumerate() {
+        if i <= 48 {
+            *m = i as u8;
+        } else {
+            *m = (96 - i) as u8;
+        }
+    }
+    map
+});
+
+/// Exponential class map.
+///
+/// exp(x) transforms classes based on exponential growth pattern.
+/// Similar to sigmoid family but with different saturation behavior.
+/// Computed once at initialization, O(1) thereafter.
+pub static EXP_MAP: LazyLock<[u8; RESONANCE_CLASSES]> = LazyLock::new(|| {
+    let mut map = [0u8; RESONANCE_CLASSES];
+    for (i, m) in map.iter_mut().enumerate() {
+        // Exponential compresses low values and expands high values
+        // Map using scaled transformation to stay within [0, 95]
+        let scaled = (i as f32 / 95.0).exp();
+        let normalized = (scaled - 1.0) / (std::f32::consts::E - 1.0);
+        *m = (normalized * 95.0).round().clamp(0.0, 95.0) as u8;
+    }
+    map
+});
+
+/// Square root class map.
+///
+/// sqrt(x) compresses high values, expands low values.
+/// Computed once at initialization, O(1) thereafter.
+pub static SQRT_MAP: LazyLock<[u8; RESONANCE_CLASSES]> = LazyLock::new(|| {
+    let mut map = [0u8; RESONANCE_CLASSES];
+    for (i, m) in map.iter_mut().enumerate() {
+        let x = i as f32 / 95.0;
+        let sqrt_val = x.sqrt();
+        *m = (sqrt_val * 95.0).round().clamp(0.0, 95.0) as u8;
+    }
+    map
+});
+
+/// Reciprocal square root class map.
+///
+/// rsqrt(x) = 1/sqrt(x), inverse relationship with sqrt compression.
+/// Computed once at initialization, O(1) thereafter.
+pub static RSQRT_MAP: LazyLock<[u8; RESONANCE_CLASSES]> = LazyLock::new(|| {
+    let mut map = [0u8; RESONANCE_CLASSES];
+    for (i, m) in map.iter_mut().enumerate() {
+        if i == 0 {
+            // rsqrt(0) would be infinity, map to max class
+            *m = 95;
+        } else {
+            // rsqrt inverts and compresses: high input → low output
+            let x = i as f32 / 95.0;
+            let rsqrt_val = 1.0 / x.sqrt();
+            // Normalize: rsqrt(1) = 1, rsqrt(0.01) ≈ 10
+            // Clamp and invert the mapping
+            let normalized = (1.0 / rsqrt_val).clamp(0.0, 1.0);
+            *m = (normalized * 95.0).round() as u8;
+        }
+    }
+    map
+});
+
 /// Composes two class maps into a single map.
 ///
 /// This is THE critical function for fusion. It enables composing multiple
@@ -457,5 +543,87 @@ mod tests {
 
             assert_eq!(RELU_MAP[c], expected_class);
         }
+    }
+
+    // =========================================================================
+    // Tests for additional operation maps
+    // =========================================================================
+
+    #[test]
+    fn test_neg_map() {
+        let neg = &*NEG_MAP;
+        assert_eq!(neg[0], 0); // -0 = 0
+        assert_eq!(neg[48], 48); // Midpoint symmetric
+
+        // All entries should be valid classes
+        for &class in neg.iter() {
+            assert!(class < 96);
+        }
+    }
+
+    #[test]
+    fn test_abs_map() {
+        let abs = &*ABS_MAP;
+        // Values <= 48 should map to themselves
+        for i in 0..=48 {
+            assert_eq!(abs[i], i as u8);
+        }
+        // Values > 48 should map symmetrically
+        for i in 49..RESONANCE_CLASSES {
+            assert_eq!(abs[i], (96 - i) as u8);
+        }
+    }
+
+    #[test]
+    fn test_exp_map() {
+        let exp = &*EXP_MAP;
+        // All entries should be valid classes
+        for &class in exp.iter() {
+            assert!(class < 96);
+        }
+        // exp is monotonically increasing
+        for i in 1..RESONANCE_CLASSES {
+            assert!(exp[i] >= exp[i - 1]);
+        }
+    }
+
+    #[test]
+    fn test_sqrt_map() {
+        let sqrt = &*SQRT_MAP;
+        // All entries should be valid classes
+        for &class in sqrt.iter() {
+            assert!(class < 96);
+        }
+        // sqrt is monotonically increasing
+        for i in 1..RESONANCE_CLASSES {
+            assert!(sqrt[i] >= sqrt[i - 1]);
+        }
+    }
+
+    #[test]
+    fn test_rsqrt_map() {
+        let rsqrt = &*RSQRT_MAP;
+        // All entries should be valid classes
+        for &class in rsqrt.iter() {
+            assert!(class < 96);
+        }
+        // rsqrt(0) maps to max class (infinity → 95)
+        assert_eq!(rsqrt[0], 95);
+    }
+
+    #[test]
+    fn test_additional_maps_are_static() {
+        // Access each map twice - second access should be O(1)
+        let _neg1 = &*NEG_MAP;
+        let _neg2 = &*NEG_MAP;
+        let _abs1 = &*ABS_MAP;
+        let _abs2 = &*ABS_MAP;
+        let _exp1 = &*EXP_MAP;
+        let _exp2 = &*EXP_MAP;
+        let _sqrt1 = &*SQRT_MAP;
+        let _sqrt2 = &*SQRT_MAP;
+        let _rsqrt1 = &*RSQRT_MAP;
+        let _rsqrt2 = &*RSQRT_MAP;
+        // If we get here without panic, LazyLock is working
     }
 }

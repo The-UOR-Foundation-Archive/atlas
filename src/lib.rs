@@ -136,6 +136,8 @@ pub mod fusion {
         apply_class_map, class_representative, compose_class_maps, extract_class_from_f32,
         identity_map, CLASS_REPRESENTATIVES, GELU_MAP, RELU_MAP, RESONANCE_CLASSES, SIGMOID_MAP,
         TANH_MAP,
+        // Additional operation maps for O(1) lookup performance
+        ABS_MAP, EXP_MAP, NEG_MAP, RSQRT_MAP, SQRT_MAP,
     };
 }
 
