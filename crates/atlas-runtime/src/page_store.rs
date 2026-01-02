@@ -5,12 +5,15 @@
 //! large tensors are paged through the physical 12,288-cell boundary.
 
 use crate::atlas_core::generated::{Res96, BYTES_PER_PAGE};
-use ahash::{AHashMap, AHashSet};
+use ahash::AHashMap;
 use std::io;
-use std::path::Path;
 
 #[cfg(feature = "mmap")]
+use ahash::AHashSet;
+#[cfg(feature = "mmap")]
 use memmap2::MmapMut;
+#[cfg(feature = "mmap")]
+use std::path::Path;
 
 /// Result type for page store operations
 pub type PageResult<T> = Result<T, PageError>;
