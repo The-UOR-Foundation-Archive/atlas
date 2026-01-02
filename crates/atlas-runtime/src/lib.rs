@@ -1434,11 +1434,23 @@ pub use virtual_boundary::VirtualBoundary;
 
 // Fusion operations for O(1) activation composition
 pub use fusion::{
-    apply_class_map, class_representative, compose_class_maps, extract_class_from_f32,
-    identity_map, CLASS_REPRESENTATIVES, GELU_MAP, RELU_MAP, RESONANCE_CLASSES, SIGMOID_MAP,
-    TANH_MAP,
+    apply_class_map,
+    class_representative,
+    compose_class_maps,
+    extract_class_from_f32,
+    identity_map,
     // Additional operation maps for O(1) lookup performance
-    ABS_MAP, EXP_MAP, NEG_MAP, RSQRT_MAP, SQRT_MAP,
+    ABS_MAP,
+    CLASS_REPRESENTATIVES,
+    EXP_MAP,
+    GELU_MAP,
+    NEG_MAP,
+    RELU_MAP,
+    RESONANCE_CLASSES,
+    RSQRT_MAP,
+    SIGMOID_MAP,
+    SQRT_MAP,
+    TANH_MAP,
 };
 
 // ============================================================================
