@@ -89,7 +89,7 @@ rayon = "1.10"
 memmap2 = "0.9"
 
 # Build dependencies
-bindgen = "0.70"
+bindgen = "0.72"
 walkdir = "2.4"
 cc = "1.0"
 
@@ -100,7 +100,7 @@ regex = "1.10"
 utoipa = { version = "5.3", features = ["yaml"] }
 
 # Testing and benchmarking
-criterion = "0.5"
+criterion = "0.8"
 tempfile = "3.10"
 
 # Performance optimization
