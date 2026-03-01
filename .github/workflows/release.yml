@@ -52,7 +52,7 @@ jobs:
         run: find target/package -name '*.crate' -exec cp {} artifacts/ \;
 
       - name: Upload package artifacts
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: crate-packages
           path: artifacts/*.crate
